@@ -15,7 +15,12 @@ class CreateAccountsTable extends Migration
     {
         Schema::create('accounts', function (Blueprint $table) {
             $table->increments('id');
+            $table->unsignedInteger('owner_id');
+            $table->string('name',128);
             $table->timestamps();
+            $table->softDeletes();
+
+            $table->foreign('owner_id')->references('id')->on('users');
         });
     }
 

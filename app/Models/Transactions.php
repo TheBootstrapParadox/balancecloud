@@ -3,8 +3,20 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Transactions extends Model
 {
-    //
+  use SoftDeletes;
+  protected $fillable = [
+    'account_id',
+    'type',
+    'transaction_date',
+    'name',
+    'amount',
+    'notes',
+    'cleared',
+    'repeats'
+  ];
+  protected $dates = ['deleted_at'];
 }
