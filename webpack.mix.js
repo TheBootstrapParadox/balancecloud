@@ -11,5 +11,11 @@ const mix = require('laravel-mix');
  |
  */
 
-mix.js('resources/js/app.js', 'public/js')
-   .sass('resources/sass/app.scss', 'public/css');
+mix
+  .js(
+    [
+      'resources/js/app.js',
+      'node_modules/bootstrap/dist/bootstrap.js'
+    ]
+  , 'public/js')
+  .sass('resources/sass/app.scss', 'public/css');

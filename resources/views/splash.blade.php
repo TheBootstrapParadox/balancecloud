@@ -14,7 +14,7 @@
                     <p class="card-text"></p>
                 </div>
                 <div class="col-sm-4">
-                    <button class="btn btn-block btn-secondary">Sign up!</button>
+                    <button type="button" class="btn btn-raised btn-block btn-success">Sign up!</button>
                 </div>
         </div>
     </div>
