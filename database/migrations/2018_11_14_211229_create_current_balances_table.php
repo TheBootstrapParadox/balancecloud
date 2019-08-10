@@ -15,9 +15,10 @@ class CreateCurrentBalancesTable extends Migration
     {
         Schema::create('current_balances', function (Blueprint $table) {
             $table->increments('id')->unsigned();
-            $table->unsignedInteger('account_id');
+            $table->unsignedBigInteger('account_id');
             $table->double('amount',9,2)->unique();
             $table->timestamps();
+
             $table->foreign('account_id')->references('id')->on('accounts');
         });
     }
