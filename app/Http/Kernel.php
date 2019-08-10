@@ -19,7 +19,7 @@ class Kernel extends HttpKernel
         \App\Http\Middleware\TrimStrings::class,
         \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
         \App\Http\Middleware\TrustProxies::class,
-        \App\Http\Middleware\LogIpAddress::class,
+        \App\Http\Middleware\RequireHttps::class,
     ];
 
     /**
@@ -52,15 +52,17 @@ class Kernel extends HttpKernel
      * @var array
      */
     protected $routeMiddleware = [
-        'auth' => \App\Http\Middleware\Authenticate::class,
-        'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
-        'bindings' => \Illuminate\Routing\Middleware\SubstituteBindings::class,
-        'cache.headers' => \Illuminate\Http\Middleware\SetCacheHeaders::class,
-        'can' => \Illuminate\Auth\Middleware\Authorize::class,
-        'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
-        'signed' => \Illuminate\Routing\Middleware\ValidateSignature::class,
-        'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
-        'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
+        'auth' =>           \App\Http\Middleware\Authenticate::class,
+        'role' =>           \App\Http\Middleware\CheckRole::class,
+        'auth.basic' =>     \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
+        'bindings' =>       \Illuminate\Routing\Middleware\SubstituteBindings::class,
+        'cache.headers' =>  \Illuminate\Http\Middleware\SetCacheHeaders::class,
+        'can' =>            \Illuminate\Auth\Middleware\Authorize::class,
+        'guest' =>          \App\Http\Middleware\RedirectIfAuthenticated::class,
+        'signed' =>         \Illuminate\Routing\Middleware\ValidateSignature::class,
+        'throttle' =>       \Illuminate\Routing\Middleware\ThrottleRequests::class,
+        'verified' =>       \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
+        'ip' =>             \App\Http\Middleware\LogIpAddress::class,
     ];
 
     /**
@@ -77,5 +79,6 @@ class Kernel extends HttpKernel
         \Illuminate\Session\Middleware\AuthenticateSession::class,
         \Illuminate\Routing\Middleware\SubstituteBindings::class,
         \Illuminate\Auth\Middleware\Authorize::class,
+        \App\Http\Middleware\LogIpAddress::class,
     ];
 }

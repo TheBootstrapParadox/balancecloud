@@ -3,11 +3,15 @@ namespace App\Http\Middleware;
 
 use App\Models\IpLog;
 
-use Auth;
+use Illuminate\Support\Facades\Auth;
 use Closure;
 
 class LogIpAddress
 {
+
+    private function getUser() {
+
+    }
     /**
      * Handle an incoming request.
      *
@@ -18,7 +22,7 @@ class LogIpAddress
      */
     public function handle($request, Closure $next, $guard = null)
     {
-        if (!env("APP_DEBUG",TRUE)) {
+        if (!env("APP_DEBUG",FALSE)) {
             $user_id = Auth::id();
             $ip = $request->ip();
             IpLog::create([
