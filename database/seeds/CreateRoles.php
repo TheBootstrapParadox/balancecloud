@@ -15,6 +15,6 @@ class CreateRoles extends Seeder
     {
         Role::firstOrCreate(['name' => 'user']);
         Role::firstOrCreate(['name' => 'editor']);
-        Role::firstOrCreate(['name' => 'adamin']);
+        Role::firstOrCreate(['name' => 'admin']);
     }
 }

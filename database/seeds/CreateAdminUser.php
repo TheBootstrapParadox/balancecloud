@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Role;
 use App\Models\User;
 use App\Models\UserRole;
 
@@ -22,8 +23,11 @@ class CreateAdminUser extends Seeder
         if (!$user->password) {
           $user->password = bcrypt('mycatisgrowlingatyou');
           $user->remember_token = str_random(60);
-          $user->role = UserRole::where('name','admin')->id();
           $user->save();
         }
+        UserRole::firstOrCreate([
+          'user_id' => $user->id,
+          'role_id' => Role::where('name','admin')->first()->id
+        ]);
     }
 }
