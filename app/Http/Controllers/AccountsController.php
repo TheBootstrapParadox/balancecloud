@@ -12,9 +12,9 @@ class AccountsController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        return Account::where('owner_id', $request->user()->id)->get();
     }
 
     /**
@@ -24,7 +24,6 @@ class AccountsController extends Controller
      */
     public function create()
     {
-        //
     }
 
     /**
@@ -35,7 +34,9 @@ class AccountsController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $account_info = $request->all();
+        $account_info['owner_id'] = $request->user()->id;
+        return Account::create($account_info);
     }
 
     /**

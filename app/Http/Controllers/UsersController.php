@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -15,8 +16,8 @@ class UsersController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('role:admin')->only('show');
-        $this->middleware('role:admin')->only('update');
+        $this->middleware('auth:api')->except(['store']);
+        $this->middleware('role:admin')->only(['index','show','update','destroy']);
     }
     /**
      * Display a listing of the resource.
@@ -46,7 +47,15 @@ class UsersController extends Controller
      */
     public function store(Request $request)
     {
-        return User::create($request->all());
+        $validated = $request->validate([
+            'email' => 'required|unique:users,email|email',
+            'password' => 'required'
+        ]);
+        $user = $request->all();
+        $user['password'] = bcrypt($user['password']);
+        $user = User::create($user);
+        $user->roles()->attach([Role::where('name','user')->first()->id]);
+        return $user;
     }
 
     /**
@@ -61,17 +70,6 @@ class UsersController extends Controller
     }
 
     /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\User  $user
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(User $user)
-    {
-        //
-    }
-
-    /**
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -80,7 +78,7 @@ class UsersController extends Controller
      */
     public function update(Request $request, User $user)
     {
-        //
+        return $user;
     }
 
     /**
@@ -91,7 +89,7 @@ class UsersController extends Controller
      */
     public function destroy(User $user)
     {
-        $user->delete();
+        return $user->delete() ? response(null, 204) : abort(500, "There was an error deleting this user.");
     }
 
     /**
