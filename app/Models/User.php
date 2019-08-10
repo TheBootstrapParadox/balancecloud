@@ -16,12 +16,21 @@ class User extends Authenticatable
     ];
 
     protected $hidden = [
-        'password', 'remember_token',
+        'email_verified_at','password', 'remember_token','api_token','created_at','deleted_at','updated_at'
     ];
 
     protected $dates = ['deleted_at'];
 
+    public function hasRole($role) {
+        foreach ($this->roles as $user_role) {
+            if (strtolower($user_role->name) === strtolower($role)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public function roles() {
-      return  $this->belongsToMany('App\Models\Role')->using('App\Models\UserRole');
+      return  $this->belongsToMany(Role::class, 'user_role')->using(UserRole::class)->withTimestamps();
     }
 }

@@ -23,11 +23,13 @@ class CreateAdminUser extends Seeder
         if (!$user->password) {
           $user->password = bcrypt('mycatisgrowlingatyou');
           $user->remember_token = str_random(60);
+          $user->api_token = str_random(60);
           $user->save();
         }
-        UserRole::firstOrCreate([
-          'user_id' => $user->id,
-          'role_id' => Role::where('name','admin')->first()->id
+
+        $user->roles()->attach([
+          Role::where('name','admin')->first()->id,
+          Role::where('name','user')->first()->id
         ]);
     }
 }

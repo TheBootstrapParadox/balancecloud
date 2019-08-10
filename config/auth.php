@@ -44,6 +44,7 @@ return [
         'api' => [
             'driver' => 'token',
             'provider' => 'users',
+            'hash' => !env('APP_DEBUG',FALSE),
         ],
     ],
 
