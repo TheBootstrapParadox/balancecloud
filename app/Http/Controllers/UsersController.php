@@ -7,6 +7,17 @@ use Illuminate\Http\Request;
 
 class UsersController extends Controller
 {
+
+    /**
+     * Create a new controller instance.
+     *
+     * @return void
+     */
+    public function __construct()
+    {
+        $this->middleware('role:admin')->only('show');
+        $this->middleware('role:admin')->only('update');
+    }
     /**
      * Display a listing of the resource.
      *
@@ -14,7 +25,7 @@ class UsersController extends Controller
      */
     public function index()
     {
-        //
+        return User::all();
     }
 
     /**
@@ -35,7 +46,7 @@ class UsersController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        return User::create($request->all());
     }
 
     /**
@@ -46,7 +57,7 @@ class UsersController extends Controller
      */
     public function show(User $user)
     {
-        //
+        return $user;
     }
 
     /**
@@ -80,6 +91,14 @@ class UsersController extends Controller
      */
     public function destroy(User $user)
     {
-        //
+        $user->delete();
     }
+
+    /**
+     * Return current user
+     */
+    public function me(Request $request) {
+        return $request->user();
+    }
+
 }

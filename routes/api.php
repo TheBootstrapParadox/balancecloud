@@ -13,6 +13,14 @@ use Illuminate\Http\Request;
 |
 */
 
-Route::middleware('auth:api')->get('/user', function (Request $request) {
-    return $request->user();
+Route::prefix('/v1')->middleware('api','ip')->group(function () {
+    Route::middleware('auth:api')->group(function() {
+        Route::resource('users','UsersController');
+        Route::get('me','UsersController@me');
+    });
+});
+
+Route::fallback(function() {
+    return response()
+        ->json("Thank you for using Balance!");
 });
