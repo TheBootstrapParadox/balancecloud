@@ -13,10 +13,10 @@ class AccountTransactionsController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request, Int $account_id)
+    public function index(Request $request, Account $account)
     {
-        $account = Account::where('owner_id',$request->user()->id)->findOrFail($account_id);
-        return $account;
+        $account = Account::where('owner_id',$request->user()->id)->findOrFail($account->id);
+        return Transaction::where('account_id',$account->id)->get();
     }
 
     /**
@@ -27,7 +27,8 @@ class AccountTransactionsController extends Controller
      */
     public function store(Request $request, Int $account_id, Transaction $transaction)
     {
-        //
+        $account = Account::where('owner_id',$request->user()->id)->findOrFail($account_id);
+        return Transaction::create($request->all());
     }
 
     /**

@@ -22,7 +22,7 @@ Route::prefix('/v1')->middleware('api','ip')->group(function () {
 
     Route::middleware('auth:api')->group(function () {
         Route::resource('accounts','AccountsController')->middleware('mine');
-        Route::resource('accounts/{accountId}/transactions','AccountTransactionsController');
+        Route::resource('accounts.transactions','AccountTransactionsController');
         Route::resource('transactions','TransactionsController')->middleware('mine');
     });
 

@@ -8,6 +8,7 @@ class CamelCase
 {
     public function handle($request, Closure $next)
     {
+        $request->replace($this->decamelize($request->all()));
         $response = $next($request);
         $content = json_decode($response->content(), TRUE);
         if ($content != null) {
@@ -15,6 +16,22 @@ class CamelCase
             $response->setContent(json_encode($content));
         }
         return $response;
+    }
+
+    // https://gist.github.com/goldsky/3372487
+    private function deCamelize($arg) {
+        $underscoreArray = !empty($arrayHolder) ? $arrayHolder : array();
+        foreach ($arg as $key => $val) {
+            $newKey = preg_replace('/[A-Z]/', '_$0', $key);
+            $newKey = strtolower($newKey);
+            $newKey = ltrim($newKey, '_');
+            if (!is_array($val)) {
+                $underscoreArray[$newKey] = $val;
+            } else {
+                $underscoreArray[$newKey] = $this->deCamelize($val, $underscoreArray[$newKey]);
+            }
+        }
+        return $underscoreArray;
     }
 
     // This function has been modified so if the first letter
