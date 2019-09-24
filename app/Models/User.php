@@ -9,28 +9,33 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class User extends Authenticatable
 {
-    use Notifiable,SoftDeletes;
+  use Notifiable,SoftDeletes;
 
-    protected $fillable = [
-        'name', 'email', 'password'
-    ];
+  protected $fillable = [
+    'name', 'email', 'password'
+  ];
 
-    protected $hidden = [
-        'email_verified_at','password', 'remember_token','api_token','created_at','deleted_at','updated_at'
-    ];
+  protected $hidden = [
+    'email_verified_at','password', 'remember_token','api_token','created_at','deleted_at','updated_at'
+  ];
 
-    protected $dates = ['deleted_at'];
+  protected $dates = ['deleted_at'];
 
-    public function hasRole($role) {
-        foreach ($this->roles as $user_role) {
-            if (strtolower($user_role->name) === strtolower($role)) {
-                return true;
-            }
-        }
-        return false;
+
+  public function hasRole($role) {
+    foreach ($this->roles as $user_role) {
+      if (strtolower($user_role->name) === strtolower($role)) {
+        return true;
+      }
     }
+    return false;
+  }
 
-    public function roles() {
-      return  $this->belongsToMany(Role::class, 'user_role')->using(UserRole::class)->withTimestamps();
-    }
+  public function accounts() {
+    return $this->belongsTo(Account::class,'id','owner_id');
+  }
+
+  public function roles() {
+    return  $this->belongsToMany(Role::class, 'user_role')->using(UserRole::class)->withTimestamps();
+  }
 }

@@ -11,4 +11,8 @@ class Account extends Model
   protected $fillable = ['owner_id','name'];
   protected $hidden = ['owner_id','created_at','updated_at','deleted_at'];
   protected $dates = ['deleted_at'];
+
+  public function transactions() {
+    return $this->belongsTo(Transaction::class,'id','account_id');
+  }
 }
