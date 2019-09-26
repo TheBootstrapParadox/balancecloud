@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\WithHelper;
+use App\Helpers\RegisterUser;
 use App\Models\Account;
 use App\Models\Role;
 use App\Models\User;
@@ -55,21 +56,7 @@ class UsersController extends Controller
       'password' => 'required'
     ]);
     $user = $request->all();
-    $user['password'] = bcrypt($user['password']);
-    $user = User::create($user);
-    $user->roles()->attach([Role::where('name','user')->first()->id]);
-
-    $account = Account::create([
-      'owner_id' => $user->id,
-      'name' => 'Main'
-    ]);
-
-    return [
-       'user' => User::with('account')->find($user->id)
-    ];
-
-
-    return $user;
+    return RegisterUser::create($user);
   }
 
   /**
