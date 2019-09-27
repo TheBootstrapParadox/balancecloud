@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Transaction;
 use Illuminate\Http\Request;
+use App\Helpers\WithHelper;
 
 class TransactionsController extends Controller
 {
@@ -14,7 +15,8 @@ class TransactionsController extends Controller
      */
     public function index(Request $request)
     {
-        //
+      return WithHelper::build($request->with, Transaction::class)
+        ->get();
     }
 
     /**

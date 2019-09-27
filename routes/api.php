@@ -21,9 +21,9 @@ Route::prefix('/v1')->middleware('api','ip')->group(function () {
     );
 
     Route::middleware('auth:api')->group(function () {
-        Route::resource('accounts','AccountsController')->middleware('mine');
+        Route::resource('accounts','AccountsController');
         Route::resource('accounts.transactions','AccountTransactionsController');
-        Route::resource('transactions','TransactionsController')->middleware('mine');
+        Route::resource('transactions','TransactionsController');
     });
 
 
