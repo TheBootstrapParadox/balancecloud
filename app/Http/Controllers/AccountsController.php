@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Account;
 use Illuminate\Http\Request;
+use App\Models\Account;
 use App\Helpers\WithHelper;
+use App\Services\AccountsService;
 
 class AccountsController extends Controller
 {
@@ -15,8 +16,7 @@ class AccountsController extends Controller
   */
   public function index(Request $request)
   {
-      return WithHelper::build($request->with, Account::class)
-        ->where('owner_id', $request->user()->id)->get();
+      return AccountsService::fetchAllAccountsForUser($request, $request->user()->id);
   }
 
   /**
@@ -49,7 +49,7 @@ class AccountsController extends Controller
   */
   public function show(Account $account)
   {
-    //
+    return $account;
   }
 
   /**

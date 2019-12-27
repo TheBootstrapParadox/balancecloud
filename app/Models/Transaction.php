@@ -20,4 +20,13 @@ class Transaction extends Model
   ];
   protected $hidden = ['account_id','created_at','updated_at','deleted_at'];
   protected $dates = ['deleted_at'];
+	protected $casts = [
+		'cleared' => 'boolean'
+	];
+
+	// Relationships
+
+	public function accounts() {
+		return $this->belongsTo(Account::class,'account_id','id');
+	}
 }

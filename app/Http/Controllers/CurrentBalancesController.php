@@ -14,7 +14,7 @@ class CurrentBalancesController extends Controller
      */
     public function index()
     {
-        //
+        return null;
     }
 
     /**

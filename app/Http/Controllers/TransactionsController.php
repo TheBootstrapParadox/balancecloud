@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Transaction;
 use Illuminate\Http\Request;
-use App\Helpers\WithHelper;
+use App\Models\Account;
+use App\Models\Transaction;
+use App\Services\AccountsService;
+use App\Services\TransactionsService;
 
 class TransactionsController extends Controller
 {
@@ -15,8 +17,7 @@ class TransactionsController extends Controller
      */
     public function index(Request $request)
     {
-      return WithHelper::build($request->with, Transaction::class)
-        ->get();
+      return TransactionsService::fetchAllTransactionsForUser($request, $request->user()->id);
     }
 
     /**
@@ -27,7 +28,11 @@ class TransactionsController extends Controller
      */
     public function store(Request $request, Transaction $transaction)
     {
-        //
+			$account = Account::findOrFail($request->account_id);
+
+			// TODO: Confirm Account Owner
+
+			return TransactionsService::addTransaction(new Transaction($request->all()));
     }
 
     /**
@@ -50,7 +55,8 @@ class TransactionsController extends Controller
      */
     public function update(Request $request, Transaction $transaction)
     {
-        //
+      $accounts = AccountsService::fetchAllAccountsForUser($request, $request->user()->id);
+			dd($accounts);
     }
 
     /**

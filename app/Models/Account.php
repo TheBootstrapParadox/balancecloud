@@ -15,4 +15,8 @@ class Account extends Model
   public function transactions() {
     return $this->belongsTo(Transaction::class,'id','account_id');
   }
+
+	public function balance() {
+		return $this->belongsTo(CurrentBalance::class,'id','account_id');
+	}
 }

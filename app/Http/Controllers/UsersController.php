@@ -7,6 +7,7 @@ use App\Helpers\RegisterUser;
 use App\Models\Account;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\AccountsService;
 use Illuminate\Http\Request;
 
 class UsersController extends Controller
@@ -97,6 +98,13 @@ class UsersController extends Controller
   * Return current user
   */
   public function me(Request $request) {
-    return $request->user();
+    $user = $request->user();
+    $request->with = ['balance'];
+    $accounts = AccountsService::fetchAllAccountsforUser($request, $user->id);
+
+    return [
+      'user' => $user,
+      'accounts' => $accounts,
+    ];
   }
 }
