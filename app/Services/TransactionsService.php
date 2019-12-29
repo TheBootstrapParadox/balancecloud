@@ -37,5 +37,23 @@ class TransactionsService {
     $current_balance->save();
     return $transaction;
   }
+
+  static function updateTransaction(Models\Transaction $transaction) {
+    $transaction->save();
+    $all_account_transactions = Models\Transaction::where('account_id',$transaction->account_id)->get();
+
+    $current_balance = Models\CurrentBalance::firstOrCreate([
+      'account_id' => $transaction->account_id,
+    ]);
+
+    $current_balance->amount = $all_account_transactions->sum(function ($transaction) {
+      if ($transaction->type == "deposit") {
+        return $transaction->amount;
+      } else {
+        return -$transaction->amount;
+      }
+    });
+    $current_balance->save();
+    return $transaction;
   }
 }
