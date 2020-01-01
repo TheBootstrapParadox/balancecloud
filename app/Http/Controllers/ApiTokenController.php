@@ -33,21 +33,18 @@ class ApiTokenController extends Controller
     $token = Str::random(60);
     $user->forceFill([
       'api_token' => !env('APP_DEBUG',FALSE) ? hash('sha256', $token) : $token
-      ])->save();
-      return $token;
-    }
+    ])->save();
+    return $token;
+  }
 
-    public function update(Request $request)
-    {
-      $token = Str::random(60);
+  public function update(Request $request)
+  {
+    $token = Str::random(60);
 
-      $request->user()->forceFill([
-        'api_token' => hash('sha256', $token),
-        ])->save();
+    $request->user()->forceFill([
+      'api_token' => hash('sha256', $token),
+    ])->save();
 
-        return ['token' => $token];
-      }
-    }
-    }
+    return ['token' => $token];
   }
 }
