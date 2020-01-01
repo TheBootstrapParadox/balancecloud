@@ -12,7 +12,8 @@
         "laravel/framework": "5.8.*",
         "laravel/tinker": "^1.0",
         "moontoast/math": "^1.1",
-        "pusher/pusher-php-server": "^3.2"
+        "pusher/pusher-php-server": "^3.2",
+        "spatie/laravel-cors": "^1.6"
     },
     "require-dev": {
         "beyondcode/laravel-dump-server": "^1.0",
