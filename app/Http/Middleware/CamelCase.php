@@ -28,6 +28,7 @@ class CamelCase
             if (!is_array($val)) {
                 $underscoreArray[$newKey] = $val;
             } else {
+                $underscoreArray[$newKey] = [];
                 $underscoreArray[$newKey] = $this->deCamelize($val, $underscoreArray[$newKey]);
             }
         }
