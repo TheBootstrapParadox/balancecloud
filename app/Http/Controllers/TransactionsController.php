@@ -59,8 +59,11 @@ class TransactionsController extends Controller
      */
     public function update(Request $request, Transaction $transaction)
     {
-      $accounts = AccountsService::fetchAllAccountsForUser($request, $request->user()->id);
-			dd($accounts);
+      $account = AccountsService::fetchAllAccountsForUser($request, $request->user()->id)->firstWhere('id', $transaction->account_id);
+      if (!$account) {
+        abort(403, 'User does not have access to this transaction.');
+      }
+      return TransactionsService::updateTransaction($transaction, $request->input());
     }
 
     /**

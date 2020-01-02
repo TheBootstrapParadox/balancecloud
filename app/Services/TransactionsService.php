@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use App\Helpers\WithHelper;
 use App\Models;
+use App\Services\BalanceService;
 
 
 class TransactionsService {
@@ -29,40 +30,37 @@ class TransactionsService {
 
   static function addTransaction(Models\Transaction $transaction) {
     $transaction->save();
-    $all_account_transactions = Models\Transaction::where('account_id',$transaction->account_id)->get();
-
-    $current_balance = Models\CurrentBalance::firstOrCreate([
-      'account_id' => $transaction->account_id,
-    ]);
-    if (!$current_balance->amount) {
-      $current_balance->amount = 0;
-    }
-
-    if ($transaction->type == "deposit") {
-      $current_balance->amount += $transaction->amount;
-    } else {
-      $current_balance->amount -= $transaction->amount;
-    }
-    $current_balance->save();
+    // if (isset($notes)) {
+    //   $note = Models\TransactionNote::create(
+    //     [
+    //       'transaction_id' => $transaction->id,
+    //       'note' => $notes['note']
+    //     ]
+    //   );
+    // }
+    BalanceService::updateBalanceForAccount($transaction->account_id);
     return $transaction;
   }
 
-  static function updateTransaction(Models\Transaction $transaction) {
-    $transaction->save();
-    $all_account_transactions = Models\Transaction::where('account_id',$transaction->account_id)->get();
-
-    $current_balance = Models\CurrentBalance::firstOrCreate([
-      'account_id' => $transaction->account_id,
-    ]);
-
-    $current_balance->amount = $all_account_transactions->sum(function ($transaction) {
-      if ($transaction->type == "deposit") {
-        return $transaction->amount;
-      } else {
-        return -$transaction->amount;
-      }
-    });
-    $current_balance->save();
+  static function updateTransaction(Models\Transaction $transaction, $updated_transaction) {
+    if (array_key_exists('notes', $updated_transaction)) {
+      $notes = $updated_transaction['notes'];
+      $notes['transaction_id'] = $updated_transaction['id'];
+      unset($updated_transaction['notes']);
+      $note = Models\TransactionNote::firstOrCreate(
+        [
+          'transaction_id' => $transaction->id
+        ]
+      );
+      $note->note = $notes['note'];
+      $note->save();
+    }
+    $transaction->update($updated_transaction);
+    BalanceService::updateBalanceForAccount($transaction->account_id);
     return $transaction;
+  }
+
+  static function createOrUpdateTransactionNote($note) {
+
   }
 }
