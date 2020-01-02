@@ -18,6 +18,15 @@ class TransactionsService {
     ->get();
   }
 
+  static function fetchTransactionForUser(Request $request, $user_id, $transaction_id) {
+    return WithHelper::build($request->with, Models\Transaction::class)
+    ->where('id', $transaction_id)
+    ->whereHas('accounts', function (Builder $query) use ($user_id) {
+      $query->where('owner_id',$user_id);
+    })
+    ->first();
+  }
+
   static function addTransaction(Models\Transaction $transaction) {
     $transaction->save();
     $all_account_transactions = Models\Transaction::where('account_id',$transaction->account_id)->get();

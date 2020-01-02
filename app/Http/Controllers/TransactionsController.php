@@ -43,7 +43,11 @@ class TransactionsController extends Controller
      */
     public function show(Request $request, Transaction $transaction)
     {
-        //
+      if (Account::where('id',$transaction->account_id)->first()->owner_id == $request->user()->id) {
+        return TransactionsService::fetchTransactionForUser($request, $request->user()->id, $transaction->id);
+      } else {
+        abort(403, 'User does not have access to this transaction.');
+      }
     }
 
     /**

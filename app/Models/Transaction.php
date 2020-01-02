@@ -29,4 +29,8 @@ class Transaction extends Model
 	public function accounts() {
 		return $this->belongsTo(Account::class,'account_id','id');
 	}
+
+  public function notes() {
+    return $this->hasOne(TransactionNote::class);
+  }
 }
