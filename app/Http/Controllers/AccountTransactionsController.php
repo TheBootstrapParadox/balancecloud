@@ -16,7 +16,7 @@ class AccountTransactionsController extends Controller
     public function index(Request $request, Account $account)
     {
         $account = Account::where('owner_id',$request->user()->id)->findOrFail($account->id);
-        return Transaction::where('account_id',$account->id)->get();
+        return Transaction::where('account_id',$account->id)->orderBy('transaction_date','DESC')->get();
     }
 
     /**
