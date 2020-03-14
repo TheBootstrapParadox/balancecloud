@@ -55,6 +55,7 @@ class TransactionsService {
       $note->note = $notes['note'];
       $note->save();
     }
+    $updated_transaction['transaction_date'] = date('Y-m-d H:i:s',strtotime($updated_transaction['transaction_date']));
     $transaction->update($updated_transaction);
     BalanceService::updateBalanceForAccount($transaction->account_id);
     return $transaction;
