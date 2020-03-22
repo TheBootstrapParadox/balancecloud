@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class UserPreferences extends Model
+class TransactionRepeat extends Model
 {
     //
 }

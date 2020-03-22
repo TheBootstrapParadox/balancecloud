@@ -13,6 +13,23 @@ use Illuminate\Http\Request;
 |
 */
 
-Route::middleware('auth:api')->get('/user', function (Request $request) {
-    return $request->user();
+Route::prefix('/v1')->middleware('api','ip')->group(function () {
+    Route::post('authenticate', 'ApiTokenController@authenticateUser');
+
+    Route::resource('users','UsersController')->only(
+      ['index','store','show','update','destroy']
+    );
+
+    Route::middleware('auth:api')->group(function () {
+        Route::resource('accounts','AccountsController');
+        Route::resource('accounts.transactions','AccountTransactionsController');
+        Route::resource('transactions','TransactionsController');
+    });
+
+
+    Route::get('me','UsersController@me');
+});
+
+Route::fallback(function() {
+    return ["Thank you for using Balance!"];
 });

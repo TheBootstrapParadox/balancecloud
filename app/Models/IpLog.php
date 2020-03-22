@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Accounts extends Model
+class IpLog extends Model
 {
-    //
+  protected $fillable = ['ip','user_id'];
 }
