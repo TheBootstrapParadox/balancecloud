@@ -97,10 +97,10 @@ class UsersController extends Controller
   /**
   * Return current user
   */
-  public function me(Request $request) {
+  public function me(Request $request, AccountsService $accounts_service) {
     $user = $request->user();
     $request->with = ['balance'];
-    $accounts = AccountsService::fetchAllAccountsforUser($request, $user->id);
+    $accounts = $accounts_service->fetchAllAccountsforUser($request, $user->id);
 
     return [
       'user' => $user,

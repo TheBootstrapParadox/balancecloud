@@ -5,7 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Account;
 use App\Helpers\WithHelper;
-use App\Services\AccountsService;
+
+use AccountsService;
 
 class AccountsController extends Controller
 {
@@ -14,9 +15,9 @@ class AccountsController extends Controller
   *
   * @return \Illuminate\Http\Response
   */
-  public function index(Request $request)
+  public function index(Request $request, AccountsService $accounts_service)
   {
-      return AccountsService::fetchAllAccountsForUser($request, $request->user()->id);
+      return $accounts_service->fetchAllAccountsForUser($request, $request->user()->id);
   }
 
   /**

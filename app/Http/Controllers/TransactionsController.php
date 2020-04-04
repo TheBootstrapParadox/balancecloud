@@ -5,8 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Account;
 use App\Models\Transaction;
-use App\Services\AccountsService;
-use App\Services\TransactionsService;
+
+use AccountsService;
+use TransactionsService;
 
 class TransactionsController extends Controller
 {
@@ -15,9 +16,9 @@ class TransactionsController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request)
+    public function index(Request $request, TransactionsService $transactions_service)
     {
-      return TransactionsService::fetchAllTransactionsForUser($request, $request->user()->id);
+      return $transactions_service->fetchAllTransactionsForUser($request, $request->user()->id);
     }
 
     /**
@@ -26,13 +27,13 @@ class TransactionsController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request, Transaction $transaction)
+    public function store(Request $request, Transaction $transaction, TransactionsService $transactions_service)
     {
 			$account = Account::findOrFail($request->account_id);
 
 			// TODO: Confirm Account Owner
 
-			return TransactionsService::addTransaction(new Transaction($request->all()));
+			return $transactions_service->addTransaction(new Transaction($request->all()));
     }
 
     /**
@@ -41,10 +42,10 @@ class TransactionsController extends Controller
      * @param  \App\Models\Transaction  $transaction
      * @return \Illuminate\Http\Response
      */
-    public function show(Request $request, Transaction $transaction)
+    public function show(Request $request, Transaction $transaction, TransactionsService $transactions_service)
     {
       if (Account::where('id',$transaction->account_id)->first()->owner_id == $request->user()->id) {
-        return TransactionsService::fetchTransactionForUser($request, $request->user()->id, $transaction->id);
+        return $transactions_service->fetchTransactionForUser($request, $request->user()->id, $transaction->id);
       } else {
         abort(403, 'User does not have access to this transaction.');
       }
@@ -57,13 +58,13 @@ class TransactionsController extends Controller
      * @param  \App\Models\Transaction  $transaction
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Transaction $transaction)
+    public function update(Request $request, Transaction $transaction, TransactionsService $transactions_service)
     {
       $account = AccountsService::fetchAllAccountsForUser($request, $request->user()->id)->firstWhere('id', $transaction->account_id);
       if (!$account) {
         abort(403, 'User does not have access to this transaction.');
       }
-      return TransactionsService::updateTransaction($transaction, $request->input());
+      return $transactions_service->updateTransaction($transaction, $request->input());
     }
 
     /**

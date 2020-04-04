@@ -10,12 +10,12 @@ use App\Models;
 
 class AccountsService {
 
-	static function fetchAllAccounts(Request $request) {
+	public function fetchAllAccounts(Request $request) {
 		return WithHelper::build($request->with, Models\Account::class)
 			->all();
 	}
 
-	static function fetchAllAccountsForUser(Request $request, $user_id) {
+	public function fetchAllAccountsForUser(Request $request, $user_id) {
 		return WithHelper::build($request->with, Models\Account::class)
 			->where('owner_id', $user_id)->get();
 	}
