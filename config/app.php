@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'Balance'),
 
     /*
     |--------------------------------------------------------------------------
@@ -52,7 +52,7 @@ return [
     |
     */
 
-    'url' => env('APP_URL', 'http://localhost'),
+    'url' => env('APP_URL', 'https://balanceyourcheckbookapp.com'),
 
     /*
     |--------------------------------------------------------------------------
@@ -221,6 +221,10 @@ return [
         'URL' => Illuminate\Support\Facades\URL::class,
         'Validator' => Illuminate\Support\Facades\Validator::class,
         'View' => Illuminate\Support\Facades\View::class,
+
+        'AccountsService' => App\Services\AccountsService::class,
+        'BalanceSservice' => App\Services\BalanceService::class,
+        'TransactionsService' => App\Services\TransactionsService::class,
 
     ],
 

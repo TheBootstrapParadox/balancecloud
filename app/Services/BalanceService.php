@@ -10,7 +10,7 @@ use App\Models;
 
 class BalanceService {
 
-  static function updateBalanceForAccount($account_id) {
+  public function updateBalanceForAccount($account_id) {
     $all_account_transactions = Models\Transaction::where('account_id',$account_id)->get();
 
     $current_balance = Models\CurrentBalance::firstOrCreate([

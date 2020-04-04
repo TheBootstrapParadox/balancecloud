@@ -6,12 +6,12 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use App\Helpers\WithHelper;
 use App\Models;
-use App\Services\BalanceService;
+use BalanceService;
 
 
 class TransactionsService {
 
-  static function fetchAllTransactionsForUser(Request $request, $user_id) {
+  public function fetchAllTransactionsForUser(Request $request, $user_id) {
     return WithHelper::build($request->with, Models\Transaction::class)
     ->whereHas('accounts', function (Builder $query) use ($user_id) {
       $query->where('owner_id',$user_id);
@@ -19,7 +19,7 @@ class TransactionsService {
     ->get();
   }
 
-  static function fetchTransactionForUser(Request $request, $user_id, $transaction_id) {
+  public function fetchTransactionForUser(Request $request, $user_id, $transaction_id) {
     return WithHelper::build($request->with, Models\Transaction::class)
     ->where('id', $transaction_id)
     ->whereHas('accounts', function (Builder $query) use ($user_id) {
@@ -28,7 +28,7 @@ class TransactionsService {
     ->first();
   }
 
-  static function addTransaction(Models\Transaction $transaction) {
+  public function addTransaction(Models\Transaction $transaction, BalanceService $balance_service) {
     $transaction->save();
     // if (isset($notes)) {
     //   $note = Models\TransactionNote::create(
@@ -38,11 +38,11 @@ class TransactionsService {
     //     ]
     //   );
     // }
-    BalanceService::updateBalanceForAccount($transaction->account_id);
+    $balance_service->updateBalanceForAccount($transaction->account_id);
     return $transaction;
   }
 
-  static function updateTransaction(Models\Transaction $transaction, $updated_transaction) {
+  public function updateTransaction(Models\Transaction $transaction, , BalanceService $balance_service, $updated_transaction) {
     if (array_key_exists('notes', $updated_transaction)) {
       $notes = $updated_transaction['notes'];
       $notes['transaction_id'] = $updated_transaction['id'];
@@ -57,11 +57,11 @@ class TransactionsService {
     }
     $updated_transaction['transaction_date'] = date('Y-m-d H:i:s',strtotime($updated_transaction['transaction_date']));
     $transaction->update($updated_transaction);
-    BalanceService::updateBalanceForAccount($transaction->account_id);
+    $balance_service->updateBalanceForAccount($transaction->account_id);
     return $transaction;
   }
 
-  static function createOrUpdateTransactionNote($note) {
+  public function createOrUpdateTransactionNote($note) {
 
   }
 }
