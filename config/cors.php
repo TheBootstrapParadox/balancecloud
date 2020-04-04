@@ -21,6 +21,7 @@ return [
 
         'allow_origins' => [
             'http://localhost:8080',
+            'https://mobile.balanceyourcheckbookapp.com',
         ],
 
         'allow_methods' => [
