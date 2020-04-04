@@ -27,6 +27,9 @@ class RegisterUser
     ]);
     $user->roles()->attach([Role::where('name','user')->first()->id]);
 
+    //TODO: Once Early Adopter is done and over with, remove this line
+    $user->roles()->attach([Role::where('name','early_adopter')->first()->id]);
+
     $account_name = isset($user['account_name']) ? $user['account_name'] : 'Main';
     $account = Account::create([
       'owner_id' => $user->id,
