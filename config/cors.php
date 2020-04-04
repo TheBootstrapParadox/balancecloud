@@ -21,6 +21,9 @@ return [
 
         'allow_origins' => [
             'http://localhost:8080',
+            'https://mobile.balanceyourcheckbookapp.com',
+            'ionic://app',
+            'ionic://',
         ],
 
         'allow_methods' => [
@@ -49,7 +52,7 @@ return [
         ],
 
         'forbidden_response' => [
-            'message' => 'Forbidden (cors).',
+            'message' => 'Your request was directed; this Origin is not allowed.',
             'status' => 403,
         ],
 
