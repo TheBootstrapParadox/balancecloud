@@ -11,9 +11,9 @@
 |
 */
 
-Route::get('/', function () {
-    return view('splash');
-});
+Route::view('/','splash');
+Route::view('/privacy','privacy_policy');
+Route::view('/terms','terms');
 
 Auth::routes();
 
