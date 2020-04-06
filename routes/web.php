@@ -12,8 +12,8 @@
 */
 
 Route::view('/','splash');
-Route::view('/privacy','privacy_policy');
-Route::view('/terms','terms');
+Route::view('/privacy','privacy_policy')->name('privacy');
+Route::view('/terms','terms')->name('terms');
 
 Auth::routes();
 

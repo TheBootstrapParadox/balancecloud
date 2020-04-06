@@ -18,7 +18,7 @@
 </head>
 <body class="{{ isset($page_class) ? $page_class : "home"}}">
     <div id="app">
-        <nav class="navbar navbar-expand-md navbar-light">
+        <nav class="navbar navbar-expand-md navbar-light" style="background-color:#fff;">
             <div class="container">
                 <a class="navbar-brand" href="{{ url('/') }}">
                     {{ config('app.name', 'Laravel') }}
@@ -73,5 +73,13 @@
             @yield('content')
         </main>
     </div>
-</body>
+    <footer class="footer">
+        <div class="container">
+            <span class="text-muted">
+              <a href="{{ route('terms')}}">Terms &amp; Conditions</a>
+              |
+              <a href="{{ route('privacy')}}">Privacy Policy</a>
+            </span>
+        </div>
+    </footer></body>
 </html>

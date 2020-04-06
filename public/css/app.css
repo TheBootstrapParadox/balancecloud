@@ -11923,12 +11923,41 @@ a.text-dark:focus {
   }
 }
 
+/* Sticky footer styles
+-------------------------------------------------- */
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+  /* Margin bottom by footer height */
+}
+
+.footer {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  height: 60px;
+  /* Set the fixed height of the footer here */
+  line-height: 60px;
+  /* Vertically center the text there */
+  background-color: #ffffff;
+}
+
+/* Custom page CSS
+-------------------------------------------------- */
+
+/* Not required for template or sticky footer method. */
+
 html.full-screen {
   height: 100%;
 }
 
 html.full-screen body.home {
-  background-image: url(/images/cashbook.jpg?a505b0fd0a489f6b53e1aef8752098b1);
+  background-image: url(/images/3846575731_10e50cae5a_o.jpg?782c4ffd4a629bc52100b31e21b461c8);
   background-attachment: fixed;
   background-position: center;
   background-repeat: no-repeat;
