@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Account;
+use App\Models\CurrentBalance;
 use App\Helpers\WithHelper;
 
 use AccountsService;
@@ -39,7 +40,13 @@ class AccountsController extends Controller
   {
     $account_info = $request->all();
     $account_info['owner_id'] = $request->user()->id;
-    return Account::create($account_info);
+    $account = Account::create($account_info);
+    CurrentBalance::create([
+      'account_id' => $account->id,
+      'amount' => 0
+    ]);
+
+    return $account;
   }
 
   /**

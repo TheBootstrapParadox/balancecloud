@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\User;
+use App\Helpers\RegisterUser;
+use App\Models\User;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
@@ -64,11 +65,7 @@ class RegisterController extends Controller
   */
   protected function create(array $data)
   {
-    $validated = $request->validate([
-      'email' => 'required|unique:users,email|email',
-      'password' => 'required'
-    ]);
-    $user = $request->all();
-    return RegisterUser::create($user);
+    $user = RegisterUser::create($data);
+    return $user;
   }
 }
