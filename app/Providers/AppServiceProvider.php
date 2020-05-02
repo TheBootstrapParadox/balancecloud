@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Schema;
 use App\Services\AccountsService;
 use App\Services\BalanceService;
 use App\Services\TransactionsService;
+use App\Services\OldCsvMigrationService;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -38,6 +39,10 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->singleton(TransactionsService::class, function($app) {
           return new TransactionsService;
+        });
+
+        $this->app->singleton(OldCsvMigrationService::class, function($app) {
+          return new OldCsvMigrationService;
         });
     }
 }

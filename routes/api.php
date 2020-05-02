@@ -21,9 +21,17 @@ Route::prefix('/v1')->middleware('api','ip')->group(function () {
     );
 
     Route::middleware('auth:api')->group(function () {
-        Route::resource('accounts','AccountsController');
-        Route::resource('accounts.transactions','AccountTransactionsController');
-        Route::resource('transactions','TransactionsController');
+        // Route::resource('accounts','AccountsController');
+        // Route::resource('accounts.transactions','AccountTransactionsController');
+        // Route::resource('transactions','TransactionsController');
+        // Route::resource('import','ImportController');
+
+        Route::apiResources([
+          'accounts' => 'AccountsController',
+          'accounts.transactions' => 'AccountTransactionsController',
+          'transactions' => 'TransactionsController',
+          'import' => 'ImportController'
+        ]);
     });
 
 
