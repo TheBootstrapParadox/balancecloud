@@ -225,7 +225,6 @@ return [
         'AccountsService' => App\Services\AccountsService::class,
         'BalanceSservice' => App\Services\BalanceService::class,
         'TransactionsService' => App\Services\TransactionsService::class,
-
     ],
 
 ];
