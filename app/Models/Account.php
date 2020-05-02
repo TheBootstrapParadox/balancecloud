@@ -5,13 +5,27 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+use Uuid;
+
 class Account extends Model
 {
   use Softdeletes;
+  public $incrementing = false;
   protected $fillable = ['owner_id','name','account_type_id'];
   protected $hidden = ['owner_id','created_at','updated_at','deleted_at'];
   protected $dates = ['deleted_at'];
 
+  // Set default uuid when creating a user
+  public static function boot() {
+     parent::boot();
+
+     static::creating(function ($instance) {
+        $instance->id = Uuid::generate();
+     });
+  }
+
+  // Relationships
+  
   public function transactions() {
     return $this->hasMany(Transaction::class);
   }

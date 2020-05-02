@@ -4,9 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Account;
+use App\Services\BalanceService;
 use App\Services\OldCsvMigrationService;
-
-use BalanceService;
 
 class ImportController extends Controller
 {
@@ -30,7 +29,7 @@ class ImportController extends Controller
     {
         $validation = $request->validate(
           [
-            'account_id' => 'integer|required',
+            'account_id' => 'required|string',
             'csv' => 'required|file'
           ]
         );
