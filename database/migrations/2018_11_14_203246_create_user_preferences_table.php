@@ -18,9 +18,9 @@ class CreateUserPreferencesTable extends Migration
             $table->string('name',64);
             $table->text('value');
             $table->timestamps();
-            $table->index(['user_id','name']);
 
-            $table->foreign('user_id')->references('id')->on('users');
+            $table->primary(['user_id','name']);
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
         });
     }
 

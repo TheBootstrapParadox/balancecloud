@@ -21,6 +21,7 @@ class CreateContactUsTable extends Migration
             $table->text('message');
             $table->timestamps();
 
+            $table->primary('id');
             $table->foreign('user_id')->references('id')->on('users')->onDelete('set null');
         });
     }

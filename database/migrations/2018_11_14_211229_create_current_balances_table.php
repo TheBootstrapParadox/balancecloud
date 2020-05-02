@@ -19,7 +19,8 @@ class CreateCurrentBalancesTable extends Migration
             $table->double('amount',9,2)->unique();
             $table->timestamps();
 
-            $table->foreign('account_id')->references('id')->on('accounts');
+            $table->primary('id');
+            $table->foreign('account_id')->references('id')->on('accounts')->onDelete('cascade');
         });
     }
 

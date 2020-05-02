@@ -20,7 +20,8 @@ class CreateTransactionNotesTable extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->foreign('transaction_id')->references('id')->on('transactions');
+            $table->primary('id');
+            $table->foreign('transaction_id')->references('id')->on('transactions')->onDelete('cascade');
         });
     }
 

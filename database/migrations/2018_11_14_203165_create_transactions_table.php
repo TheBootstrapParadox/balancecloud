@@ -14,8 +14,8 @@ class CreateTransactionsTable extends Migration
     public function up()
     {
         Schema::create('transactions', function (Blueprint $table) {
-            $table->bigIncrements('id');
-            $table->unsignedBigInteger('account_id');
+            $table->uuid('id');
+            $table->uuid('account_id');
             $table->enum('type',['deposit','withdrawal']);
             $table->dateTime('transaction_date')->useCurrent();
             $table->string('name',128);
@@ -24,7 +24,8 @@ class CreateTransactionsTable extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->foreign('account_id')->references('id')->on('accounts');
+            $table->primary('id');
+            $table->foreign('account_id')->references('id')->on('accounts')->onDelete('cascade');
         });
     }
 
