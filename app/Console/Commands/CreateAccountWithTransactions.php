@@ -15,14 +15,14 @@ class CreateAccountWithTransactions extends Command
   *
   * @var string
   */
-  protected $signature = "account:create {email : User EMAIL is expected}";
+  protected $signature = "balance:create-account {email : User EMAIL is expected}";
 
   /**
   * The console command description.
   *
   * @var string
   */
-  protected $description = "Changes a user's password";
+  protected $description = "Adds a new Account to a user";
 
   /**
   * Create a new command instance.

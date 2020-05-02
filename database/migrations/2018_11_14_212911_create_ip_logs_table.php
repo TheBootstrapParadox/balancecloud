@@ -15,10 +15,10 @@ class CreateIpLogsTable extends Migration
     {
         Schema::create('ip_logs', function (Blueprint $table) {
             $table->string('ip',64);
-            $table->unsignedBigInteger('user_id')->nullable();
+            $table->uuid('user_id')->nullable();
             $table->timestamps();
 
-            $table->foreign('user_id')->references('id')->on('users');
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('set null');
         });
     }
 

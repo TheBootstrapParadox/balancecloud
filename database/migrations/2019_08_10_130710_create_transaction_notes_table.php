@@ -14,13 +14,14 @@ class CreateTransactionNotesTable extends Migration
     public function up()
     {
         Schema::create('transaction_notes', function (Blueprint $table) {
-            $table->bigIncrements('id');
-            $table->unsignedBigInteger('transaction_id');
+            $table->uuid('id');
+            $table->uuid('transaction_id');
             $table->text('note');
             $table->timestamps();
             $table->softDeletes();
 
-            $table->foreign('transaction_id')->references('id')->on('transactions');
+            $table->primary('id');
+            $table->foreign('transaction_id')->references('id')->on('transactions')->onDelete('cascade');
         });
     }
 

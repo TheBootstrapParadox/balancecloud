@@ -14,13 +14,13 @@ class CreateUserPreferencesTable extends Migration
     public function up()
     {
         Schema::create('user_preferences', function (Blueprint $table) {
-            $table->unsignedBigInteger('user_id');
+            $table->uuid('user_id');
             $table->string('name',64);
             $table->text('value');
             $table->timestamps();
-            $table->index(['user_id','name']);
 
-            $table->foreign('user_id')->references('id')->on('users');
+            $table->primary(['user_id','name']);
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
         });
     }
 

@@ -14,7 +14,7 @@ class UpdateAccountTableAddAccountTypeId extends Migration
     public function up()
     {
         Schema::table('accounts', function (Blueprint $table) {
-            $table->unsignedInteger('account_type_id')->default(1)->after('id');
+            $table->unsignedTinyInteger('account_type_id')->default(1)->after('id');
             $table->foreign('account_type_id')->references('id')->on('account_types');
         });
     }

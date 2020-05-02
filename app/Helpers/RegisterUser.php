@@ -2,11 +2,13 @@
 
 namespace App\Helpers;
 
-use App\Model\Account;
-use App\Model\User;
+use App\Models\Account;
+use App\Models\CurrentBalance;
+use App\Models\Role;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
-
+use Illuminate\Support\Str;
 
 class RegisterUser
 {
@@ -35,10 +37,12 @@ class RegisterUser
       'owner_id' => $user->id,
       'name' => $account_name
     ]);
+    CurrentBalance::create([
+      'account_id' => $account->id,
+      'amount' => 0
+    ]);
 
-    return [
-       'user' => User::with('account')->find($user->id)
-    ];
+    return User::with('accounts')->find($user->id);
 
   }
 

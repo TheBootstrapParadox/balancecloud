@@ -5,6 +5,8 @@ namespace App\Console\Commands;
 use App\Models\User;
 use Illuminate\Console\Command;
 
+use Hash;
+
 class ChangePassword extends Command
 {
     /**
@@ -12,7 +14,7 @@ class ChangePassword extends Command
      *
      * @var string
      */
-    protected $signature = "password:change {email : User EMAIL is expected} {password : New Password}";
+    protected $signature = "balance:change-password {email : User EMAIL is expected} {new-password? : New Password}";
 
     /**
      * The console command description.
@@ -39,10 +41,19 @@ class ChangePassword extends Command
     public function handle()
     {
         $user = User::where('email',$this->argument('email'))->first();
+        $password = $this->argument('new-password');
         if ($user) {
+            if ($password == null) {
+              $password = $this->secret('Enter new password');
+              $password_confirm = $this->secret('Enter password again to confirm');
+              if ($password != $password_confirm) {
+                $this->error("Passwords don't match!");
+                return 1;
+              }
+            }
             $this->info($user->email);
-            if ($this->confirm('Are you sure you want to change the password to ' . $this->argument('password') . '?')) {
-                $user->password = bcrypt($this->argument('password'));
+            if ($this->confirm('Are you sure you want to change the password for ' . $user->email . '?')) {
+                $user->password = Hash::make($password);
                 $user->save();
                 $this->info("Password changed");
             } else {

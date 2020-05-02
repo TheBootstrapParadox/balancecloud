@@ -14,13 +14,14 @@ class CreateUserProfilesTable extends Migration
     public function up()
     {
         Schema::create('user_profiles', function (Blueprint $table) {
-            $table->unsignedBigInteger('user_id');
+            $table->uuid('user_id')->nullable();
             $table->string('name',64);
             $table->text('value',255);
             $table->timestamps();
             $table->softDeletes();
 
-            $table->foreign('user_id')->references('id')->on('users');
+            // $table->primary(['user_id','name']);
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('set null');
         });
     }
 

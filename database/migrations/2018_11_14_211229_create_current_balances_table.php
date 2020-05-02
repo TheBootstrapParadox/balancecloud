@@ -14,12 +14,13 @@ class CreateCurrentBalancesTable extends Migration
     public function up()
     {
         Schema::create('current_balances', function (Blueprint $table) {
-            $table->increments('id')->unsigned();
-            $table->unsignedBigInteger('account_id');
+            $table->uuid('id');
+            $table->uuid('account_id');
             $table->double('amount',9,2)->unique();
             $table->timestamps();
 
-            $table->foreign('account_id')->references('id')->on('accounts');
+            $table->primary('id');
+            $table->foreign('account_id')->references('id')->on('accounts')->onDelete('cascade');
         });
     }
 
