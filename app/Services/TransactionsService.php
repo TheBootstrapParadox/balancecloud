@@ -8,7 +8,6 @@ use App\Helpers\WithHelper;
 use App\Models;
 use BalanceService;
 
-
 class TransactionsService {
 
   public function fetchAllTransactionsForUser(Request $request, $user_id) {
@@ -42,7 +41,7 @@ class TransactionsService {
     return $transaction;
   }
 
-  public function updateTransaction(Models\Transaction $transaction, , BalanceService $balance_service, $updated_transaction) {
+  public function updateTransaction(Models\Transaction $transaction, BalanceService $balance_service, $updated_transaction) {
     if (array_key_exists('notes', $updated_transaction)) {
       $notes = $updated_transaction['notes'];
       $notes['transaction_id'] = $updated_transaction['id'];
