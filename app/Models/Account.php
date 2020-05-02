@@ -13,10 +13,10 @@ class Account extends Model
   protected $dates = ['deleted_at'];
 
   public function transactions() {
-    return $this->belongsTo(Transaction::class,'id','account_id');
+    return $this->hasMany(Transaction::class);
   }
 
 	public function balance() {
-		return $this->belongsTo(CurrentBalance::class,'id','account_id');
+		return $this->hasOne(CurrentBalance::class);
 	}
 }
