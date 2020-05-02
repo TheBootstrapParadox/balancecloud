@@ -14,7 +14,7 @@ class CreateUserPreferencesTable extends Migration
     public function up()
     {
         Schema::create('user_preferences', function (Blueprint $table) {
-            $table->unsignedBigInteger('user_id');
+            $table->uuid('user_id');
             $table->string('name',64);
             $table->text('value');
             $table->timestamps();

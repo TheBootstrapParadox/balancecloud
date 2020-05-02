@@ -16,7 +16,7 @@ class CreateAccountTypesTable extends Migration
     public function up()
     {
         Schema::create('account_types', function (Blueprint $table) {
-            $table->increments('id');
+            $table->tinyIncrements('id');
             $table->string('name',64);
             $table->timestamps();
             $table->softDeletes();

@@ -14,8 +14,8 @@ class CreateTransactionRepeatsTable extends Migration
     public function up()
     {
         Schema::create('transaction_repeats', function (Blueprint $table) {
-            $table->bigIncrements('id');
-            $table->unsignedBigInteger('transaction_id');
+            $table->uuid('id');
+            $table->uuid('transaction_id');
             $table->text('instructions');
             $table->timestamps();
             $table->softDeletes();

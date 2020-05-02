@@ -14,9 +14,9 @@ class CreateContactUsTable extends Migration
     public function up()
     {
         Schema::create('contact_us', function (Blueprint $table) {
-            $table->bigIncrements('id');
+            $table->uuid('id');
             $table->string('name');
-            $table->unsignedBigInteger('user_id')->nullable();
+            $table->uuid('user_id')->nullable();
             $table->string('email');
             $table->text('message');
             $table->timestamps();

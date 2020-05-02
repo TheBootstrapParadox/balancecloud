@@ -14,8 +14,8 @@ class CreateUserRoleTable extends Migration
     public function up()
     {
         Schema::create('user_role', function (Blueprint $table) {
-            $table->increments('id');
-            $table->unsignedBigInteger('user_id');
+            $table->uuid('id');
+            $table->uuid('user_id');
             $table->unsignedTinyInteger('role_id');
             $table->timestamps();
 

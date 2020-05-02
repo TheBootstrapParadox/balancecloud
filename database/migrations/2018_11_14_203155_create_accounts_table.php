@@ -14,8 +14,8 @@ class CreateAccountsTable extends Migration
     public function up()
     {
         Schema::create('accounts', function (Blueprint $table) {
-            $table->bigIncrements('id');
-            $table->unsignedBigInteger('owner_id');
+            $table->uuid('id');
+            $table->uuid('owner_id');
             $table->string('name',128);
             $table->timestamps();
             $table->softDeletes();
