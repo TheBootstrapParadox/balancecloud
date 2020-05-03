@@ -29,6 +29,7 @@ Route::prefix('/v1')->middleware('api','ip')->group(function () {
         Route::apiResources([
           'accounts' => 'AccountsController',
           'accounts.transactions' => 'AccountTransactionsController',
+          'settings' => 'SettingsController',
           'transactions' => 'TransactionsController',
           'import' => 'ImportController'
         ]);
