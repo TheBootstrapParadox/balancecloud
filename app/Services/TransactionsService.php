@@ -6,9 +6,16 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use App\Helpers\WithHelper;
 use App\Models;
+
 use BalanceService;
 
 class TransactionsService {
+
+  private $balance;
+
+  public function __construct(BalanceService $svc) {
+    $this->balance = $svc;
+  }
 
   public function fetchAllTransactionsForUser(Request $request, $user_id) {
     return WithHelper::build($request->with, Models\Transaction::class)
@@ -27,7 +34,7 @@ class TransactionsService {
     ->first();
   }
 
-  public function addTransaction(Models\Transaction $transaction, BalanceService $balance_service) {
+  public function addTransaction(Models\Transaction $transaction) {
     $transaction->save();
     // if (isset($notes)) {
     //   $note = Models\TransactionNote::create(
@@ -37,11 +44,11 @@ class TransactionsService {
     //     ]
     //   );
     // }
-    $balance_service->updateBalanceForAccount($transaction->account_id);
+    $this->balance->updateBalanceForAccount($transaction->account_id);
     return $transaction;
   }
 
-  public function updateTransaction(Models\Transaction $transaction, BalanceService $balance_service, $updated_transaction) {
+  public function updateTransaction(Models\Transaction $transaction, $updated_transaction) {
     if (array_key_exists('notes', $updated_transaction)) {
       $notes = $updated_transaction['notes'];
       $notes['transaction_id'] = $updated_transaction['id'];
@@ -56,7 +63,7 @@ class TransactionsService {
     }
     $updated_transaction['transaction_date'] = date('Y-m-d H:i:s',strtotime($updated_transaction['transaction_date']));
     $transaction->update($updated_transaction);
-    $balance_service->updateBalanceForAccount($transaction->account_id);
+    $this->balance->updateBalanceForAccount($transaction->account_id);
     return $transaction;
   }
 

@@ -58,9 +58,9 @@ class TransactionsController extends Controller
    * @param  \App\Models\Transaction  $transaction
    * @return \Illuminate\Http\Response
    */
-  public function update(Request $request, Transaction $transaction, TransactionsService $transactions_service)
+  public function update(Request $request, Transaction $transaction, AccountsService $accounts_service, TransactionsService $transactions_service)
   {
-    $account = AccountsService::fetchAllAccountsForUser($request, $request->user()->id)->firstWhere('id', $transaction->account_id);
+    $account = $accounts_service->fetchAllAccountsForUser($request, $request->user()->id)->firstWhere('id', $transaction->account_id);
     if (!$account) {
       abort(403, 'User does not have access to this transaction.');
     }
