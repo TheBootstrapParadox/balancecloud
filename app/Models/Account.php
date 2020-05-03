@@ -25,7 +25,11 @@ class Account extends Model
   }
 
   // Relationships
-  
+
+  public function accountType() {
+    return $this->belongsTo(AccountType::class);
+  }
+
   public function transactions() {
     return $this->hasMany(Transaction::class);
   }
