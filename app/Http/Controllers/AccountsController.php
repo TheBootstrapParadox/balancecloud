@@ -60,7 +60,9 @@ class AccountsController extends Controller
    */
   public function update(Request $request, Account $account)
   {
-    //
+    $account->name = $request->input('name');
+    $account->account_type_id = $request->input('account_type_id');
+    return $account;
   }
 
   /**
