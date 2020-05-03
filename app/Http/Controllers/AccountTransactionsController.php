@@ -15,8 +15,18 @@ class AccountTransactionsController extends Controller
    */
   public function index(Request $request, Account $account)
   {
+    $cleared = $request->input('show_cleared') == 'true';
+    $min_date = $request->input('min_date');
+    $max_date = $request->input('max_date');
     $account = Account::where('owner_id',$request->user()->id)->findOrFail($account->id);
-    return Transaction::where('account_id',$account->id)->orderBy('transaction_date','DESC')->get();
+    $transactions_builder = Transaction::where('account_id',$account->id);
+    if ($cleared !== null) {
+      if ($cleared === false) {
+        $transactions_builder->where('cleared',false);
+      }
+    }
+    $transactions = $transactions_builder->orderBy('transaction_date','DESC')->get();
+    return $transactions;
   }
 
   /**
