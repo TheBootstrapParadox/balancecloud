@@ -62,6 +62,7 @@ class AccountsController extends Controller
   {
     $account->name = $request->input('name');
     $account->account_type_id = $request->input('account_type_id');
+    $account->save();
     return $account;
   }
 
