@@ -35,15 +35,19 @@ class TransactionsService {
   }
 
   public function addTransaction(Models\Transaction $transaction) {
+    if ($transaction->notes) {
+      $notes = $transaction->notes;
+      unset($transaction->notes);
+    }
     $transaction->save();
-    // if (isset($notes)) {
-    //   $note = Models\TransactionNote::create(
-    //     [
-    //       'transaction_id' => $transaction->id,
-    //       'note' => $notes['note']
-    //     ]
-    //   );
-    // }
+    if (isset($notes)) {
+      $note = Models\TransactionNote::create(
+        [
+          'transaction_id' => $transaction->id,
+          'note' => $notes['note']
+        ]
+      );
+    }
     $this->balance->updateBalanceForAccount($transaction->account_id);
     return $transaction;
   }
