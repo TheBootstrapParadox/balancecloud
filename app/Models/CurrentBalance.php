@@ -20,7 +20,7 @@ class CurrentBalance extends Model
        parent::boot();
 
        static::creating(function ($instance) {
-          $instance->id = Uuid::generate();
+          $instance->id = Uuid::generate()->string;
        });
     }
 }
