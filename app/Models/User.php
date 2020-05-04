@@ -32,7 +32,7 @@ class User extends Authenticatable
 
      static::creating(function ($instance) {
         $instance->name = $instance->email;
-        $instance->id = Uuid::generate();
+        $instance->id = Uuid::generate()->string;
      });
   }
 
