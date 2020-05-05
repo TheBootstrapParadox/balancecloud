@@ -8,6 +8,9 @@
                 <div class="card-header">{{ __('Register') }}</div>
 
                 <div class="card-body">
+                  <p>
+                    Please <a href="https://mobile.balanceyourcheckbookapp.com/#/login" target="_blank">click here</a> for the mobile app.</a>
+                  </p>
                     <form method="POST" action="{{ route('register') }}">
                         @csrf
 

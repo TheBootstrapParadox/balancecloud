@@ -14,7 +14,7 @@
                     <p class="card-text"></p>
                 </div>
                 <div class="col-sm-4">
-                    <button type="button" class="btn btn-raised btn-block btn-success">Sign up!</button>
+                    <a type="button" class="btn btn-raised btn-block btn-success text-white" href="https://mobile.balanceyourcheckbookapp.com/#/signup">Sign up!</a>
                 </div>
         </div>
     </div>
