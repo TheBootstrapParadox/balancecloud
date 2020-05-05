@@ -18,3 +18,14 @@
 
 // Pages
 @import 'home';
+
+// Global scss
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index:100;
+}
+
+.navbar, .footer {
+  box-shadow: 0 0 20px rgba(0,0,0,0.1)
+}
