@@ -4,11 +4,10 @@
   <div class="container">
       <div class="card">
           <div class="card-body">
-              <h4 class="card-title">Privacy Policy</h4>
+              <h4 class="card-title">Terms &amp; Conditions</h4>
               <div class="row">
             <div class="col-sm-12">
               <div>
-                <h2><strong>Terms and Conditions</strong></h2>
 
                 <p>Welcome to <span class="site-name">Balance Your Checkbook</span>!</p>
 
