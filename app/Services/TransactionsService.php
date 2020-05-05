@@ -40,7 +40,7 @@ class TransactionsService {
       unset($transaction->notes);
     }
     $transaction->save();
-    if (isset($notes)) {
+    if (isset($notes) && $notes['note']) {
       $note = Models\TransactionNote::create(
         [
           'transaction_id' => $transaction->id,
