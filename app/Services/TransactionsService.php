@@ -19,7 +19,7 @@ class TransactionsService {
 
   public function fetchAllTransactionsForUser(Request $request, $user_id) {
     return WithHelper::build($request->with, Models\Transaction::class)
-    ->whereHas('accounts', function (Builder $query) use ($user_id) {
+    ->whereHas('account', function (Builder $query) use ($user_id) {
       $query->where('owner_id',$user_id);
     })
     ->get();
@@ -39,6 +39,11 @@ class TransactionsService {
       $notes = $transaction->notes;
       unset($transaction->notes);
     }
+    $transaction_name = Models\TransactionName::firstOrCreate([
+      'name' => $transaction->name,
+      'user_id' => $transaction->account()->first()->owner_id
+    ]);
+    $transaction->transaction_name_id = $transaction_name->id;
     $transaction->save();
     if (isset($notes) && $notes['note']) {
       $note = Models\TransactionNote::create(

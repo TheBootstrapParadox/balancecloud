@@ -11,7 +11,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
-        $this->call(CreateRoles::class);
-        $this->call(CreateAdminUser::class);
+        // $this->call(CreateRoles::class);
+        // $this->call(CreateAdminUser::class);
+        $this->call(MigrateTransactionNames::class);
     }
 }

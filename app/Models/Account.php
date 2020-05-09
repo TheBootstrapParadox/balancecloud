@@ -26,6 +26,10 @@ class Account extends Model
 
   // Relationships
 
+  public function owner() {
+    return $this->belongsTo(User::class);
+  }
+
   public function accountType() {
     return $this->belongsTo(AccountType::class);
   }

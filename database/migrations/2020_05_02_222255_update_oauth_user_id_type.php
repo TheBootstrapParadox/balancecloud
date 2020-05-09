@@ -14,13 +14,13 @@ class UpdateOauthUserIdType extends Migration
     public function up()
     {
         Schema::table('oauth_access_tokens', function (Blueprint $table) {
-            $table->string('user_id',36)->nullable()->change();
+            $table->char('user_id',36)->nullable()->change();
         });
         Schema::table('oauth_auth_codes', function (Blueprint $table) {
-            $table->string('user_id',36)->change();
+            $table->char('user_id',36)->change();
         });
         Schema::table('oauth_clients', function (Blueprint $table) {
-            $table->string('user_id',36)->nullable()->change();
+            $table->char('user_id',36)->nullable()->change();
         });
     }
 

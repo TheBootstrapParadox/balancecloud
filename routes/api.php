@@ -30,6 +30,7 @@ Route::prefix('/v1')->middleware('api','ip')->group(function () {
           'accounts' => 'AccountsController',
           'accounttypes' => 'AccountTypesController',
           'accounts.transactions' => 'AccountTransactionsController',
+          'transaction-names' => 'TransactionNamesController',
           'settings' => 'SettingsController',
           'transactions' => 'TransactionsController',
           'import' => 'ImportController'
