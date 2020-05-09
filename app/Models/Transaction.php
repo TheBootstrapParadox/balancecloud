@@ -16,16 +16,16 @@ class Transaction extends Model
     'type',
     'transaction_date',
     'name',
+    'transaction_name_id',
     'amount',
-    'notes',
-    'cleared',
-    'repeats'
+    'cleared'
   ];
   protected $hidden = ['account_id','created_at','updated_at','deleted_at'];
   protected $dates = ['deleted_at'];
 	protected $casts = [
 		'cleared' => 'boolean'
 	];
+  protected $with = ['transactionName'];
   // Set default uuid when creating a user
   public static function boot() {
      parent::boot();
@@ -37,8 +37,12 @@ class Transaction extends Model
 
   // Relationships
 
-	public function accounts() {
-		return $this->belongsTo(Account::class,'account_id','id');
+  public function transactionName() {
+    return $this->belongsTo(TransactionName::class);
+  }
+
+	public function account() {
+		return $this->belongsTo(Account::class);
 	}
 
   public function notes() {

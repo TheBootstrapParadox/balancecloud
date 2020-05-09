@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\TransactionName;
+use Illuminate\Http\Request;
+use App\Helpers\WithHelper;
+
+class TransactionNamesController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index(Request $request) {
+        $search = $request->input('search');
+        $begins_with = $request->input('begins_with');
+        $model = WithHelper::build($request->with, TransactionName::class);
+        $model->whereUserId($request->user()->id);
+        if ($search) {
+          $model->where('name', 'like', "%{$search}%");
+        } else if ($begins_with) {
+          $model->where('name', 'like', "{$begins_with}%");
+        }
+        return $model->get();
+    }
+}

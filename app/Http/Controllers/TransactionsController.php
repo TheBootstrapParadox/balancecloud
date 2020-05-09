@@ -18,7 +18,12 @@ class TransactionsController extends Controller
    */
   public function index(Request $request, TransactionsService $transactions_service)
   {
-    return $transactions_service->fetchAllTransactionsForUser($request, $request->user()->id);
+    return $transactions_service->fetchAllTransactionsForUser($request, $request->user()->id)->map(function($item) {
+      $name = $item->transactionName ? $item->transactionName->name : $item->name;
+      $item->name = $name;
+      unset($item->transactionName);
+      return $item;
+    });;
   }
 
   /**

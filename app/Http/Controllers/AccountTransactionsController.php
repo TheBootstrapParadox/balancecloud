@@ -25,7 +25,13 @@ class AccountTransactionsController extends Controller
         $transactions_builder->where('cleared',false);
       }
     }
-    $transactions = $transactions_builder->orderBy('transaction_date','DESC')->get();
+    $transactions = $transactions_builder->orderBy('transaction_date','DESC')->get()
+    ->map(function($item) {
+      $name = $item->transactionName ? $item->transactionName->name : $item->name;
+      $item->name = $name;
+      unset($item->transactionName);
+      return $item;
+    });
     return $transactions;
   }
 
