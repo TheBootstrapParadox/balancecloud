@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Account;
 use App\Models\CurrentBalance;
 
+use App\Helpers\WithHelper;
 
 use AccountsService;
 
@@ -46,9 +47,9 @@ class AccountsController extends Controller
    * @param  \App\Models\Account  $account
    * @return \Illuminate\Http\Response
    */
-  public function show(Account $account)
+  public function show($account_id, Request $request)
   {
-    return $account;
+    return WithHelper::build($request->with, Account::class)->whereId($account_id)->first();
   }
 
   /**
