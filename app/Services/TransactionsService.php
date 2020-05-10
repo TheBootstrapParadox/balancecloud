@@ -28,7 +28,7 @@ class TransactionsService {
   public function fetchTransactionForUser(Request $request, $user_id, $transaction_id) {
     return WithHelper::build($request->with, Models\Transaction::class)
     ->where('id', $transaction_id)
-    ->whereHas('accounts', function (Builder $query) use ($user_id) {
+    ->whereHas('account', function (Builder $query) use ($user_id) {
       $query->where('owner_id',$user_id);
     })
     ->first();
