@@ -12,6 +12,7 @@ class TransactionName extends Model
 {
   use SoftDeletes;
   public $incrementing = false;
+  protected $fillable = ['name','user_id'];
   protected $hidden = ['user_id','created_at','updated_at','deleted_at'];
   protected $dates = ['deleted_at'];
 
