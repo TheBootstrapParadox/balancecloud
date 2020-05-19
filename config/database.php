@@ -56,6 +56,22 @@ return [
             'engine' => null,
         ],
 
+        'prod_server_via_ssh_tunnel' => [
+          'driver' => 'mysql',
+          'host' => '127.0.0.1',
+          'port' => '3899',
+          'database' => 'laravel_balance',
+          'username' => 'lbj',
+          'password' => 'icameafterkennedy',
+          'unix_socket' => '',
+          'charset' => 'utf8mb4',
+          'collation' => 'utf8mb4_unicode_ci',
+          'prefix' => '',
+          'prefix_indexes' => true,
+          'strict' => true,
+          'engine' => null,          
+        ],
+
         'pgsql' => [
             'driver' => 'pgsql',
             'host' => env('DB_HOST', '127.0.0.1'),
