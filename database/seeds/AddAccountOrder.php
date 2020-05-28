@@ -1,0 +1,25 @@
+<?php
+
+use Illuminate\Database\Seeder;
+
+use App\Models\User;
+use App\Models\Account;
+
+class AddAccountOrder extends Seeder
+{
+  /**
+   * Run the database seeds.
+   *
+   * @return void
+   */
+  public function run()
+  {
+    $accounts = User::all()->each(function($user) {
+      $order = 0;
+      $user->accounts->each(function($account) use (&$order) {
+        $account->order = ++$order;
+        $account->save();
+      });
+    });
+  }
+}

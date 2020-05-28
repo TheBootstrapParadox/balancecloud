@@ -13,6 +13,8 @@ class DatabaseSeeder extends Seeder
     {
         // $this->call(CreateRoles::class);
         // $this->call(CreateAdminUser::class);
-        $this->call(MigrateTransactionNames::class);
+        // $this->call(MigrateTransactionNames::class);
+        $this->call(AddAccountTypesAndNames::class);
+        $this->call(AddAccountOrder::class);
     }
 }
