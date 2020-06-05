@@ -16,10 +16,13 @@ class AddAccountOrder extends Seeder
   {
     $accounts = User::all()->each(function($user) {
       $order = 0;
-      $user->accounts->each(function($account) use (&$order) {
-        $account->order = ++$order;
-        $account->save();
-      });
+      $accounts = $user->accounts;
+      if ($accounts) {
+        $accounts->each(function($account) use (&$order) {
+          $account->order = ++$order;
+          $account->save();
+        });
+      }
     });
   }
 }
