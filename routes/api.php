@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 */
 
 Route::prefix('/v1')->middleware('api','ip')->group(function () {
+    Route::post('register', 'Auth\RegisterController@create');
     Route::post('authenticate', 'ApiTokenController@authenticateUser');
 
     Route::resource('users','UsersController')->only(
