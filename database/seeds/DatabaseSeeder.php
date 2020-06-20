@@ -16,5 +16,6 @@ class DatabaseSeeder extends Seeder
         $this->call(MigrateTransactionNames::class);
         $this->call(AddAccountTypesAndNames::class);
         $this->call(AddAccountOrder::class);
+        $this->call(WhatsNewSeeder::class);
     }
 }

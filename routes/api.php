@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 
 Route::prefix('/v1')->middleware('api','ip')->group(function () {
     Route::get('/','ApiIndexController@index');
+    Route::get('/new', 'WhatsNewController@index')->name('whatsNew');
     Route::post('register', 'Auth\RegisterController@create');
     Route::post('authenticate', 'ApiTokenController@authenticateUser');
 
