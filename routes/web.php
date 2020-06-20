@@ -11,10 +11,8 @@
 |
 */
 
+Auth::routes();
 Route::view('/','splash');
 Route::view('/privacy','privacy_policy')->name('privacy');
 Route::view('/terms','terms')->name('terms');
-
-Auth::routes();
-
 Route::get('/home', 'HomeController@index')->name('home');

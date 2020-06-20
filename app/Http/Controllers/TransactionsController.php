@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Account;
 use App\Models\Transaction;
+use App\Models\TransactionNote;
 
 use AccountsService;
 use TransactionsService;
@@ -32,13 +33,20 @@ class TransactionsController extends Controller
    * @param  \Illuminate\Http\Request  $request
    * @return \Illuminate\Http\Response
    */
-  public function store(Request $request, Transaction $transaction, TransactionsService $transactions_service)
+  public function store(Request $request, TransactionsService $transactions_service)
   {
 		$account = Account::findOrFail($request->account_id);
 
 		// TODO: Confirm Account Owner
 
-		return $transactions_service->addTransaction(new Transaction($request->all()));
+    $transaction = new Transaction($request->all());
+    if ($request->notes) {
+      $notes = new TransactionNote($request->notes);
+    } else {
+      $notes = new  TransactionNote;
+    }
+		$transaction_response = $transactions_service->addTransaction($transaction, $notes);
+    return $transaction_response;
   }
 
   /**
@@ -69,7 +77,7 @@ class TransactionsController extends Controller
     if (!$account) {
       abort(403, 'User does not have access to this transaction.');
     }
-    return $transactions_service->updateTransaction($transaction, $request->input());
+    return $transactions_service->updateTransaction($transaction, $request->all(), $request->notes);
   }
 
   /**
