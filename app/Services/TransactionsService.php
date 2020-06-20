@@ -35,7 +35,6 @@ class TransactionsService {
   }
 
   public function addTransaction(Models\Transaction $transaction, Models\TransactionNote $notes) {
-    Log::info($transaction);
     $transaction_name = Models\TransactionName::firstOrCreate([
       'name' => $transaction->name,
       'user_id' => $transaction->account()->first()->owner_id
