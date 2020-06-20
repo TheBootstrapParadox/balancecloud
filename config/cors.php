@@ -23,6 +23,7 @@ return [
             'http://localhost:8080',
             'https://mobile.balanceyourcheckbookapp.com',
             'http://b.test',
+            'http://balance.test',
             'ionic://app',
             'ionic://',
         ],

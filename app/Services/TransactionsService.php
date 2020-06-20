@@ -13,8 +13,8 @@ class TransactionsService {
 
   private $balance;
 
-  public function __construct(BalanceService $svc) {
-    $this->balance = $svc;
+  public function __construct() {
+    $this->balance = new BalanceService;
   }
 
   public function fetchAllTransactionsForUser(Request $request, $user_id) {
@@ -34,18 +34,15 @@ class TransactionsService {
     ->first();
   }
 
-  public function addTransaction(Models\Transaction $transaction) {
-    if ($transaction->notes) {
-      $notes = $transaction->notes;
-      unset($transaction->notes);
-    }
+  public function addTransaction(Models\Transaction $transaction, Models\TransactionNote $notes) {
+    Log::info($transaction);
     $transaction_name = Models\TransactionName::firstOrCreate([
       'name' => $transaction->name,
       'user_id' => $transaction->account()->first()->owner_id
     ]);
     $transaction->transaction_name_id = $transaction_name->id;
     $transaction->save();
-    if (isset($notes) && $notes['note']) {
+    if ($notes && $notes['note']) {
       $note = Models\TransactionNote::create(
         [
           'transaction_id' => $transaction->id,
