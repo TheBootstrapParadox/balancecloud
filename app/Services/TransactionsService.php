@@ -66,6 +66,11 @@ class TransactionsService {
       $note->note = $notes['note'];
       $note->save();
     }
+    $transaction_name = Models\TransactionName::firstOrCreate([
+      'name' => $updated_transaction['name'],
+      'user_id' => $transaction->account()->first()->owner_id
+    ]);
+    $updated_transaction['transaction_name_id'] = $transaction_name->id;
     $updated_transaction['transaction_date'] = date('Y-m-d H:i:s',strtotime($updated_transaction['transaction_date']));
     $transaction->update($updated_transaction);
     $this->balance->updateBalanceForAccount($transaction->account_id);
