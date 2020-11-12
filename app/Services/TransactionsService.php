@@ -80,4 +80,11 @@ class TransactionsService {
   public function createOrUpdateTransactionNote($note) {
 
   }
+
+  public function deleteTransaction(Models\Transaction $transaction) {
+    $account_id = $transaction->account_id;
+    $transaction->delete();
+    $this->balance->updateBalanceForAccount($account_id);
+    return true;
+  }
 }
