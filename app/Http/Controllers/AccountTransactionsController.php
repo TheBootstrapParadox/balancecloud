@@ -19,7 +19,16 @@ class AccountTransactionsController extends Controller
     $min_date = $request->input('min_date');
     $max_date = $request->input('max_date');
     $account = Account::where('owner_id',$request->user()->id)->findOrFail($account->id);
+
     $transactions_builder = Transaction::where('account_id',$account->id);
+
+    if ($min_date) {
+      $transactions_builder->where('transaction_date','>=',$min_date);
+    }
+    if ($max_date) {
+      $transactions_builder->where('transaction_date','<=',$max_date);
+    }
+    
     if ($cleared !== null) {
       if ($cleared === false) {
         $transactions_builder->where('cleared',false);
