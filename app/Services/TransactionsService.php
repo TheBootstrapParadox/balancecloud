@@ -35,7 +35,6 @@ class TransactionsService {
   }
 
   public function addTransaction(Models\Transaction $transaction, Models\TransactionNote $notes) {
-    Log::info($transaction);
     $transaction_name = Models\TransactionName::firstOrCreate([
       'name' => $transaction->name,
       'user_id' => $transaction->account()->first()->owner_id
@@ -67,6 +66,11 @@ class TransactionsService {
       $note->note = $notes['note'];
       $note->save();
     }
+    $transaction_name = Models\TransactionName::firstOrCreate([
+      'name' => $updated_transaction['name'],
+      'user_id' => $transaction->account()->first()->owner_id
+    ]);
+    $updated_transaction['transaction_name_id'] = $transaction_name->id;
     $updated_transaction['transaction_date'] = date('Y-m-d H:i:s',strtotime($updated_transaction['transaction_date']));
     $transaction->update($updated_transaction);
     $this->balance->updateBalanceForAccount($transaction->account_id);
@@ -75,5 +79,12 @@ class TransactionsService {
 
   public function createOrUpdateTransactionNote($note) {
 
+  }
+
+  public function deleteTransaction(Models\Transaction $transaction) {
+    $account_id = $transaction->account_id;
+    $transaction->delete();
+    $this->balance->updateBalanceForAccount($account_id);
+    return true;
   }
 }

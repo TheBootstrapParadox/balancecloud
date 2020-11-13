@@ -86,8 +86,17 @@ class TransactionsController extends Controller
    * @param  \App\Models\Transaction  $transaction
    * @return \Illuminate\Http\Response
    */
-  public function destroy(Request $request, Transaction $transaction)
+  public function destroy(Request $request, Transaction $transaction, AccountsService $accounts_service, TransactionsService $transactions_service)
   {
-      //
+    $account = $accounts_service->fetchAllAccountsForUser($request, $request->user()->id)->firstWhere('id', $transaction->account_id);
+    if (!$account) {
+      abort(403, 'User does not have access to this transaction.');
+    }
+    $result = $transactions_service->deleteTransaction($transaction);
+    if ($result) {
+      return response(null,204);
+    } else {
+      return response()->json(['message' => 'The item was not deleted'], 500);
+    }
   }
 }

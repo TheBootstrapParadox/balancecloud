@@ -8,6 +8,6 @@ use App\Models\WhatsNew;
 class WhatsNewController extends Controller
 {
   public function index() {
-    return WhatsNew::all();
+    return WhatsNew::orderBy('created_at','desc')->get();
   }
 }

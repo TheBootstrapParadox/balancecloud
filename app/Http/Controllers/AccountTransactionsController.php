@@ -76,8 +76,10 @@ class AccountTransactionsController extends Controller
    * @param  \App\Models\Transaction  $transaction
    * @return \Illuminate\Http\Response
    */
-  public function destroy(Request $request, Int $account_id, Transaction $transaction)
+  public function destroy(Request $request, Int $account_id, Int $transaction_id)
   {
-      //
+    // $account = Account::where('owner_id',$equest->user()->id)->findOrFail($account_id);
+    // $transaction = Transaction::where('account_id',$account->id)->where('id',$transaction_id)->firstOrFail();
+    // return $transaction;
   }
 }
