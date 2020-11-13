@@ -22,5 +22,13 @@ class WhatsNewSeeder extends Seeder
 * Forgetting to enter a transaction name doesn't completely break the app down.
 EOS
     ]);
+    WhatsNew::firstOrCreate([
+      'version' => '2020.11.12',
+      'updates' => <<<EOS
+*Added:*
+
+* Deleting transactions has been added to the API
+EOS
+    ]);
   }
 }
