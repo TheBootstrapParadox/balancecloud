@@ -27,7 +27,7 @@ EOS
       'updates' => <<<EOS
 *Added:*
 
-* Deleting transactions has been added to the API
+* Deleting transactions.
 EOS
     ]);
   }
