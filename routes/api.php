@@ -34,10 +34,13 @@ Route::prefix('/v1')->middleware('api','ip')->group(function () {
           'accounttypes' => 'AccountTypesController',
           'accounts.transactions' => 'AccountTransactionsController',
           'transaction-names' => 'TransactionNamesController',
-          'settings' => 'SettingsController',
           'transactions' => 'TransactionsController',
           'import' => 'ImportController'
         ]);
+
+        Route::get('settings','SettingsController@index');
+        Route::get('settings/{key}','SettingsController@show');
+        Route::post('settings/{key}','SettingsController@store');
     });
 
     Route::get('me','UsersController@me');

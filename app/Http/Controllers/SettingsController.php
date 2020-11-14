@@ -18,7 +18,7 @@ class SettingsController extends Controller
       'user' => $request->user()
     ];
     UserPreference::whereUserId($request->user()->id)->get()->each(function($item) use (&$response){
-      $response[$item['name']] = $item['value'];
+      $response[$item['key']] = $item['value'];
     });
 
     return $response;
@@ -30,13 +30,18 @@ class SettingsController extends Controller
    * @param  \Illuminate\Http\Request  $request
    * @return \Illuminate\Http\Response
    */
-  public function store(Request $request)
+  public function store(Request $request, $key)
   {
-    $preference = UserPreference::where('user_id', $request->user()->id)
-      ->where('name', $request->input('setting'))
-      ->firstOrFail();
-    $preference->value = $request->input('value');
+    $validatedData = $request->validate([
+      'value' => 'required',
+    ]);
+    $preference = UserPreference::firstOrNew([
+      'user_id' => $request->user()->id,
+      'key' => $key,
+    ]);
+    $preference->value = $request->value;
     $preference->save();
+    return $this->index($request);
   }
 
   /**
@@ -45,9 +50,17 @@ class SettingsController extends Controller
    * @param  int  $id
    * @return \Illuminate\Http\Response
    */
-  public function show($id)
+  public function show(Request $request, $key)
   {
-    //
+    $preference = UserPreference::firstOrNew([
+      'user_id' => $request->user()->id,
+      'key' => $key
+    ]);
+    if (!$preference->value) {
+      abort(404, 'not found');
+    } else {
+      return $preference;
+    }
   }
 
   /**
@@ -59,7 +72,11 @@ class SettingsController extends Controller
    */
   public function update(Request $request, $id)
   {
-    //
+    $preference = UserPreference::where('user_id', $request->user()->id)
+      ->where('key', $id)
+      ->firstOrFail();
+    $preference->value = $request->input('value');
+    $preference->save();
   }
 
   /**
