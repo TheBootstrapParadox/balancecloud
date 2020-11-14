@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\CurrentBalance;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\UserPreference;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -40,6 +41,11 @@ class RegisterUser
     CurrentBalance::create([
       'account_id' => $account->id,
       'amount' => 0
+    ]);
+    UserPreference::create([
+      'user_id' => $user->id,
+      'key' => 'currency',
+      'value' => '$'
     ]);
 
     return User::with('accounts')->find($user->id);

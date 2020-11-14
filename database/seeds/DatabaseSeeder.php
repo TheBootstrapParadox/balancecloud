@@ -17,5 +17,6 @@ class DatabaseSeeder extends Seeder
         $this->call(AddAccountTypesAndNames::class);
         $this->call(AddAccountOrder::class);
         $this->call(WhatsNewSeeder::class);
+        $this->call(SeedUserSettings::class);
     }
 }
