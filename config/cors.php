@@ -22,6 +22,8 @@ return [
         'allow_origins' => [
             'http://localhost:8080',
             'https://mobile.balanceyourcheckbookapp.com',
+            'https://mobile.balancecloud.app',
+            'https://app.balancecloud.app',
             'http://b.test',
             'http://balance.test',
             'ionic://app',
