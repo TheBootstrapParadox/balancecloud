@@ -17,7 +17,7 @@
     <link href="{{ asset('/css/app.css') }}" rel="stylesheet">
 
     <!-- Ad Mob -->
-    <script data-ad-client="ca-pub-7932351103067524" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+    <script data-ad-client="ca-pub-0429292532295045" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
 </head>
 <body class="{{ isset($page_class) ? $page_class : "home"}}">
     <div id="app">
