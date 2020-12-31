@@ -9,30 +9,30 @@
             <div class="col-sm-12">
               <div>
 
-                <p>Welcome to <span class="site-name">Balance Your Checkbook</span>!</p>
+                <p>Welcome to <span class="site-name">BalanceCloud</span>!</p>
 
-                <p>These terms and conditions outline the rules and regulations for the use of BBR's Website, located at https://balanceyourcheckbookapp.com.</p>
+                <p>These terms and conditions outline the rules and regulations for the use of the <span class="site-name">BalanceCloud</span> Website, located at <a href="https://balancecloud.app">https://balancecloud.app</a>, and the <span class="site-name">BalanceCloud</span> Web Application, located at <a href="https://app.balancecloud.app" target="_blank">https://app.balancecloud.app</a>.</p>
 
-                <p>By accessing this website we assume you accept these terms and conditions. Do not continue to use <span class="site-name">Balance Your Checkbook</span> if you do not agree to take all of the terms and conditions stated on this page. Our Terms and Conditions were created with the help of the <a href="https://www.termsandconditionsgenerator.com">Terms And Conditions Generator</a> and the <a href="https://www.privacypolicyonline.com/terms-conditions-generator/">Free Terms & Conditions Generator</a>.</p>
+                <p>By accessing this website we assume you accept these terms and conditions. Do not continue to use <span class="site-name">BalanceCloud</span> if you do not agree to take all of the terms and conditions stated on this page.</p>
 
                 <p>The following terminology applies to these Terms and Conditions, Privacy Statement and Disclaimer Notice and all Agreements: "Client", "You" and "Your" refers to you, the person log on this website and compliant to the Company’s terms and conditions. "The Company", "Ourselves", "We", "Our" and "Us", refers to our Company. "Party", "Parties", or "Us", refers to both the Client and ourselves. All terms refer to the offer, acceptance and consideration of payment necessary to undertake the process of our assistance to the Client in the most appropriate manner for the express purpose of meeting the Client’s needs in respect of provision of the Company’s stated services, in accordance with and subject to, prevailing law of Netherlands. Any use of the above terminology or other words in the singular, plural, capitalization and/or he/she or they, are taken as interchangeable and therefore as referring to same.</p>
 
                 <h5><strong>Cookies</strong></h5>
 
-                <p>We employ the use of cookies. By accessing <span class="site-name">Balance Your Checkbook</span>, you agreed to use cookies in agreement with the BBR's Privacy Policy.</p>
+                <p>We employ the use of cookies. By accessing <span class="site-name">BalanceCloud</span>, you agreed to use cookies in agreement with the BBR's Privacy Policy.</p>
 
                 <p>Most interactive websites use cookies to let us retrieve the user’s details for each visit. Cookies are used by our website to enable the functionality of certain areas to make it easier for people visiting our website. Some of our affiliate/advertising partners may also use cookies.</p>
 
                 <h5><strong>License</strong></h5>
 
-                <p>Unless otherwise stated, BBR and/or its licensors own the intellectual property rights for all material on <span class="site-name">Balance Your Checkbook</span>. All intellectual property rights are reserved. You may access this from <span class="site-name">Balance Your Checkbook</span> for your own personal use subjected to restrictions set in these terms and conditions.</p>
+                <p>Unless otherwise stated, BBR and/or its licensors own the intellectual property rights for all material on <span class="site-name">BalanceCloud</span>. All intellectual property rights are reserved. You may access this from <span class="site-name">BalanceCloud</span> for your own personal use subjected to restrictions set in these terms and conditions.</p>
 
                 <p>You must not:</p>
                 <ul>
-                    <li>Republish material from <span class="site-name">Balance Your Checkbook</span></li>
-                    <li>Sell, rent or sub-license material from <span class="site-name">Balance Your Checkbook</span></li>
-                    <li>Reproduce, duplicate or copy material from <span class="site-name">Balance Your Checkbook</span></li>
-                    <li>Redistribute content from <span class="site-name">Balance Your Checkbook</span></li>
+                    <li>Republish material from <span class="site-name">BalanceCloud</span></li>
+                    <li>Sell, rent or sub-license material from <span class="site-name">BalanceCloud</span></li>
+                    <li>Reproduce, duplicate or copy material from <span class="site-name">BalanceCloud</span></li>
+                    <li>Redistribute content from <span class="site-name">BalanceCloud</span></li>
                 </ul>
 
                 <p>This Agreement shall begin on the date hereof.</p>
@@ -130,6 +130,10 @@
                 <p>The limitations and prohibitions of liability set in this Section and elsewhere in this disclaimer: (a) are subject to the preceding paragraph; and (b) govern all liabilities arising under the disclaimer, including liabilities arising in contract, in tort and for breach of statutory duty.</p>
 
                 <p>As long as the website and the information and services on the website are provided free of charge, we will not be liable for any loss or damage of any nature.</p>
+
+                <h5><strong>Terms &amp; Conditions Generation</strong></h5>
+
+                <p class="card-text"> Our Terms and Conditions were created with the help of the <a href="https://www.termsandconditionsgenerator.com">Terms And Conditions Generator</a> and the <a href="https://www.privacypolicyonline.com/terms-conditions-generator/">Free Terms &amp; Conditions Generator</a>.</p>
               </div>
             </div>
           </div>
