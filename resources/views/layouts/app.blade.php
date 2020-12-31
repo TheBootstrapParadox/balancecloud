@@ -42,12 +42,12 @@
                         @guest
                             <li class="nav-item">
                                 {{-- <a class="nav-link" href="{{ route('login') }}">{{ __('Login') }}</a> --}}
-                                <a class="nav-link" href="https://mobile.balancecloud.app/#/login">{{ __('Login') }}</a>
+                                <a class="nav-link" href="https://app.balancecloud.app/#/signin">{{ __('Sign In') }}</a>
                             </li>
                             <li class="nav-item">
                                 @if (Route::has('register'))
                                     {{-- <a class="nav-link" href="{{ route('register') }}">{{ __('Register') }}</a> --}}
-                                    <a class="nav-link" href="https://mobile.balancecloud.app/#/signup">{{ __('Register') }}</a>
+                                    <a class="nav-link" href="https://app.balancecloud.app/#/signup">{{ __('Sign Up') }}</a>
                                 @endif
                             </li>
                         @else
@@ -74,7 +74,7 @@
             </div>
         </nav>
 
-        <main class="py-4">
+        <main class="py-5 mb-5">
             @yield('content')
         </main>
     </div>
@@ -84,6 +84,8 @@
               <a href="{{ route('terms')}}">Terms &amp; Conditions</a>
               |
               <a href="{{ route('privacy')}}">Privacy Policy</a>
+              |
+              Copyright &copy; {{ date('Y') }}, BalanceCloud.
             </span>
         </div>
     </footer></body>
