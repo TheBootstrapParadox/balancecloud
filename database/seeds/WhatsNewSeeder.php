@@ -34,8 +34,6 @@ EOS
     WhatsNew::firstOrCreate([
       'version' => '2021.01.06',
       'updates' => <<<EOS
-*Added:*
-
 *Fixed:*
 
 * Some issues around filtering transactions.
