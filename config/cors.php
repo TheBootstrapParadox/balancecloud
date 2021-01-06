@@ -26,7 +26,8 @@ return [
             'https://app.balancecloud.app',
             'http://b.test',
             'http://balance.test',
-            'ionic://app',
+            'ionic://balancecloud',
+            'https://balancecloud',
             'ionic://',
         ],
 
