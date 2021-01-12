@@ -19,7 +19,7 @@ Route::prefix('/v1')->middleware('api','ip')->group(function () {
     Route::post('register', 'Auth\RegisterController@create');
     Route::post('authenticate', 'ApiTokenController@authenticateUser');
 
-    Route::get('ad','AdController@index');
+    Route::get('adcallback','AdController@index');
 
     Route::resource('users','UsersController')->only(
       ['index','store','show','update','destroy']

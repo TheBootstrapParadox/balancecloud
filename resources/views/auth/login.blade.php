@@ -10,7 +10,7 @@
                 <div class="card-body">
 
                     <p>
-                      Please <a href="https://mobile.balanceyourcheckbookapp.com/#/login" target="_blank">click here</a> for the mobile app.</a>
+                      Please <a href="https://app.balancecloud.app/#/signin" target="_blank">click here</a> for the mobile app.</a>
                     </p>
                     <form method="POST" action="{{ route('login') }}">
                         @csrf
