@@ -6,5 +6,5 @@ use Illuminate\Database\Eloquent\Model;
 
 class IpLog extends Model
 {
-  protected $fillable = ['ip','user_id'];
+  protected $fillable = ['path','ip','user_id'];
 }

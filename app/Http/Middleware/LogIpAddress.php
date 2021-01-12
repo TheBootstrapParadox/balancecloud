@@ -26,6 +26,7 @@ class LogIpAddress
             $user_id = Auth::id();
             $ip = $request->ip();
             IpLog::create([
+                'path' => $request->path(),
                 'user_id' => $user_id,
                 'ip' => $ip,
             ]);
