@@ -17,11 +17,11 @@ class User extends Authenticatable
   public $incrementing = false;
 
   protected $fillable = [
-    'name', 'email', 'password'
+    'name', 'username', 'email', 'password'
   ];
 
   protected $hidden = [
-    'email_verified_at','password', 'remember_token','api_token','created_at','deleted_at','updated_at'
+    'email_verified_at', 'password', 'remember_token','api_token','created_at','deleted_at','updated_at'
   ];
 
   protected $dates = ['deleted_at'];
@@ -34,6 +34,11 @@ class User extends Authenticatable
         $instance->name = $instance->email;
         $instance->id = Uuid::generate()->string;
      });
+  }
+
+  public function findForPassport($identifier)
+  {
+      return $this->where('username', $identifier)->first();
   }
 
   public function hasRole($role) {

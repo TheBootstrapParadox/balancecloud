@@ -52,6 +52,8 @@ class RegisterController extends Controller
   protected function validator(array $data)
   {
     return Validator::make($data, [
+      'name' => ['string', 'unique:users'],
+      'username' => ['required', 'string', 'max:64', 'unique:users'],
       'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
       'password' => ['required', 'string', 'min:6', 'confirmed'],
     ]);
@@ -66,7 +68,8 @@ class RegisterController extends Controller
   protected function create(Request $request)
   {
     $data = $request->input();
-    $data['name'] = $data['email'];
+    $data['name'] = $data['name'] ?: $data['email'];
+    $data['username'] = $data['username'];
     $user = RegisterUser::create($data);
     return $user;
   }
