@@ -32,7 +32,7 @@
                     </p>
 
                     <p>
-                      If you are looking for the mobile web app, please <a href="https://mobile.balanceyourcheckbookapp.com/" target="_blank">click here</a>.
+                      If you are looking for the mobile web app, please <a href="https://app.balancecloud.app/" target="_blank">click here</a>.
                     </p>
                     <p>
                       <strong>Warning</strong>: You may have to log in again.
