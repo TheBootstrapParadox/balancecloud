@@ -36,7 +36,7 @@ return [
             'GET',
             'OPTIONS',
             'PUT',
-            // 'PATCH',
+            'PATCH',
             'DELETE',
         ],
 

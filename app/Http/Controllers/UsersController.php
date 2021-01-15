@@ -107,4 +107,14 @@ class UsersController extends Controller
       'accounts' => $accounts,
     ];
   }
+
+  /**
+   * Edit current user
+   */
+  public function updateCurrentUser(Request $request) {
+    $user = $request->user();
+    $user->name = $request->input('name');
+    $user->save();
+    return $user;
+  }
 }
