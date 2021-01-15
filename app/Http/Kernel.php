@@ -22,7 +22,6 @@ class Kernel extends HttpKernel
         \App\Http\Middleware\RequireHttps::class,
         \App\Http\Middleware\CamelCase::class,
         \Spatie\Cors\Cors::class,
-
     ];
 
     /**

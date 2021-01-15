@@ -46,6 +46,7 @@ Route::prefix('/v1')->middleware('api','ip')->group(function () {
     });
 
     Route::get('me','UsersController@me');
+    Route::patch('me','UsersController@updateCurrentUser');
 });
 
 Route::fallback('HomeController@apiGetIndex');
