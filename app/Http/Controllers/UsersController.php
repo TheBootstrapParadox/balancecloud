@@ -111,10 +111,14 @@ class UsersController extends Controller
   /**
    * Edit current user
    */
-  public function updateCurrentUser(Request $request) {
+  public function updateCurrentUser(Request $request, AccountsService $accounts_service) {
     $user = $request->user();
     $user->name = $request->input('name');
     $user->save();
-    return $user;
+    $accounts = $accounts_service->fetchAllAccountsForUser($request, $user->id);
+    return [
+      'user' => $user,
+      'accounts' => $accounts,
+      ];
   }
 }
