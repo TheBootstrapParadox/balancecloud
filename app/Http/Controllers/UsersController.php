@@ -102,10 +102,7 @@ class UsersController extends Controller
     $request->with = ['balance'];
     $accounts = $accounts_service->fetchAllAccountsforUser($request, $user->id);
 
-    return [
-      'user' => $user,
-      'accounts' => $accounts,
-    ];
+    return $user;
   }
 
   /**
@@ -113,12 +110,11 @@ class UsersController extends Controller
    */
   public function updateCurrentUser(Request $request, AccountsService $accounts_service) {
     $user = $request->user();
-    $user->name = $request->input('name');
+    if ($request->input('username')) $user->username = $request->input('username');
+    if ($request->input('name')) $user->name = $request->input('name');
+    if ($request->input('email')) $user->email = $request->input('email');
     $user->save();
     $accounts = $accounts_service->fetchAllAccountsForUser($request, $user->id);
-    return [
-      'user' => $user,
-      'accounts' => $accounts,
-      ];
+    return $user;
   }
 }
