@@ -37,7 +37,8 @@ Route::prefix('/v1')->middleware('api','ip')->group(function () {
           'accounts.transactions' => 'AccountTransactionsController',
           'transaction-names' => 'TransactionNamesController',
           'transactions' => 'TransactionsController',
-          'import' => 'ImportController'
+          'import' => 'ImportController',
+          'rewards' => 'RewardsController',
         ]);
 
         Route::get('settings','SettingsController@index');
