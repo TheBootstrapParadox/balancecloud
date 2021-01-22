@@ -11,17 +11,20 @@ use App\Models;
 class BalanceService {
 
   public function updateBalanceForAccount($account_id) {
-    $all_account_transactions = Models\Transaction::where('account_id',$account_id)->get();
+    $account = Models\Account::find($account_id);
+    $all_account_transactions = $account->transactions;
 
     $current_balance = Models\CurrentBalance::firstOrCreate([
       'account_id' => $account_id,
     ]);
 
-    $current_balance->amount = $all_account_transactions->sum(function ($transaction) {
+    $current_balance->amount = $all_account_transactions->sum(function ($transaction) use ($account) {
+      // $calculation_multiplier = $account->accountType->name == "Credit" ? -1 : 1;
+      $calculation_multiplier = $account->accountType->name == "Credit" ? -1 : 1;
       if ($transaction->type == "deposit") {
-        return $transaction->amount;
+        return $transaction->amount * $calculation_multiplier;
       } else {
-        return -$transaction->amount;
+        return -$transaction->amount * $calculation_multiplier;
       }
     });
     $current_balance->save();
