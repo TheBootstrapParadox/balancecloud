@@ -16,7 +16,7 @@ class RewardsController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        return Rewards::where('user_id', $user->id)->orderBy('created_at','desc')->get();
+        return Reward::where('user_id', $user->id)->orderBy('created_at','desc')->get();
     }
 
     /**
@@ -33,7 +33,11 @@ class RewardsController extends Controller
           'payload' => $request->payload
         ]);
 
-        return response($reward, 201);
+        return response([
+          'title' => 'Thank you!',
+          'message' => 'Weeks do not stack, so your ad-free week will end on ' . $reward->expires_at->format('l jS \\of F Y h:i:s A'),
+          'reward' => $reward
+        ], 201);
     }
 
     /**
@@ -42,7 +46,7 @@ class RewardsController extends Controller
      * @param  \App\Models\Rewards  $rewards
      * @return \Illuminate\Http\Response
      */
-    public function show(Reward $reward)
+    public function show(Request $request, Reward $reward)
     {
         if ($reward->user_id == $request->user()->id)
         {
@@ -76,8 +80,10 @@ class RewardsController extends Controller
      */
     public function destroy(Reward $reward)
     {
-      return response([
-        'message' => 'Rewards cannot be deleted'
-      ], 405);
+      $reward->delete();
+      return response(null,204);
+      // return response([
+      //   'message' => 'Rewards cannot be deleted'
+      // ], 405);
     }
 }
