@@ -20,7 +20,7 @@ class BalanceService {
 
     $current_balance->amount = $all_account_transactions->sum(function ($transaction) use ($account) {
       // $calculation_multiplier = $account->accountType->name == "Credit" ? -1 : 1;
-      $calculation_multiplier = $account->accountType->name == "Credit" ? -1 : 1;
+      $calculation_multiplier = 1;
       if ($transaction->type == "deposit") {
         return $transaction->amount * $calculation_multiplier;
       } else {
