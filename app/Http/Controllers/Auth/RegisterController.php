@@ -68,7 +68,8 @@ class RegisterController extends Controller
   protected function create(Request $request)
   {
     $data = $request->input();
-    $data['name'] = $data['name'] ?: $data['email'];
+    if (!$data['name']) $data['name'] = "";
+    if (!$data['email']) $data['email'] = "";
     $data['username'] = $data['username'];
     $user = RegisterUser::create($data);
     return $user;
