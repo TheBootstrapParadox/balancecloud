@@ -18,7 +18,8 @@ class BalanceService {
       'account_id' => $account_id,
     ]);
 
-    $current_balance->amount = $all_account_transactions->sum(function ($transaction) use ($account) {
+    $current_balance->amount = $account->starting_balance ?: 0;
+    $current_balance->amount += $all_account_transactions->sum(function ($transaction) use ($account) {
       // $calculation_multiplier = $account->accountType->name == "Credit" ? -1 : 1;
       $calculation_multiplier = 1;
       if ($transaction->type == "deposit") {
