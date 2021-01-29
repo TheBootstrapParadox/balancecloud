@@ -17,7 +17,7 @@ class User extends Authenticatable
   public $incrementing = false;
 
   protected $fillable = [
-    'name', 'username', 'email', 'password'
+    'username', 'name', 'email', 'password'
   ];
 
   protected $hidden = [
@@ -31,7 +31,6 @@ class User extends Authenticatable
      parent::boot();
 
      static::creating(function ($instance) {
-        $instance->name = $instance->email;
         $instance->id = Uuid::generate()->string;
      });
   }

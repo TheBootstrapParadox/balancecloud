@@ -22,13 +22,7 @@ class RegisterUser
   public static function create(Array $user) {
     $user['password'] = bcrypt($user['password']);
     $user['api_token'] = Str::random(60);
-    $user = User::create([
-      'name' => $user['name'],
-      'email' => $user['email'],
-      'username' => $user['username'],
-      'password' => $user['password'],
-      'api_token' => $user['api_token']
-    ]);
+    $user = User::create($user);
     $user->roles()->attach([Role::where('name','user')->first()->id]);
 
     //TODO: Once Early Adopter is done and over with, remove this line
