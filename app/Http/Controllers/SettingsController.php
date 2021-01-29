@@ -32,16 +32,19 @@ class SettingsController extends Controller
    */
   public function store(Request $request, $key)
   {
-    $validatedData = $request->validate([
-      'value' => 'required',
-    ]);
-    $preference = UserPreference::firstOrNew([
-      'user_id' => $request->user()->id,
-      'key' => $key,
-    ]);
-    $preference->value = $request->value;
-    $preference->save();
-    return $this->index($request);
+    if ($request->value != null) {
+      $preference = UserPreference::firstOrNew([
+        'user_id' => $request->user()->id,
+        'key' => $key,
+      ]);
+      $preference->value = $request->value;
+      $preference->save();
+    } else {
+      $setting = UserPreference::where('user_id',$request->user()->id)->where('key',$key)->delete();
+      // if ($setting) $setting->delete();
+      return response(null,204);
+    }
+    return $this->show($request, $key);
   }
 
   /**
@@ -75,8 +78,13 @@ class SettingsController extends Controller
     $preference = UserPreference::where('user_id', $request->user()->id)
       ->where('key', $id)
       ->firstOrFail();
-    $preference->value = $request->input('value');
-    $preference->save();
+    $value = $request->input('value');
+    if ($preference && $value === null) {
+      $preference->delete();
+    } else {
+      $preference->value = $request->input('value');
+      $preference->save();
+    }
   }
 
   /**
