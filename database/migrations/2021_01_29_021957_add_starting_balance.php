@@ -16,6 +16,10 @@ class AddStartingBalance extends Migration
         Schema::table('accounts', function (Blueprint $table) {
             $table->double('starting_balance',9,2)->nullable()->after('name');
         });
+
+        DB::table('accounts')->update([
+          'starting_balance' => 0,
+        ]);
     }
 
     /**
