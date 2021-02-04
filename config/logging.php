@@ -39,6 +39,46 @@ return [
             'channels' => ['daily'],
         ],
 
+        'level' => [
+            'drive' => 'stack',
+            'channels' => ['debug', 'info', 'notice', 'warning', 'error'],
+        ],
+
+        'debug' => [
+          'driver' => 'single',
+          'path' => storage_path('logs/laravel-debug.log'),
+          'level' => 'debug',
+          'bubble' => false,
+        ],
+
+        'info' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/laravel-info.log'),
+            'level' => 'info',
+            'bubble' => false,
+        ],
+
+        'notice' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/laravel-info.log'),
+            'level' => 'info',
+            'bubble' => false,
+        ],
+
+        'warning' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/laravel-info.log'),
+            'level' => 'warning',
+            'bubble' => false,
+        ],
+
+        'error' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/laravel-error.log'),
+            'level' => 'error',
+            'bubble' => true,
+        ],
+
         'single' => [
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),
