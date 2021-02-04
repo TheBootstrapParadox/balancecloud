@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Api;
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 use App\Models\AccountType;
+
+use Illuminate\Http\Request;
 
 class AccountTypesController extends Controller
 {

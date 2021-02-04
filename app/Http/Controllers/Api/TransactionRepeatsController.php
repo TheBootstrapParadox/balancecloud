@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
 use App\Models\TransactionRepeat;
+
 use Illuminate\Http\Request;
 
 class TransactionRepeatsController extends Controller
