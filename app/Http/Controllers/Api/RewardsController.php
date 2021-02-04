@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
 use App\Models\Reward;
 use App\Models\User;
+
 use Illuminate\Http\Request;
 
 class RewardsController extends Controller

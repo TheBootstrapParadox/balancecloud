@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Models\TransactionName;
-use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 use App\Helpers\WithHelper;
+use App\Models\TransactionName;
+
+use Illuminate\Http\Request;
 
 class TransactionNamesController extends Controller
 {

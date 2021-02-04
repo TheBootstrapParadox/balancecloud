@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
 use App\Models\CurrentBalance;
+
 use Illuminate\Http\Request;
 
 class CurrentBalancesController extends Controller
