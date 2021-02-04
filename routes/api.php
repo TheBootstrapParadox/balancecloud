@@ -2,20 +2,20 @@
 
 use Illuminate\Http\Request;
 
-use App\Http\Controllers\AccountsController;
-use App\Http\Controllers\AccountTypesController;
-use App\Http\Controllers\AccountTransactionsController;
-use App\Http\Controllers\ApiIndexController;
-use App\Http\Controllers\AdController;
-use App\Http\Controllers\ApiTokenController;
-use App\Http\Controllers\ImportController;
-use App\Http\Controllers\RewardsController;
-use App\Http\Controllers\SettingsController;
-use App\Http\Controllers\TransactionsController;
-use App\Http\Controllers\TransactionNamesController;
-use App\Http\Controllers\UsersController;
-use App\Http\Controllers\WhatsNewController;
-use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Api\AccountsController;
+use App\Http\Controllers\Api\AccountTypesController;
+use App\Http\Controllers\Api\AccountTransactionsController;
+use App\Http\Controllers\Api\ApiIndexController;
+use App\Http\Controllers\Api\AdController;
+use App\Http\Controllers\Api\ApiTokenController;
+use App\Http\Controllers\Api\ImportController;
+use App\Http\Controllers\Api\RewardsController;
+use App\Http\Controllers\Api\SettingsController;
+use App\Http\Controllers\Api\TransactionsController;
+use App\Http\Controllers\Api\TransactionNamesController;
+use App\Http\Controllers\Api\UsersController;
+use App\Http\Controllers\Api\WhatsNewController;
+use App\Http\Controllers\Api\Auth\RegisterController;
 
 // use Mail;
 
