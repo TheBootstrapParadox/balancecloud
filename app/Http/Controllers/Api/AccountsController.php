@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api\Api;
 
 use Illuminate\Http\Request;
 use App\Models\Account;
 use App\Models\CurrentBalance;
-
 use App\Helpers\WithHelper;
+use App\Services\BalanceService;
 
 use AccountsService;
 
@@ -59,11 +59,13 @@ class AccountsController extends Controller
    * @param  \App\Models\Account  $account
    * @return \Illuminate\Http\Response
    */
-  public function update(Request $request, Account $account)
+  public function update(BalanceService $service, Request $request, Account $account)
   {
     $account->name = $request->input('name');
     $account->account_type_id = $request->input('account_type_id');
+    $account->starting_balance = $request->input('starting_balance');
     $account->save();
+    $service->updateBalanceForAccount($account->id);
     return $account;
   }
 

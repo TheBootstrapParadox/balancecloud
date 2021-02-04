@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
-use App\Model\TransactionNote;
+use App\Models\TransactionRepeat;
 use Illuminate\Http\Request;
 
-class TransactionNotesController extends Controller
+class TransactionRepeatsController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -41,10 +41,10 @@ class TransactionNotesController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  \App\Model\TransactionNote  $transactionNote
+     * @param  \App\Models\TransactionRepeat  $transactionRepeat
      * @return \Illuminate\Http\Response
      */
-    public function show(TransactionNote $transactionNote)
+    public function show(TransactionRepeat $transactionRepeat)
     {
         //
     }
@@ -52,10 +52,10 @@ class TransactionNotesController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  \App\Model\TransactionNote  $transactionNote
+     * @param  \App\Models\TransactionRepeat  $transactionRepeat
      * @return \Illuminate\Http\Response
      */
-    public function edit(TransactionNote $transactionNote)
+    public function edit(TransactionRepeat $transactionRepeat)
     {
         //
     }
@@ -64,10 +64,10 @@ class TransactionNotesController extends Controller
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Model\TransactionNote  $transactionNote
+     * @param  \App\Models\TransactionRepeat  $transactionRepeat
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, TransactionNote $transactionNote)
+    public function update(Request $request, TransactionRepeat $transactionRepeat)
     {
         //
     }
@@ -75,10 +75,10 @@ class TransactionNotesController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  \App\Model\TransactionNote  $transactionNote
+     * @param  \App\Models\TransactionRepeat  $transactionRepeat
      * @return \Illuminate\Http\Response
      */
-    public function destroy(TransactionNote $transactionNote)
+    public function destroy(TransactionRepeat $transactionRepeat)
     {
         //
     }

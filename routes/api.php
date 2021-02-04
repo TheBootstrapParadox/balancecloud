@@ -2,6 +2,23 @@
 
 use Illuminate\Http\Request;
 
+use App\Http\Controllers\Api\AccountsController;
+use App\Http\Controllers\Api\AccountTypesController;
+use App\Http\Controllers\Api\AccountTransactionsController;
+use App\Http\Controllers\Api\ApiIndexController;
+use App\Http\Controllers\Api\AdController;
+use App\Http\Controllers\Api\ApiTokenController;
+use App\Http\Controllers\Api\ImportController;
+use App\Http\Controllers\Api\RewardsController;
+use App\Http\Controllers\Api\SettingsController;
+use App\Http\Controllers\Api\TransactionsController;
+use App\Http\Controllers\Api\TransactionNamesController;
+use App\Http\Controllers\Api\UsersController;
+use App\Http\Controllers\Api\WhatsNewController;
+use App\Http\Controllers\Api\Auth\RegisterController;
+
+// use Mail;
+
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -14,14 +31,14 @@ use Illuminate\Http\Request;
 */
 
 Route::prefix('/v1')->middleware('api','ip')->group(function () {
-    Route::get('/','ApiIndexController@index');
-    Route::get('/new', 'WhatsNewController@index')->name('whatsNew');
-    Route::post('register', 'Auth\RegisterController@create');
-    Route::post('authenticate', 'ApiTokenController@authenticateUser');
+    Route::get('/', [ApiIndexController::class, 'index']);
+    Route::get('/new', [WhatsNewController::class, 'index'])->name('whatsNew');
+    Route::post('register', [RegisterController::class, 'create']);
+    Route::post('authenticate', [ApiTokenController::class, 'authenticateUser']);
 
-    Route::get('adcallback','AdController@index');
+    Route::get('adcallback',[AdController::class, 'index']);
 
-    Route::resource('users','UsersController')->only(
+    Route::resource('users',UsersController::class)->only(
       ['index','store','show','update','destroy']
     );
 
@@ -41,13 +58,13 @@ Route::prefix('/v1')->middleware('api','ip')->group(function () {
           'rewards' => 'RewardsController',
         ]);
 
-        Route::get('settings','SettingsController@index');
-        Route::get('settings/{key}','SettingsController@show');
-        Route::post('settings/{key}','SettingsController@store');
+        Route::get('settings',[SettingsController::class, 'index']);
+        Route::get('settings/{key}',[SettingsController::class, 'show']);
+        Route::post('settings/{key}',[SettingsController::class, 'store']);
     });
 
-    Route::get('me','UsersController@me');
-    Route::patch('me','UsersController@updateCurrentUser');
+    Route::get('me',[UsersController::class, 'me']);
+    Route::patch('me',[UsersController::class, 'updateCurrentUser']);
 });
 
-Route::fallback('HomeController@apiGetIndex');
+Route::fallback([HomeController::class, 'apiGetIndex']);
