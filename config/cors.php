@@ -21,6 +21,7 @@ return [
 
         'allow_origins' => [
             'http://localhost:8080',
+            'http://localhost:8081',
             'https://mobile.balanceyourcheckbookapp.com',
             'https://mobile.balancecloud.app',
             'https://app.balancecloud.app',
