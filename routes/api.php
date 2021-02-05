@@ -49,14 +49,22 @@ Route::prefix('/v1')->middleware('api','ip')->group(function () {
         // Route::resource('import','ImportController');
 
         Route::apiResources([
-          'accounts' => 'AccountsController',
-          'accounttypes' => 'AccountTypesController',
-          'accounts.transactions' => 'AccountTransactionsController',
-          'transaction-names' => 'TransactionNamesController',
-          'transactions' => 'TransactionsController',
-          'import' => 'ImportController',
-          'rewards' => 'RewardsController',
+          'accounts' => 'Api\AccountsController',
+          'accounttypes' => 'Api\AccountTypesController',
+          'accounts.transactions' => 'Api\AccountTransactionsController',
+          'transaction-names' => 'Api\TransactionNamesController',
+          'transactions' => 'Api\TransactionsController',
+          'import' => 'Api\ImportController',
+          'rewards' => 'Api\RewardsController',
         ]);
+
+        Route::get('mailme', function(Request $request) {
+          $user = $request->user();
+          event(new App\Events\LoggedIn($user));
+          return $user;
+          // Mail::to($user)->send(new App\Mail\NewUser($user));
+          // return $user;
+        });
 
         Route::get('settings',[SettingsController::class, 'index']);
         Route::get('settings/{key}',[SettingsController::class, 'show']);

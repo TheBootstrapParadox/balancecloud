@@ -40,7 +40,7 @@ return [
         ],
 
         'level' => [
-            'drive' => 'stack',
+            'driver' => 'stack',
             'channels' => ['debug', 'info', 'notice', 'warning', 'error'],
         ],
 

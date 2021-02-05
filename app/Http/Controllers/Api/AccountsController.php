@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Api\Api;
+namespace App\Http\Controllers\Api;
 
 use App\Helpers\WithHelper;
 use App\Http\Controllers\Controller;
