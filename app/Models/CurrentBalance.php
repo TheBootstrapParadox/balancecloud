@@ -9,10 +9,11 @@ use Uuid;
 class CurrentBalance extends Model
 {
     public $incrementing = false;
-    protected $fillable = ['account_id', 'amount'];
+    protected $fillable = ['account_id', 'amount', 'future_amount'];
     protected $hidden = ['id', 'created_at','updated_at','deleted_at'];
     protected $attributes = [
       'amount' => 0,
+      'future_amount' => 0,
     ];
 
     // Set default uuid when creating a user

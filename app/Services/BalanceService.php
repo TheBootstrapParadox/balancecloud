@@ -10,6 +10,32 @@ use App\Models;
 
 class BalanceService {
 
+  private function getTheRightOperand($amount, $reverse_multiplier_type, $is_deposit) {
+    // $multipler = $reverse_multiplier_type ? -1 : 1;
+    $multiplier = 1;
+    if ($is_deposit) {
+      return $amount * $multiplier;
+    } else {
+      return -$amount * $multiplier;
+    }
+  }
+
+  public function updateBalanceWithTransaction($transaction, $old_transaction_amount = 0) {
+    $account = $transaction->account;
+    $current_balance = Models\CurrentBalance::firstOrCreate([
+      'account_id' => $account->id,
+    ]);
+    if ($transaction->transaction_date <= now()) {
+      $current_balance->amount -= $this->getTheRightOperand($old_transaction_amount, $account->accountType->name == "Credit", $transaction->type == "deposit");
+      $current_balance->amount += $this->getTheRightOperand($transaction->amount, $account->accountType->name == "Credit", $transaction->type == "deposit");
+    }
+    $current_balance->future_amount -= $this->getTheRightOperand($old_transaction_amount, $account->accountType->name == "Credit", $transaction->type == "deposit");
+    $current_balance->future_amount += $this->getTheRightOperand($transaction->amount, $account->accountType->name == "Credit", $transaction->type == "deposit");
+
+    $current_balance->save();
+    return $current_balance;
+  }
+
   public function updateBalanceForAccount($account_id) {
     $account = Models\Account::find($account_id);
     $all_account_transactions = $account->transactions;
@@ -19,15 +45,14 @@ class BalanceService {
     ]);
 
     $current_balance->amount = $account->starting_balance ?: 0;
-    $current_balance->amount += $all_account_transactions->sum(function ($transaction) use ($account) {
-      // $calculation_multiplier = $account->accountType->name == "Credit" ? -1 : 1;
-      $calculation_multiplier = 1;
-      if ($transaction->type == "deposit") {
-        return $transaction->amount * $calculation_multiplier;
-      } else {
-        return -$transaction->amount * $calculation_multiplier;
-      }
+    $current_balance->future_amount = $account->starting_balance ?: 0;
+    $current_balance->future_amount += $all_account_transactions->sum(function ($transaction) use ($account) {
+      return $this->getTheRightOperand($transaction->amount, $account->accountType->name == "Credit", $transaction->type == "deposit");
     });
+    $current_balance->amount += $all_account_transactions->where('transaction_date','<=', now())->sum(function ($transaction) use ($account) {
+      return $this->getTheRightOperand($transaction->amount, $account->accountType->name == "Credit", $transaction->type == "deposit");
+    });
+
     $current_balance->save();
     return $current_balance;
   }
