@@ -49,7 +49,7 @@ class TransactionsService {
         ]
       );
     }
-    $this->balance->updateBalanceForAccount($transaction->account_id);
+    $this->balance->updateBalanceWithTransaction($transaction);
     return $transaction;
   }
 
@@ -72,8 +72,9 @@ class TransactionsService {
     ]);
     $updated_transaction['transaction_name_id'] = $transaction_name->id;
     $updated_transaction['transaction_date'] = date('Y-m-d H:i:s',strtotime($updated_transaction['transaction_date']));
+    $old_transaction_amount = $transaction->amount;
     $transaction->update($updated_transaction);
-    $this->balance->updateBalanceForAccount($transaction->account_id);
+    $this->balance->updateBalanceWithTransaction($transaction, $old_transaction_amount);
     return $transaction;
   }
 
