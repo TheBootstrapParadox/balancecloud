@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\UserPreference;
 
 use Illuminate\Http\Request;
+use Log;
 
 class SettingsController extends Controller
 {
@@ -35,10 +36,12 @@ class SettingsController extends Controller
   public function store(Request $request, $key)
   {
     if ($request->value != null) {
-      $preference = UserPreference::firstOrNew([
+      Log::debug("updating user_preference for user_id:{$request->user()->id}: {$key} = {$request->value}");
+      $preference = UserPreference::where([
         'user_id' => $request->user()->id,
         'key' => $key,
-      ]);
+      ])->first();
+      Log::debug($preference);
       $preference->value = $request->value;
       $preference->save();
     } else {

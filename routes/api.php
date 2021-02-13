@@ -56,6 +56,7 @@ Route::prefix('/v1')->middleware('api','ip')->group(function () {
           'transactions' => 'Api\TransactionsController',
           'import' => 'Api\ImportController',
           'rewards' => 'Api\RewardsController',
+          'contact-us' => 'Api\ContactUsController',
         ]);
 
         Route::get('mailme', function(Request $request) {
