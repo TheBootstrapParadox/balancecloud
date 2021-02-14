@@ -37,10 +37,10 @@ class SettingsController extends Controller
   {
     if ($request->value != null) {
       Log::debug("updating user_preference for user_id:{$request->user()->id}: {$key} = {$request->value}");
-      $preference = UserPreference::where([
+      $preference = UserPreference::firstOrNew([
         'user_id' => $request->user()->id,
         'key' => $key,
-      ])->first();
+      ]);
       Log::debug($preference);
       $preference->value = $request->value;
       $preference->save();
