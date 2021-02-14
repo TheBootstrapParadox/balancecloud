@@ -59,14 +59,6 @@ Route::prefix('/v1')->middleware('api','ip')->group(function () {
           'contact-us' => 'Api\ContactUsController',
         ]);
 
-        Route::get('mailme', function(Request $request) {
-          $user = $request->user();
-          event(new App\Events\LoggedIn($user));
-          return $user;
-          // Mail::to($user)->send(new App\Mail\NewUser($user));
-          // return $user;
-        });
-
         Route::get('settings',[SettingsController::class, 'index']);
         Route::get('settings/{key}',[SettingsController::class, 'show']);
         Route::post('settings/{key}',[SettingsController::class, 'store']);

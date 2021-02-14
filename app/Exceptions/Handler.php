@@ -78,44 +78,44 @@ class Handler extends ExceptionHandler
     private function customApiResponse($exception)
     {
         if (method_exists($exception, 'getStatusCode')) {
-            $statusCode = $exception->getStatusCode();
+            $status_code = $exception->getStatusCode();
         } else {
-            $statusCode = 500;
+            $status_code = 500;
         }
-
         $response = [];
 
-        // switch ($statusCode) {
-        //     case 401:
-        //         $response['message'] = 'Unauthorized';
-        //         break;
-        //     case 403:
-        //         $response['message'] = 'Forbidden';
-        //         break;
-        //     case 404:
-        //         $response['message'] = 'Not Found';
-        //         break;
-        //     case 405:
-        //         $response['message'] = 'Method Not Allowed';
-        //         break;
-        //     case 422:
-        //         $response['message'] = $exception->original['message'];
-        //         $response['errors'] = $exception->original['errors'];
-        //         break;
-        //     default:
-        //         $response['message'] = ($statusCode == 500) ? 'Whoops, looks like something went wrong' : $exception->getMessage();
-        //         break;
-        // }
-
-        $response['message'] = $exception->getMessage();
-
-        if (config('app.debug')) {
-            $response['trace'] = $exception->getTrace();
-            $response['code'] = $exception->getCode();
+        switch ($status_code) {
+            case 401:
+                // $response['message'] = $exception->getMessage();
+                // break;
+            case 403:
+                // $response['message'] = $exception->getMessage();
+                // break;
+            case 404:
+                // $response['message'] = $exception->getMessage();
+                // break;
+            case 405:
+                $response['message'] = $exception->getMessage();
+                break;
+            case 422:
+                $response['message'] = $exception->original['message'];
+                $response['errors'] = $exception->original['errors'];
+                break;
+            default:
+                if (method_exists($exception, 'getMessage')) {
+                  $response['message'] = $exception->getMessage();
+                } else {
+                  $response['message'] = 'Whoops, looks like something went wrong';
+                }
+                break;
         }
 
-        $response['status'] = $statusCode;
+        if (config('app.debug')) {
+            if (method_exists($exception, 'getTrace')) $response['trace'] = $exception->getTrace();
+            if (method_exists($exception, 'getCode')) $response['code'] = $exception->getCode();
+        }
 
-        return response()->json($response, $statusCode);
+        $response['status'] = $status_code;
+        return response()->json($response, $status_code);
     }
 }
