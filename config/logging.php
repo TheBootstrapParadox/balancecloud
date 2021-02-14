@@ -41,7 +41,14 @@ return [
 
         'level' => [
             'driver' => 'stack',
-            'channels' => ['debug', 'info', 'notice', 'warning', 'error'],
+            'channels' => ['error', 'info', 'notice', 'debug'],
+        ],
+
+        'balance' => [
+          'driver' => 'single',
+          'path' => storage_path('logs/balance-processing.log'),
+          'days' => 90,
+          'level' => 'debug',
         ],
 
         'debug' => [
