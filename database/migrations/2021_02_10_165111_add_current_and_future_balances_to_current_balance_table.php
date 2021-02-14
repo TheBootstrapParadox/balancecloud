@@ -14,7 +14,7 @@ class AddCurrentAndFutureBalancesToCurrentBalanceTable extends Migration
     public function up()
     {
         Schema::table('current_balances', function (Blueprint $table) {
-            $table->decimal('future_amount',9,2)->after('amount')->nullable();
+            $table->double('future_amount',9,2)->after('amount')->nullable();
         });
     }
 

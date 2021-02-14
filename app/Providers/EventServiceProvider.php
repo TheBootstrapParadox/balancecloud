@@ -2,6 +2,11 @@
 
 namespace App\Providers;
 
+use App\Events\LoggedIn;
+use App\Listeners\EmailUser;
+use App\Models\ContactUs;
+use App\Observers\ContactObserver;
+
 use Illuminate\Support\Facades\Event;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
@@ -16,7 +21,7 @@ class EventServiceProvider extends ServiceProvider
      */
     protected $listen = [
         Registered::class => [
-            SendEmailVerificationNotification::class,
+          SendWelcomeEmail::class,
         ],
     ];
 
@@ -29,6 +34,7 @@ class EventServiceProvider extends ServiceProvider
     {
         parent::boot();
 
-        //
+        ContactUs::observe(ContactObserver::class);
+
     }
 }

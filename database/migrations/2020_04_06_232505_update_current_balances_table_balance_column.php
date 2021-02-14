@@ -26,7 +26,7 @@ class UpdateCurrentBalancesTableBalanceColumn extends Migration
     public function down()
     {
         Schema::table('current_balances', function (Blueprint $table) {
-            $table->decimal('amount',9,2)->unique()->change();
+            $table->double('amount',9,2)->unique()->change();
         });
     }
 }

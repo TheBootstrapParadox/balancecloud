@@ -8,6 +8,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\UserPreference;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -43,8 +44,9 @@ class RegisterUser
       'value' => '$'
     ]);
 
-    return User::with('accounts')->find($user->id);
+    $new_user = User::with('accounts')->find($user->id);
 
+    event(new Registered($new_user));
+    return $new_user;
   }
-
 }

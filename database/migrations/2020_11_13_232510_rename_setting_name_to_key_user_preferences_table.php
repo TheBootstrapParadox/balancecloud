@@ -14,7 +14,11 @@ class RenameSettingNameToKeyUserPreferencesTable extends Migration
     public function up()
     {
         Schema::table('user_preferences', function (Blueprint $table) {
+            $table->dropForeign(['user_id']);
+            $table->dropPrimary();
             $table->renameColumn('name','key');
+            $table->primary(['user_id','key']);
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
         });
     }
 
@@ -26,7 +30,11 @@ class RenameSettingNameToKeyUserPreferencesTable extends Migration
     public function down()
     {
         Schema::table('user_preferences', function (Blueprint $table) {
+            $table->dropForeign(['user_id']);
+            $table->dropPrimary();
             $table->renameColumn('key','name');
+            $table->primary(['user_id','name']);
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
         });
     }
 }
