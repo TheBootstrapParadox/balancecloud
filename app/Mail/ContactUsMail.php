@@ -32,9 +32,14 @@ class ContactUsMail extends Mailable
      */
     public function build()
     {
+        $meta = json_decode($this->contact->meta);
         return $this
           ->subject("BalanceCloud Message: {$this->contact->subject}")
           ->replyTo($this->contact->email)
-          ->view('mail.html.contact-us');
+          ->view('mail.html.contact-us',
+          [
+            'meta' => $meta
+          ]
+        );
     }
 }

@@ -34,7 +34,11 @@
       <th colspan="2">Meta</th>
     </tr>
     <tr>
-      <td colspan="2">{{ $contact->meta }}</td>
+      <td colspan="2">
+        <span style="font-family:monospace;white-space:pre;font-size:10pt;">
+@json($meta, JSON_PRETTY_PRINT)
+        </span>
+      </td>
     </tr>
 @endif
   </table>
