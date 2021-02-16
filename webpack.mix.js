@@ -15,7 +15,5 @@ mix.js(
   [ 'resources/js/app.js', 'node_modules/bootstrap/dist/js/bootstrap.js' ],
   'public/js');
 
-mix.js(
-  [ 'resources/js/admin.js', 'node_modules/bootstrap/dist/js/bootstrap.js' ], 'public/js');
-
+mix.js('resources/js/admin.js', 'public/js');
 mix.sass('resources/sass/app.scss', 'public/css');
