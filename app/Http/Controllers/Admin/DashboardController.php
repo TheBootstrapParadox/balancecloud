@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
+use App\Models;
+
 class DashboardController extends Controller
 {
     /**
@@ -14,6 +16,13 @@ class DashboardController extends Controller
      */
     public function index()
     {
-        return view('dashboard.index');
+        $users = Models\User::all();
+        $accounts = Models\Account::all();
+        $transactions = Models\Transaction::all();
+        return view('dashboard.index', [
+          'users' => $users,
+          'accounts' => $accounts,
+          'transactions' => $transactions,
+        ]);
     }
 }
