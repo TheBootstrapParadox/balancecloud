@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 
+use Auth, Log;
+
 class LoginController extends Controller
 {
     /*
@@ -25,7 +27,17 @@ class LoginController extends Controller
      *
      * @var string
      */
-    protected $redirectTo = '/home';
+     public function redirectTo() {
+         $roles = Auth::user()->roles->map(function($role) {
+           return $role->name;
+         });
+         Log::debug($roles);
+         if (in_array('admin',$roles->toArray())) {
+           return '/dashboard';
+         } else {
+           return '/home';
+         }
+     }
 
     /**
      * Create a new controller instance.
