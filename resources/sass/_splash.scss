@@ -1,0 +1,19 @@
+body.splash {
+  background-image:url('../img/3846575731_10e50cae5a_o.jpg');
+  background-attachment:fixed;
+  background-position:center;
+  background-repeat:no-repeat;
+  background-size:cover;
+
+  .container-fluid {
+    background-color: var(--white);
+  }
+
+  .badge-link {
+    display: flex;
+
+    > div {
+      align-self: center;
+    }
+  }
+}

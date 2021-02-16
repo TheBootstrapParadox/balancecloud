@@ -17,6 +17,8 @@ class ProcessCurrentBalancesJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    private $threshold = 1; // threshold in seconds before reporting
+
     private $service;
 
     /**
@@ -37,14 +39,29 @@ class ProcessCurrentBalancesJob implements ShouldQueue
     public function handle()
     {
         $overall_start = microtime(true);
-        Log::channel('balance')->debug('ProcessCurrentBalancesJob --');
-        $accounts = Account::all()->each(function($account) {
+        $account_processing_metrics = [];
+        $accounts = Account::all()->each(function($account) use (&$account_processing_metrics) {
             $single_start = microtime(true);
             $this->service->updateBalanceForAccount($account->id);
             $single_end = microtime(true);
-            Log::channel('balance')->debug("   {$account->id} took " . round(($single_end - $single_start) / 1000) . "ms");
+            $single_total = round(($single_end - $single_start), 3);
+            if ($single_total >= $this->threshold) {
+              array_push($account_processing_metrics, [
+                'account_id' => $account->id,
+                'total_ms' => $single_total * 1000,
+              ]);
+            }
         });
         $overall_end = microtime(true);
-        Log::channel('balance')->debug("-- ProcessCurrentBalancesJob took " . round(($overall_end - $overall_start) / 1000) . "ms");
+        $overall_total = round(($overall_end - $overall_start), 3);
+
+        if ($overall_total >= $this->threshold) {
+            Log::channel('balance')->info("Processing All Balances took {$overall_total}s");
+            if (sizeof($account_processing_metrics) > 0) {
+                foreach ($account_processing_metrics as $metric) {
+                    Log::channel('balance')->debug("Account {$metric['account_id']}: {$metric['total_ms']}ms");
+                }
+            }
+        }
     }
 }

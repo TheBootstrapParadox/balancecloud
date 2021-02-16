@@ -9,23 +9,34 @@
 // Bootstrap
 @import '~bootstrap/scss/bootstrap';
 
-// .navbar-laravel {
-//   background-color: #fff;
-//   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
-// }
-
 @import 'sticky_footer';
 
 // Pages
-@import 'home';
+@import 'splash';
 
 // Global scss
-.navbar {
-  position: sticky;
-  top: 0;
-  z-index:100;
-}
+html {
 
-.navbar, .footer {
-  box-shadow: 0 0 20px rgba(0,0,0,0.1)
+  &.full-screen {
+    height:100%;
+  }
+
+  body {
+    background-color: var(--white);
+    font-family: "Nunito", sans-serif;
+  }
+
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index:100;
+  }
+
+  .navbar, .footer {
+    box-shadow: 0 0 20px rgba(0,0,0,0.1)
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "Crete Round", sans-serif;
+  }
 }

@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -16,3 +18,6 @@ Route::view('/','splash');
 Route::view('/privacy','privacy_policy')->name('privacy');
 Route::view('/terms','terms')->name('terms');
 Route::get('/home', 'HomeController@index')->name('home');
+Route::prefix('dashboard')->middleware(['auth','role:admin'])->group(function() {
+  Route::get('/', [DashboardController::class,'index']);
+});

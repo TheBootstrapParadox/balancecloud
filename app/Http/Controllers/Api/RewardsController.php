@@ -18,7 +18,21 @@ class RewardsController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        return Reward::where('user_id', $user->id)->orderBy('created_at','desc')->get();
+        if ($user->hasRole('admin')) {
+          return [];
+        } elseif ($user->hasRole('early_adopter')) {
+          $reward = new Reward;
+          $reward->id = 0;
+          $reward->user_id = $user->id;
+          $reward->payload = [
+            'created' => 'Because users with Early Adopter status get to use the app without ads.'
+          ];
+          $reward->created_at = now();
+          $reward->updated_at = now();
+          return $reward;
+        } else {
+          return Reward::where('user_id', $user->id)->orderBy('created_at','desc')->get();
+        }
     }
 
     /**
