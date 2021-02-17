@@ -3,7 +3,7 @@
 namespace App\Providers;
 
 use App\Events\LoggedIn;
-use App\Listeners\EmailUser;
+use App\Listeners\SendWelcomeEmail;
 use App\Models\ContactUs;
 use App\Observers\ContactObserver;
 
