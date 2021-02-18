@@ -2,11 +2,11 @@
 
 namespace App\Listeners;
 
-use App\Events\LoggedIn;
 use App\Models\User;
-use App\Mail\NewUser;
+use App\Mail\WelcomeEmail;
 use App\Mail\UserSignup;
 
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 
@@ -33,12 +33,14 @@ class SendWelcomeEmail
      * @param  LoggedIn  $event
      * @return void
      */
-    public function handle(LoggedIn $event)
+    public function handle(Registered $event)
     {
       $user = $event->user;
-      Mail::to($user)->send(new NewUser($user));
-      Mail::to('info@bspdx.com', 'BalanceCloud Administrator')
+      if ($user->email) {
+        Mail::to($user)->send(new WelcomeEmail($user));
+        Mail::to('info@bspdx.com', 'BalanceCloud Administrator')
         ->send(new UserSignup($user));
+      }
       return $user;
     }
 }
