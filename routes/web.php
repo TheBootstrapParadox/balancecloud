@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\UsersController;
+use App\Http\Controllers\ContactUsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -15,9 +17,15 @@ use App\Http\Controllers\Admin\DashboardController;
 
 Auth::routes();
 Route::view('/','splash');
+Route::get('/home', 'HomeController@index')->name('home');
+
+Route::get('/contact-us', [ContactUsController::class, 'getIndex'])->name('contact-us');
+Route::post('/contact-us', [ContactUsController::class, 'postIndex']);
+
 Route::view('/privacy','privacy_policy')->name('privacy');
 Route::view('/terms','terms')->name('terms');
-Route::get('/home', 'HomeController@index')->name('home');
+
 Route::prefix('dashboard')->middleware(['auth','role:admin'])->group(function() {
-  Route::get('/', [DashboardController::class,'index']);
+  Route::get('/', 'Admin\DashboardController@index');
+  Route::resource('users', 'Admin\UsersController');
 });

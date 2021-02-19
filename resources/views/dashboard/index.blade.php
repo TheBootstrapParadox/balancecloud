@@ -14,12 +14,17 @@ $transactions_by_month = [
   ],
 ];
 
-$transactions->sortBy('created_at')->groupBy(function($item) {
-  return $item->created_at->format('m/Y');
-})->each(function ($items, $key) use (&$transactions_by_month) {
-  array_push($transactions_by_month['labels'], $key);
-  array_push($transactions_by_month['datasets'][0]['data'], $items->count());
-});
+$transactions->sortBy('created_at')
+  ->filter(function($item){
+    return $item->created_at->addYear() >= now();
+  })
+  ->groupBy(function($item) {
+    return $item->created_at->format('m/Y');
+  })
+  ->each(function ($items, $key) use (&$transactions_by_month) {
+    array_push($transactions_by_month['labels'], $key);
+    array_push($transactions_by_month['datasets'][0]['data'], $items->count());
+  });
 
 $new_users_by_month = [
   'labels' => [],
@@ -32,12 +37,16 @@ $new_users_by_month = [
   ],
 ];
 
-$users->sortBy('created_at')->groupBy(function($item) {
-  return $item->created_at->format('m/Y');
-})->each(function ($items, $key) use (&$new_users_by_month) {
-  array_push($new_users_by_month['labels'], $key);
-  array_push($new_users_by_month['datasets'][0]['data'], $items->count());
-});
+$users->sortBy('created_at')
+  ->filter(function($item){
+    return $item->created_at->addYear() >= now();
+  })
+  ->groupBy(function($item) {
+    return $item->created_at->format('m/Y');
+  })->each(function ($items, $key) use (&$new_users_by_month) {
+    array_push($new_users_by_month['labels'], $key);
+    array_push($new_users_by_month['datasets'][0]['data'], $items->count());
+  });
 @endphp
 
 @push('js')
@@ -79,6 +88,8 @@ $users->sortBy('created_at')->groupBy(function($item) {
     ));
   </script>
 @endpush
+
+@section('title', 'Dashboard | Admin')
 
 @section('content')
 <div class="container">
@@ -133,38 +144,37 @@ $users->sortBy('created_at')->groupBy(function($item) {
         </tbody>
       </table>
     </div>
-    <div class="row">
-      <div class="col-xs-12 col-md-4">
-        <h1>Transactions</h1>
-        <table class="table">
-          <tbody>
-            <tr>
-              <td>Transactions Count</td>
-              <td>{{ $transactions->count() }}</td>
-            </tr>
-            <tr>
-              <td># Deposits</td>
-              <td>{{ $transactions->filter(function($transaction) { return $transaction->type == 'deposit'; })->count() }}</td>
-            </tr>
-            <tr>
-              <td># Withdrawals</td>
-              <td>{{ $transactions->filter(function($transaction) { return $transaction->type == 'withdrawal'; })->count() }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    <div class="col-xs-12 col-md-4">
+      <h1>Transactions</h1>
+      <table class="table">
+        <tbody>
+          <tr>
+            <td>Transactions Count</td>
+            <td>{{ $transactions->count() }}</td>
+          </tr>
+          <tr>
+            <td># Deposits</td>
+            <td>{{ $transactions->filter(function($transaction) { return $transaction->type == 'deposit'; })->count() }}</td>
+          </tr>
+          <tr>
+            <td># Withdrawals</td>
+            <td>{{ $transactions->filter(function($transaction) { return $transaction->type == 'withdrawal'; })->count() }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div> {{-- row --}}
 
   <div class="row">
-    <div class="col-xs-12">
-      <h1>New Users Over Time</h1>
-      <canvas id="users-chart1" style="width:100%;height:120px;background-color:#ffffff;"></canvas>
+    <div class="col-xs-12 col-md-12">
+      <h1>New Users Over The Past 12 Months</h1>
+      <canvas id="users-chart1" style="width:100%;height:240px;background-color:#ffffff;"></canvas>
     </div>
   </div> {{-- row --}}
   <div class="row">
-    <div class="col-xs-12">
-      <h1>Transactions Over Time</h1>
-      <canvas id="transactions-chart1" style="width:100%;height:120px;background-color:#ffffff;"></canvas>
+    <div class="col-xs-12 col-md-12">
+      <h1>Transactions Over The Past 12 Months</h1>
+      <canvas id="transactions-chart1" style="width:100%;height:240px;background-color:#ffffff;"></canvas>
     </div>
   </div> {{-- row --}}
 </div>

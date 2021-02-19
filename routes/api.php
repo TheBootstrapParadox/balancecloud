@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\AccountTransactionsController;
 use App\Http\Controllers\Api\ApiIndexController;
 use App\Http\Controllers\Api\AdController;
 use App\Http\Controllers\Api\ApiTokenController;
+use App\Http\Controllers\Api\ContactUsController;
 use App\Http\Controllers\Api\ImportController;
 use App\Http\Controllers\Api\RewardsController;
 use App\Http\Controllers\Api\SettingsController;
@@ -38,7 +39,10 @@ Route::prefix('/v1')->middleware('api','ip')->group(function () {
 
     Route::get('adcallback',[AdController::class, 'index']);
 
-    Route::resource('users',UsersController::class)->only(
+    Route::resource('contact-us','Api\ContactUsController')->only(
+      ['index','store']
+    );
+    Route::resource('users','Api\UsersController')->only(
       ['index','store','show','update','destroy']
     );
 
@@ -56,7 +60,6 @@ Route::prefix('/v1')->middleware('api','ip')->group(function () {
           'transactions' => 'Api\TransactionsController',
           'import' => 'Api\ImportController',
           'rewards' => 'Api\RewardsController',
-          'contact-us' => 'Api\ContactUsController',
         ]);
 
         Route::get('settings',[SettingsController::class, 'index']);

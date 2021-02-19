@@ -50,7 +50,7 @@ class User extends Authenticatable
   }
 
   public function accounts() {
-    return $this->belongsTo(Account::class,'id','owner_id');
+    return $this->hasMany(Account::class,'owner_id','id');
   }
 
   public function roles() {
