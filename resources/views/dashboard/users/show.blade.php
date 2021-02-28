@@ -1,0 +1,137 @@
+@extends('layouts.app')
+@section('title', 'Users | Admin')
+@section('content')
+<div class="container">
+<div class="row">
+  <table class="table">
+    <tbody>
+      <tr>
+        <th>Name</th>
+        <td>{{ $user->name }}</td>
+      </tr>
+      <tr>
+        <th>Username</th>
+        <td>{{ $user->username }}</td>
+      </tr>
+      <tr>
+        <th>Email</th>
+        <td>{{ $user->email }}</td>
+      </tr>
+      <tr>
+        <th>Accounts</th>
+        <td>{{ $user->accounts->count() }}</td>
+      </tr>
+      <tr>
+        <th>Total Balance</th>
+        <td>
+          ${{
+            $user->accounts
+              ->map(function($a) { return $a->balance->amount ?? 0; })
+              ->sum(function ($a) { return $a; })
+          }}
+        </td>
+      </tr>
+      <tr>
+        <th>Total Transactions</th>
+        <td>
+          {{
+            $user->accounts
+              ->map(function($a) { return $a->transactions->count(); })
+              ->sum(function ($a) { return $a; })
+          }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+@foreach($user->accounts as $account)
+  <h2>{{ $account->name}} ({{ $account->accountType->name }})</h2>
+  <table class="table">
+    <colgroup>
+      <col style="width: 20%;" class="transaction-date">
+      <col style="width: 50%;" class="transaction-name">
+      <col style="width: 10%;" class="transaction-deposit">
+      <col style="width: 10%;" class="transaction-withdrawal">
+      <col style="width: 15%;" class="transaction-cleared">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>
+          Current Balance: ${{ number_format($account->balance->amount, 2) }}
+        </th>
+        <th>
+          @if ($account->balance->future_amount != $account->balance->current_amount)
+            Future Balance: ${{ number_format($account->balance->future_amount, 2) }}
+          @endif
+        </th>
+        </tr>
+        <tr>
+          <th>Date Posted</th>
+          <th>Name</th>
+          <th>Deposit</th>
+          <th>Withdrawal</th>
+          <th>Cleared</th>
+        </tr>
+    </thead>
+    <tbody>
+      @foreach ($account->transactions->sortByDesc('transaction_date') as $transaction)
+        <tr>
+          <td>
+            {{ $transaction->transactionDateString }}
+          </td>
+          <td>
+            {{ $transaction->transactionName->name ?? $transaction->name }}
+          </td>
+          <td>
+            @if ($transaction->type == 'deposit')
+              ${{ number_format($transaction->amount, 2) }}
+            @endif
+          </td>
+          <td>
+            @if ($transaction->type != 'deposit')
+              ${{ number_format($transaction->amount, 2) }}
+            @endif
+          </td>
+          <td>
+            @if ($transaction->cleared) (Cleared) @endif
+          </td>
+        </tr>
+      @endforeach
+    </tbody>
+  </table>
+@endforeach
+
+  <button type="button" data-action="delete" class="btn btn-danger">
+    <icon class="fas fa-trash"></icon>
+    Delete this user
+  </button>
+</div>
+</div>
+@endsection
+
+@push('js')
+  <script>
+  // (($)=>{
+    $(document).ready(function() {
+      $('[data-action="delete"]').on('click', () => {
+        const response = confirm("Are you sure? This action cannot be undone");
+        if (response == true) {
+          axios.delete(`{{ route('dashboard.users.destroy', ['user' => $user]) }}`)
+          .then(() => {
+            window.history.go(-1);
+          })
+          .catch((error) => {
+            alert("An error occurred whilst trying to complete this action.");
+            console.log(error);
+          })
+          {{--
+          // $('[data-action="delete"]').attr('disabled','disabled').html(`<form action="{{ route('dashboard.users.destroy', ['user' => $user]) }}" method="delete"><icon class="fas fa-track" />Deleting&hellip;</form>`).find('form').submit();
+          // window.location = `{{ route('dashboard.users.destroy', ['user' => $user]) }}`;
+
+          --}}
+        }
+      })
+    });
+  // })($)
+  </script>
+@endpush

@@ -6,10 +6,9 @@
   <table class="table">
     <thead>
       <tr>
-        <th>ID</th>
-        <th>Name></th>
-        <th>Email</th>
         <th>Username</th>
+        <th>Name</th>
+        <th>Email</th>
         <th>Roles</th>
         <th># of Accounts</th>
         <th>Actions</th>
@@ -19,16 +18,13 @@
       @foreach ($users as $user)
         <tr>
           <td>
-            {{ $user->id }}
+            <a href="{{ route('dashboard.users.show', ['user' => $user->id]) }}">{{ $user->username }}</a>
           </td>
           <td>
             {{ $user->name }}
           </td>
           <td>
             {{ $user->email }}
-          </td>
-          <td>
-            {{ $user->username }}
           </td>
           <td>
             {{

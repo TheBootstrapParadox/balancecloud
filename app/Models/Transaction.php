@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 use Uuid;
+use Carbon\Carbon;
 
 class Transaction extends Model
 {
@@ -47,5 +48,10 @@ class Transaction extends Model
 
   public function notes() {
     return $this->hasOne(TransactionNote::class);
+  }
+
+  public function getTransactionDateStringAttribute() {
+    $c = new Carbon($this->transaction_date);
+    return $c->toDayDateTimeString();
   }
 }

@@ -25,7 +25,7 @@ Route::post('/contact-us', [ContactUsController::class, 'postIndex']);
 Route::view('/privacy','privacy_policy')->name('privacy');
 Route::view('/terms','terms')->name('terms');
 
-Route::prefix('dashboard')->middleware(['auth','role:admin'])->group(function() {
-  Route::get('/', 'Admin\DashboardController@index');
+Route::prefix('dashboard')->name('dashboard.')->middleware(['auth','role:admin'])->group(function() {
+  Route::get('/', 'Admin\DashboardController@index')->name('index');
   Route::resource('users', 'Admin\UsersController');
 });
