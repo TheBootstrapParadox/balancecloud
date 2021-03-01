@@ -13,9 +13,27 @@
               {{-- <li class="nav-item">
                   <a class="nav-link" href="{{ route('home') }}">Home</a>
               </li> --}}
-              <li class="nav-item">
-                  <a class="nav-link" href="{{ route('contact-us') }}">Contact Us</a>
-              </li>
+              @if (Str::contains(Request::path(),'dashboard'))
+                <li class="nav-item">
+                  <a class="nav-link" href="{{ route('dashboard.index') }}">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="{{ route('dashboard.users.index') }}">Users</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="{{ route('dashboard.index') }}">Accounts</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="{{ route('dashboard.index') }}">Transactions</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="{{ route('dashboard.contact-forms.index') }}">Contact Requests</a>
+                </li>
+              @else
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('contact-us') }}">Contact Us</a>
+                </li>
+              @endif
             </ul>
 
             <!-- Right Side Of Navbar -->

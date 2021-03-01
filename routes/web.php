@@ -28,4 +28,5 @@ Route::view('/terms','terms')->name('terms');
 Route::prefix('dashboard')->name('dashboard.')->middleware(['auth','role:admin'])->group(function() {
   Route::get('/', 'Admin\DashboardController@index')->name('index');
   Route::resource('users', 'Admin\UsersController');
+  Route::resource('contact-forms', 'Admin\ContactFormsController');
 });

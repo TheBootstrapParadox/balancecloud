@@ -1,7 +1,7 @@
 @extends('layouts.app')
-@section('title', 'Users | Admin')
+@section('title', $user->username . ' | Users | Admin')
 @section('content')
-<div class="container">
+<div class="container pb-5">
 <div class="row">
   <table class="table">
     <tbody>
@@ -43,6 +43,27 @@
       </tr>
     </tbody>
   </table>
+@if ($user->userPreferences->count() > 0)
+  <h2>User Preferences</h2>
+  <table class="table">
+    <colgroup>
+      <col width="20%">
+      <col width="80%">
+    </colgroup>
+    <thead>
+      <th>Key</th>
+      <th>Value</th>
+    </thead>
+    <tbody>
+      @foreach ($user->userPreferences as $pref)
+        <tr>
+          <td>{{ $pref->key }}</td>
+          <td>{{ $pref->value }}</td>
+        </tr>
+      @endforeach
+    </tbody>
+  </table>
+@endif
 
 @foreach($user->accounts as $account)
   <h2>{{ $account->name}} ({{ $account->accountType->name }})</h2>
@@ -57,12 +78,15 @@
     <thead>
       <tr>
         <th>
-          Current Balance: ${{ number_format($account->balance->amount, 2) }}
+          Balance:
         </th>
         <th>
+          Current: ${{ number_format($account->balance->amount, 2) }}
           @if ($account->balance->future_amount != $account->balance->current_amount)
-            Future Balance: ${{ number_format($account->balance->future_amount, 2) }}
+            <br />
+            Future: ${{ number_format($account->balance->future_amount, 2) }}
           @endif
+
         </th>
         </tr>
         <tr>

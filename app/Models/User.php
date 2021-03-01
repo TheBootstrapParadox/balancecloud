@@ -54,6 +54,10 @@ class User extends Authenticatable
   }
 
   public function roles() {
-    return  $this->belongsToMany(Role::class, 'user_role')->using(UserRole::class)->withTimestamps();
+    return $this->belongsToMany(Role::class, 'user_role')->using(UserRole::class)->withTimestamps();
+  }
+
+  public function userPreferences() {
+    return $this->hasMany(UserPreference::class);
   }
 }
