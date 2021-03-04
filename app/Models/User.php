@@ -60,4 +60,8 @@ class User extends Authenticatable
   public function userPreferences() {
     return $this->hasMany(UserPreference::class);
   }
+
+  public function ipLogs() {
+    return $this->hasMany(IpLog::class);
+  }
 }

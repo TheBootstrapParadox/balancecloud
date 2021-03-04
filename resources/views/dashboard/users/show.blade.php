@@ -41,6 +41,18 @@
           }}
         </td>
       </tr>
+      <tr>
+        <th>IP Logs</th>
+        <td>
+          @php $ips = $user->ipLogs->groupBy('ip')->map(function($value, $key) { return $key; }); @endphp
+          @if ($ips->count() > 0)
+            These are all the different IPs the user connected through!
+            @foreach ($ips as $ip)
+              <div><a href="https://ipgeolocation.io/ip-location/{{ $ip }}" target="_blank">{{ $ip }}</a></div>
+            @endforeach
+          @endif
+        </td>
+      </tr>
     </tbody>
   </table>
 @if ($user->userPreferences->count() > 0)
@@ -81,10 +93,10 @@
           Balance:
         </th>
         <th>
-          Current: ${{ number_format($account->balance->amount, 2) }}
-          @if ($account->balance->future_amount != $account->balance->current_amount)
+          Current: ${{ number_format($account->balance->amount ?? 0, 2) }}
+          @if (($account->balance->future_amount ?? 0) != ($account->balance->amount ?? 0))
             <br />
-            Future: ${{ number_format($account->balance->future_amount, 2) }}
+            Future: ${{ number_format($account->balance->future_amount ?? 0, 2) }}
           @endif
 
         </th>
