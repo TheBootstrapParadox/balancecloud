@@ -19,7 +19,7 @@ class ContactUs extends Model
     'name', 'user_id', 'email', 'subject', 'message', 'meta'
   ];
 
-  protected $cases = [
+  protected $casts = [
     'meta' => 'array',
   ];
 

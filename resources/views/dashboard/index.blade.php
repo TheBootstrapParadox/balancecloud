@@ -92,7 +92,8 @@ $users->sortBy('created_at')
 @section('title', 'Dashboard | Admin')
 
 @section('content')
-<div class="container">
+
+<div class="container pb-5">
   <div class="row">
     <div class="col-xs-12 col-md-4">
       <h1>Users</h1>

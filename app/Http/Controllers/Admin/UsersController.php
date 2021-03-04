@@ -49,7 +49,13 @@ class UsersController extends Controller
      */
     public function show(User $user)
     {
-        return view('dashboard.users.show', $user);
+        $user = $user->with([
+          'accounts.balance',
+          'accounts.accountType',
+          'accounts.transactions',
+          'userPreferences',
+        ])->where('id', $user->id)->first();
+        return view('dashboard.users.show', ['user' => $user]);
     }
 
     /**
@@ -84,5 +90,13 @@ class UsersController extends Controller
     public function destroy(User $user)
     {
         //
+        try {
+          $user->delete();
+          return [
+            'message' => 'success'
+          ];
+        } catch (\Exception $e) {
+          abort(500, $e);
+        }
     }
 }
