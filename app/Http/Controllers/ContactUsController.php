@@ -15,12 +15,12 @@ class ContactUsController extends Controller
     public function postIndex(Request $request) {
       $contact_info = $request->input();
       $contact_info['meta'] = json_encode([
+        'ip_address' => $request->ip(),
         'referer' => $request->header('user-referer'),
         'user_agent' => $request->header('user-agent'),
       ]);
 
       ContactUs::create($contact_info);
-      $request->session()->flash('status', 'Your message has been sent!');
-      return view('contact-us');
+      return view('contact-us')->with('status', 'Your message has been sent!');
     }
 }
