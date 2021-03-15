@@ -95,6 +95,18 @@ $users->sortBy('created_at')
 
 <div class="container pb-5">
   <div class="row">
+    <div class="col-xs-12">
+      <a href="{{ route('dashboard.update-balances') }}">Update Balances</a> | More commands to follow
+    </div>
+  </div>
+  @if(Session::has('message'))
+    <div class="row">
+      <div class="col-xs-12 col-sm-12 alert {{ Session::get('alert-class', 'alert-info') }}">
+        {{Session::get('message') }}
+      </div>
+    </div>
+  @endif
+  <div class="row">
     <div class="col-xs-12 col-md-4">
       <h1>Users</h1>
       <table class="table">

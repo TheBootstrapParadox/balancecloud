@@ -27,6 +27,9 @@ Route::view('/terms','terms')->name('terms');
 
 Route::prefix('dashboard')->name('dashboard.')->middleware(['auth','role:admin'])->group(function() {
   Route::get('/', 'Admin\DashboardController@index')->name('index');
+  Route::get('/update-balances', 'Admin\DashboardController@getActionUpdateBalances')->name('update-balances');
   Route::resource('users', 'Admin\UsersController');
+  Route::resource('accounts', 'Admin\AccountsController');
+  Route::resource('transactions', 'Admin\TransactionsController');
   Route::resource('contact-forms', 'Admin\ContactFormsController');
 });

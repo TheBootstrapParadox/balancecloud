@@ -13,7 +13,7 @@
               {{-- <li class="nav-item">
                   <a class="nav-link" href="{{ route('home') }}">Home</a>
               </li> --}}
-              @if (Str::contains(Request::path(),'dashboard'))
+              @role('admin')
                 <li class="nav-item">
                   <a class="nav-link" href="{{ route('dashboard.index') }}">Dashboard</a>
                 </li>
@@ -21,10 +21,10 @@
                   <a class="nav-link" href="{{ route('dashboard.users.index') }}">Users</a>
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" href="{{ route('dashboard.index') }}">Accounts</a>
+                  <a class="nav-link" href="{{ route('dashboard.accounts.index') }}">Accounts</a>
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" href="{{ route('dashboard.index') }}">Transactions</a>
+                  <a class="nav-link" href="{{ route('dashboard.transactions.index') }}">Transactions</a>
                 </li>
                 <li class="nav-item">
                   <a class="nav-link" href="{{ route('dashboard.contact-forms.index') }}">Contact Requests</a>
@@ -33,7 +33,7 @@
                 <li class="nav-item">
                     <a class="nav-link" href="{{ route('contact-us') }}">Contact Us</a>
                 </li>
-              @endif
+              @endrole
             </ul>
 
             <!-- Right Side Of Navbar -->
