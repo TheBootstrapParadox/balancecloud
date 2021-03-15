@@ -25,4 +25,10 @@ class DashboardController extends Controller
           'transactions' => $transactions,
         ]);
     }
+
+    public function getActionUpdateBalances() {
+      $job = new \App\Jobs\ProcessCurrentBalancesJob;
+      $job->handle();
+      return redirect()->to('/dashboard')->with('message','Balances Updated')->with('alert-class','alert-success');
+    }
 }

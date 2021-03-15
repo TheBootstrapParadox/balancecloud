@@ -27,7 +27,7 @@ class ContactFormsController extends Controller
      */
     public function create()
     {
-        //
+        abort(403);
     }
 
     /**
@@ -38,7 +38,7 @@ class ContactFormsController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        abort(403);
     }
 
     /**
@@ -60,7 +60,7 @@ class ContactFormsController extends Controller
      */
     public function edit(ContactUs $contactUs)
     {
-        //
+        abort(403);
     }
 
     /**
@@ -72,7 +72,7 @@ class ContactFormsController extends Controller
      */
     public function update(Request $request, ContactUs $contactUs)
     {
-        //
+        abort(403);
     }
 
     /**
@@ -83,6 +83,6 @@ class ContactFormsController extends Controller
      */
     public function destroy(ContactUs $contactUs)
     {
-        //
+        abort(403);
     }
 }

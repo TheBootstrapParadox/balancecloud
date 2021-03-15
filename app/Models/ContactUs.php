@@ -31,5 +31,13 @@ class ContactUs extends Model
         $instance->id = Uuid::generate()->string;
     });
   }
-
+  public function getMetadataAttribute() {
+    // This is to handle the differences between prod and dev
+    // where dev properly casts our data but prod does not
+    if (is_string($this->meta)) {
+      return json_decode($this->meta, true);
+    } else {
+      return $this->meta;
+    }
+  }
 }

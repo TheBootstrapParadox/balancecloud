@@ -40,26 +40,26 @@
             </td>
             <td>
               <div class="json">
-                @if (Arr::has($form->meta, 'referer')) {{-- Web --}}
+                @if (Arr::has($form->metadata, 'referer')) {{-- Web --}}
                   <div>
                     <strong>Referer:</strong>
-                    {{ $form->meta['referer'] ?? 'none' }}
+                    {{ $form->metadata['referer'] ?? 'none' }}
                   </div>
                   <div>
                     <strong>User Agent:</strong>
-                    {{ $form->meta['user_agent'] }}
+                    {{ $form->metadata['user_agent'] }}
                   </div>
-                @elseif (Arr::has($form->meta, 'app')) {{-- App --}}
+                @elseif (Arr::has($form->metadata, 'app')) {{-- App --}}
                   <div>
-                    <strong>App Version:</strong> {{ $form->meta['app']['version']['version_number'] }} ({{ $form->meta['app']['version']['version_code'] }})
-                  </div>
-                  <div>
-                    <strong>Device: </strong> {{ $form->meta['device']['model'] }}
+                    <strong>App Version:</strong> {{ $form->metadata['app']['version']['version_number'] }} ({{ $form->metadata['app']['version']['version_code'] }})
                   </div>
                   <div>
-                    <strong>OS: </strong> {{ $form->meta['device']['platform'] }} {{ $form->meta['device']['version'] }}
+                    <strong>Device: </strong> {{ $form->metadata['device']['model'] }}
                   </div>
-                  <span style="font-size:0.5rem;line-height:0.5rem;">@json($form->meta, JSON_PRETTY_PRINT)</span>
+                  <div>
+                    <strong>OS: </strong> {{ $form->metadata['device']['platform'] }} {{ $form->metadata['device']['version'] }}
+                  </div>
+                  <span style="font-size:0.5rem;line-height:0.5rem;">@json($form->metadata, JSON_PRETTY_PRINT)</span>
                 @endif
               </div>
             </td>
