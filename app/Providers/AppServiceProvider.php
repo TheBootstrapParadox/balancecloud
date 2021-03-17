@@ -22,7 +22,12 @@ class AppServiceProvider extends ServiceProvider
         Schema::defaultStringLength(191);
 
         Blade::if('role', function ($role_name) {
+          $user = auth()->user();
+          if ($user) {
             return auth()->user()->hasRole($role_name);
+          } else {
+            return false;
+          }
         });
     }
 

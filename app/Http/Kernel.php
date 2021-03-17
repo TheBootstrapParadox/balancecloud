@@ -21,6 +21,7 @@ class Kernel extends HttpKernel
         \App\Http\Middleware\TrustProxies::class,
         \App\Http\Middleware\RequireHttps::class,
         \App\Http\Middleware\CamelCase::class,
+        \App\Http\Middleware\LogIpAddress::class,
         \Spatie\Cors\Cors::class,
     ];
 
@@ -38,6 +39,7 @@ class Kernel extends HttpKernel
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             // \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            \App\Http\Middleware\LogIpAddress::class,
         ],
 
         'api' => [
@@ -65,7 +67,6 @@ class Kernel extends HttpKernel
         'signed' =>         \Illuminate\Routing\Middleware\ValidateSignature::class,
         'throttle' =>       \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' =>       \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
-        'ip' =>             \App\Http\Middleware\LogIpAddress::class,
         // 'mine' =>           \App\Http\Middleware\Mine::class,
     ];
 

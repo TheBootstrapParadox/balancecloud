@@ -16,7 +16,7 @@ class ContactUsController extends Controller
       $contact_info = $request->input();
       $contact_info['meta'] = json_encode([
         'ip_address' => $request->ip(),
-        'referer' => $request->header('user-referer'),
+        'referer' => $request->header('referer'),
         'user_agent' => $request->header('user-agent'),
       ]);
 

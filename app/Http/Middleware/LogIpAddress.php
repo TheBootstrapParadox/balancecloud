@@ -2,6 +2,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\IpLog;
+use App\Models\UserAgent;
 
 use Illuminate\Support\Facades\Auth;
 use Closure;
@@ -25,13 +26,17 @@ class LogIpAddress
         if (!env("APP_DEBUG",FALSE)) {
             $user_id = Auth::id();
             $ip = $request->ip();
+            $user_agent = UserAgent::firstOrCreate([
+              'user_agent' => $request->header('user-agent')
+            ]);
             IpLog::create([
                 'path' => $request->path(),
                 'user_id' => $user_id,
                 'ip' => $ip,
+                'referer' => $request->header('referer'),
+                'user_agent_id' => $user_agent->id,
             ]);
         }
-
         return $next($request);
     }
 }
