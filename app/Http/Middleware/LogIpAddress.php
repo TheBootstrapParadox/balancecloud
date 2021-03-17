@@ -33,7 +33,7 @@ class LogIpAddress
                 'path' => $request->path(),
                 'user_id' => $user_id,
                 'ip' => $ip,
-                'referer' => $request->header('user-referer'),
+                'referer' => $request->header('referer'),
                 'user_agent_id' => $user_agent->id,
             ]);
         }
