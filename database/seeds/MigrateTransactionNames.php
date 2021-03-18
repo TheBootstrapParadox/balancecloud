@@ -17,13 +17,16 @@ class MigrateTransactionNames extends Seeder
     $transactions = Transaction::with('account.owner')->get();
 
     $transactions->each(function($item) {
-      $name = TransactionName::firstOrCreate([
-        'name' => $item->name,
-        'user_id' => $item->account->owner->id
-      ]);
+      $owner = $item->account->owner;
+      if ($owner) {
+        $name = TransactionName::firstOrCreate([
+          'name' => $item->name,
+          'user_id' => $owner->id;
+        ]);
 
-      $item->transaction_name_id = $name->id;
-      $item->save();
+        $item->transaction_name_id = $name->id;
+        $item->save();
+      }
     });
   }
 }

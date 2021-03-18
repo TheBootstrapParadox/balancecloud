@@ -31,7 +31,7 @@ use App\Http\Controllers\Api\Auth\RegisterController;
 |
 */
 
-Route::prefix('/v1')->middleware('api','ip')->group(function () {
+Route::prefix('/v1')->middleware('api')->group(function () {
     Route::get('/', [ApiIndexController::class, 'index']);
     Route::get('/new', [WhatsNewController::class, 'index'])->name('whatsNew');
     Route::post('register', [RegisterController::class, 'create']);
