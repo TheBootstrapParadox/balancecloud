@@ -28,7 +28,7 @@ class BalanceService {
       'account_id' => $account->id,
     ]);
     $transaction_date = new Carbon($transaction->transaction_date);
-    if ($transaction_date <= now()->add(2,'minutes')) { // To hopefully handle any discrepancy between server and client
+    if ($transaction_date <= now()->add(5,'minutes')) { // To hopefully handle any discrepancy between server and client
       $current_balance->amount -= $this->getTheRightOperand($old_transaction_amount, $account->accountType->name == "Credit", $transaction->type == "deposit");
       $current_balance->amount += $this->getTheRightOperand($transaction->amount, $account->accountType->name == "Credit", $transaction->type == "deposit");
     }
@@ -52,7 +52,7 @@ class BalanceService {
     $current_balance->future_amount += $all_account_transactions->sum(function ($transaction) use ($account) {
       return $this->getTheRightOperand($transaction->amount, $account->accountType->name == "Credit", $transaction->type == "deposit");
     });
-    $current_balance->amount += $all_account_transactions->where('transaction_date','<=', now()->add(10,'minutes'))->sum(function ($transaction) use ($account) {
+    $current_balance->amount += $all_account_transactions->where('transaction_date','<=', now()->add(5,'minutes'))->sum(function ($transaction) use ($account) {
       return $this->getTheRightOperand($transaction->amount, $account->accountType->name == "Credit", $transaction->type == "deposit");
     });
 
