@@ -9,6 +9,7 @@
         <th>Username</th>
         <th>Name</th>
         <th>Email</th>
+        <th>Joined</th>
         <th>Roles</th>
         <th># of Accounts</th>
         <th>Actions</th>
@@ -25,6 +26,9 @@
           </td>
           <td>
             {{ $user->email }}
+          </td>
+          <td>
+            {{ $user->created_at }}
           </td>
           <td>
             {{
