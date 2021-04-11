@@ -5,7 +5,9 @@ namespace App\Providers;
 use App\Events\LoggedIn;
 use App\Listeners\SendWelcomeEmail;
 use App\Models\ContactUs;
+use App\Models\Transaction;
 use App\Observers\ContactObserver;
+use App\Observers\TransactionObserver;
 
 use Illuminate\Support\Facades\Event;
 use Illuminate\Auth\Events\Registered;
@@ -35,6 +37,7 @@ class EventServiceProvider extends ServiceProvider
         parent::boot();
 
         ContactUs::observe(ContactObserver::class);
+        Transaction::observe(TransactionObserver::class);
 
     }
 }
