@@ -16,7 +16,7 @@ class UsersController extends Controller
     public function index()
     {
         return view('dashboard.users.index', [
-          'users' => User::orderBy('created_date','desc')->get()
+          'users' => User::orderBy('created_at','desc')->get()
         ]);
     }
 
