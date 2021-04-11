@@ -48,6 +48,7 @@
             </tr>
           @endforeach
       </table>
+      {{ $accounts->links() }}
     </div>
   </div>
 @endsection

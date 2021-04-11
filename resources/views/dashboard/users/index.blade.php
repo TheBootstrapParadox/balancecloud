@@ -28,7 +28,7 @@
             {{ $user->email }}
           </td>
           <td>
-            {{ $user->created_at }}
+            {{ $user->created_at->format('M d, Y') }}
           </td>
           <td>
             {{
@@ -47,6 +47,7 @@
       @endforeach
     </tbody>
   </table>
+  {{ $users->links() }}
 </div>
 </div>
 @endsection

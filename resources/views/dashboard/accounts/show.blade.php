@@ -60,6 +60,7 @@
           @endforeach
         </tbody>
       </table>
+      {{ $account->transactions->links() }}
     </div>
   </div>
 @endsection
