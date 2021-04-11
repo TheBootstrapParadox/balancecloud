@@ -54,7 +54,7 @@ class AccountsController extends Controller
           'accountType',
           'transactions',
           'balance',
-        ])->where('account_id',$account->id)->first();
+        ])->where('id',$account->id)->first();
         return view('dashboard.accounts.show', [
           'account' => $account
         ]);

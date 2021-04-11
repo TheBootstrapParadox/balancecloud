@@ -52,9 +52,11 @@ class UsersController extends Controller
         $user = $user->with([
           'accounts.balance',
           'accounts.accountType',
-          'accounts.transactions',
           'userPreferences',
         ])->where('id', $user->id)->first();
+        $user->accounts->each(function(&$account) {
+          $account->transactions = $account->transactions->take(30);
+        });
         return view('dashboard.users.show', ['user' => $user]);
     }
 
