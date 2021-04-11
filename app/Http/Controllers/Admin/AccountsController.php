@@ -16,7 +16,7 @@ class AccountsController extends Controller
     public function index()
     {
       return view('dashboard.accounts.index', [
-        'accounts' => Account::paginate(20)
+        'accounts' => Account::orderBy('owner_id')->paginate(20)
       ]);
     }
 

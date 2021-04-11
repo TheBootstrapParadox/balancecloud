@@ -38,7 +38,7 @@ class Account extends Model
   }
 
   public function transactions() {
-    return $this->hasMany(Transaction::class);
+    return $this->hasMany(Transaction::class)->orderBy('transaction_date','desc');
   }
 
 	public function balance() {
