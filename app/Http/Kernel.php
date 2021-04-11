@@ -14,6 +14,7 @@ class Kernel extends HttpKernel
      * @var array
      */
     protected $middleware = [
+        \Spatie\Cors\Cors::class,
         \App\Http\Middleware\CheckForMaintenanceMode::class,
         \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
         \App\Http\Middleware\TrimStrings::class,
@@ -22,7 +23,6 @@ class Kernel extends HttpKernel
         \App\Http\Middleware\RequireHttps::class,
         \App\Http\Middleware\CamelCase::class,
         \App\Http\Middleware\LogIpAddress::class,
-        \Spatie\Cors\Cors::class,
     ];
 
     /**
