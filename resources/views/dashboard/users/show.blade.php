@@ -2,8 +2,8 @@
 @section('title', $user->username . ' | Users | Admin')
 @section('content')
 <div class="container pb-5">
-<div class="row">
-  <table class="table">
+  <div class="row">
+    <table class="table">
     <tbody>
       <tr>
         <th>Name</th>
@@ -55,93 +55,72 @@
       </tr>
     </tbody>
   </table>
+  </div>
 @if ($user->userPreferences->count() > 0)
-  <h2>User Preferences</h2>
-  <table class="table">
-    <colgroup>
-      <col width="20%">
-      <col width="80%">
-    </colgroup>
-    <thead>
-      <th>Key</th>
-      <th>Value</th>
-    </thead>
-    <tbody>
-      @foreach ($user->userPreferences as $pref)
-        <tr>
-          <td>{{ $pref->key }}</td>
-          <td>{{ $pref->value }}</td>
-        </tr>
-      @endforeach
-    </tbody>
-  </table>
+  <div class="row">
+    <h2>User Preferences</h2>
+    <table class="table">
+      <colgroup>
+        <col width="20%">
+        <col width="80%">
+      </colgroup>
+      <thead>
+        <th>Key</th>
+        <th>Value</th>
+      </thead>
+      <tbody>
+        @foreach ($user->userPreferences as $pref)
+          <tr>
+            <td>{{ $pref->key }}</td>
+            <td>{{ $pref->value }}</td>
+          </tr>
+        @endforeach
+      </tbody>
+    </table>
+  </div>
 @endif
 
-@foreach($user->accounts as $account)
-  <h2>{{ $account->name}} ({{ $account->accountType->name }})</h2>
-  <table class="table">
-    <colgroup>
-      <col style="width: 20%;" class="transaction-date">
-      <col style="width: 50%;" class="transaction-name">
-      <col style="width: 10%;" class="transaction-deposit">
-      <col style="width: 10%;" class="transaction-withdrawal">
-      <col style="width: 15%;" class="transaction-cleared">
-    </colgroup>
-    <thead>
-      <tr>
-        <th>
-          Balance:
-        </th>
-        <th>
-          Current: ${{ number_format($account->balance->amount ?? 0, 2) }}
-          @if (($account->balance->future_amount ?? 0) != ($account->balance->amount ?? 0))
-            <br />
-            Future: ${{ number_format($account->balance->future_amount ?? 0, 2) }}
-          @endif
-
-        </th>
-        </tr>
+@if (sizeof($user->accounts) != 0)
+  <div class="row">
+    <h2>Accounts</h2>
+    <table class="table">
+      <colgroup>
+        <col width="40%">
+        <col width="40%">
+        <col width="20%">
+      </colgroup>
+      <thead>
         <tr>
-          <th>Date Posted</th>
-          <th>Name</th>
-          <th>Deposit</th>
-          <th>Withdrawal</th>
-          <th>Cleared</th>
+          <th>Account Name</th>
+          <th>Account Type</th>
+          <th>Balance</th>
         </tr>
-    </thead>
-    <tbody>
-      @foreach ($account->transactions->sortByDesc('transaction_date') as $transaction)
+      </thead>
+      <tbody>
+        @foreach($user->accounts as $account)
         <tr>
+          <td><a href="{{ route('dashboard.accounts.show', ['account' => $account->id]) }}">{{ $account->name }}</a></td>
+          <td>{{ $account->accountType->name }}</td>
           <td>
-            {{ $transaction->transactionDateString }}
-          </td>
-          <td>
-            {{ $transaction->transactionName->name ?? $transaction->name }}
-          </td>
-          <td>
-            @if ($transaction->type == 'deposit')
-              ${{ number_format($transaction->amount, 2) }}
+            Current: ${{ number_format($account->balance->amount ?? 0, 2) }}
+            @if (($account->balance->future_amount ?? 0) != ($account->balance->amount ?? 0))
+              <br />
+              Future: ${{ number_format($account->balance->future_amount ?? 0, 2) }}
             @endif
           </td>
-          <td>
-            @if ($transaction->type != 'deposit')
-              ${{ number_format($transaction->amount, 2) }}
-            @endif
-          </td>
-          <td>
-            @if ($transaction->cleared) (Cleared) @endif
-          </td>
         </tr>
-      @endforeach
-    </tbody>
-  </table>
-@endforeach
+        @endforeach
+      </tbody>
+    </table>
+  </div>
+@endif
 
-  <button type="button" data-action="delete" class="btn btn-danger">
-    <icon class="fas fa-trash"></icon>
-    Delete this user
-  </button>
-</div>
+    <div class="row">
+    <button type="button" data-action="delete" class="btn btn-danger">
+      <icon class="fas fa-trash"></icon>
+      Delete this user
+    </button>
+  </div>
 </div>
 @endsection
 

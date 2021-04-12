@@ -9,6 +9,7 @@
         <th>Username</th>
         <th>Name</th>
         <th>Email</th>
+        <th>Joined</th>
         <th>Roles</th>
         <th># of Accounts</th>
         <th>Actions</th>
@@ -27,6 +28,9 @@
             {{ $user->email }}
           </td>
           <td>
+            {{ $user->created_at->format('M d, Y') }}
+          </td>
+          <td>
             {{
               $user->roles->map(function($item) {
                 return $item->name;
@@ -43,6 +47,7 @@
       @endforeach
     </tbody>
   </table>
+  {{ $users->links() }}
 </div>
 </div>
 @endsection

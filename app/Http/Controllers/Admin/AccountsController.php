@@ -16,7 +16,7 @@ class AccountsController extends Controller
     public function index()
     {
       return view('dashboard.accounts.index', [
-        'accounts' => Account::all()
+        'accounts' => Account::orderBy('owner_id')->paginate(20)
       ]);
     }
 
@@ -52,9 +52,9 @@ class AccountsController extends Controller
         $account = $account->with([
           'owner',
           'accountType',
-          'transactions',
           'balance',
-        ])->where('account_id',$account->id)->first();
+        ])->where('id',$account->id)->first();
+        $account->transactions = $account->transactions()->paginate(100);
         return view('dashboard.accounts.show', [
           'account' => $account
         ]);

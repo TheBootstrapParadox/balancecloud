@@ -21,7 +21,7 @@ class MigrateTransactionNames extends Seeder
       if ($owner) {
         $name = TransactionName::firstOrCreate([
           'name' => $item->name,
-          'user_id' => $owner->id;
+          'user_id' => $owner->id
         ]);
 
         $item->transaction_name_id = $name->id;

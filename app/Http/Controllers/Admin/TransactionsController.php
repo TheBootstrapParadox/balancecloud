@@ -15,7 +15,9 @@ class TransactionsController extends Controller
      */
     public function index()
     {
-        //
+      return view('dashboard.transactions.index', [
+        'transactions' => Transaction::orderBy('transaction_date','desc')->paginate(50)
+      ]);
     }
 
     /**

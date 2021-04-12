@@ -41,16 +41,7 @@ class ProcessCurrentBalancesJob implements ShouldQueue
         $overall_start = microtime(true);
         $account_processing_metrics = [];
         $accounts = Account::all()->each(function($account) use (&$account_processing_metrics) {
-            $single_start = microtime(true);
-            $this->service->updateBalanceForAccount($account->id);
-            $single_end = microtime(true);
-            $single_total = round(($single_end - $single_start), 3);
-            if ($single_total >= $this->threshold) {
-              array_push($account_processing_metrics, [
-                'account_id' => $account->id,
-                'total_ms' => $single_total * 1000,
-              ]);
-            }
+            UpdateSingleAccountBalanceJob::dispatch($account);
         });
         $overall_end = microtime(true);
         $overall_total = round(($overall_end - $overall_start), 3);

@@ -16,7 +16,7 @@ class UsersController extends Controller
     public function index()
     {
         return view('dashboard.users.index', [
-          'users' => User::all()
+          'users' => User::orderBy('created_at','desc')->paginate(20)
         ]);
     }
 
@@ -52,9 +52,11 @@ class UsersController extends Controller
         $user = $user->with([
           'accounts.balance',
           'accounts.accountType',
-          'accounts.transactions',
           'userPreferences',
         ])->where('id', $user->id)->first();
+        $user->accounts->each(function(&$account) {
+          $account->transactions = $account->transactions->take(30);
+        });
         return view('dashboard.users.show', ['user' => $user]);
     }
 
