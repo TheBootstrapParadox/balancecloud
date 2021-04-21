@@ -65,17 +65,22 @@ class BalanceService {
     $current_balance->amount = $account->starting_balance ?: 0;
     $current_balance->future_amount = $account->starting_balance ?: 0;
     $is_credit_account_type = $account->accountType->name == "Credit";
-    $is_deposit = $transaction->type == "deposit";
 
     $current_balance->future_amount += $all_account_transactions
       ->sum(function ($transaction) use ($is_credit_account_type) {
-        return $this->getTheRightOperand($transaction->amount, $is_credit_account_type, $is_deposit);
-      });
+        return $this->getTheRightOperand(
+          $transaction->amount,
+          $is_credit_account_type,
+          $transaction->type == "deposit");
+        });
     $current_balance->amount += $all_account_transactions
       ->where('transaction_date','<=', now()->add(5,'minutes'))
       ->sum(function ($transaction) use ($is_credit_account_type) {
-        return $this->getTheRightOperand($transaction->amount, $is_credit_account_type, $is_deposit);
-      });
+        return $this->getTheRightOperand(
+          $transaction->amount,
+          $is_credit_account_type,
+          $transaction->type == "deposit");
+        });
 
     $current_balance->save();
     return $current_balance;
