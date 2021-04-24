@@ -40,10 +40,10 @@ Route::prefix('/v1')->middleware('api')->group(function () {
     Route::get('adcallback',[AdController::class, 'index']);
 
     Route::resource('contact-us','Api\ContactUsController')->only(
-      ['index','store']
+        ['index','store']
     );
     Route::resource('users','Api\UsersController')->only(
-      ['index','store','show','update','destroy']
+        ['index','store','show','update','destroy']
     );
 
     Route::middleware('auth:api')->group(function () {
@@ -53,13 +53,13 @@ Route::prefix('/v1')->middleware('api')->group(function () {
         // Route::resource('import','ImportController');
 
         Route::apiResources([
-          'accounts' => 'Api\AccountsController',
-          'accounttypes' => 'Api\AccountTypesController',
-          'accounts.transactions' => 'Api\AccountTransactionsController',
-          'transaction-names' => 'Api\TransactionNamesController',
-          'transactions' => 'Api\TransactionsController',
-          'import' => 'Api\ImportController',
-          'rewards' => 'Api\RewardsController',
+            'accounts' => 'Api\AccountsController',
+            'accounttypes' => 'Api\AccountTypesController',
+            'accounts.transactions' => 'Api\AccountTransactionsController',
+            'transaction-names' => 'Api\TransactionNamesController',
+            'transactions' => 'Api\TransactionsController',
+            'import' => 'Api\ImportController',
+            'rewards' => 'Api\RewardsController',
         ]);
 
         Route::get('settings',[SettingsController::class, 'index']);

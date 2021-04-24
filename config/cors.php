@@ -30,6 +30,7 @@ return [
             'ionic://balancecloud',
             'https://balancecloud',
             'ionic://',
+            'http://10.0.0.*:8080'
         ],
 
         'allow_methods' => [
