@@ -46,33 +46,22 @@ class Handler extends ExceptionHandler
      */
     public function render($request, Exception $exception)
     {
-      // https://stackoverflow.com/questions/51065170/laravel-api-how-to-properly-handle-errors
-      if ($request->wantsJson()) {   //add Accept: application/json in request
-        return $this->handleApiException($request, $exception);
-      } else {
-        $retval = parent::render($request, $exception);
-      }
-
-      return $retval;
+        // https://stackoverflow.com/questions/51065170/laravel-api-how-to-properly-handle-errors //add Accept: application/json in request
+        if ($request->wantsJson()) return $this->handleApiException($request, $exception);
+        return parent::render($request, $exception);
     }
 
     private function handleApiException($request, Exception $exception)
     {
-        $exception = $this->prepareException($exception);
-
         if ($exception instanceof \Illuminate\Http\Exception\HttpResponseException) {
-            $exception = $exception->getResponse();
+            return $exception->getResponse();
+        } else if ($exception instanceof \Illuminate\Auth\AuthenticationException) {
+            return $this->unauthenticated($request, $exception);
+        } else if ($exception instanceof \Illuminate\Validation\ValidationException) {
+            return $this->convertValidationExceptionToResponse($exception, $request);
+        } else {
+            return $this->customApiResponse($exception);
         }
-
-        if ($exception instanceof \Illuminate\Auth\AuthenticationException) {
-            $exception = $this->unauthenticated($request, $exception);
-        }
-
-        if ($exception instanceof \Illuminate\Validation\ValidationException) {
-            $exception = $this->convertValidationExceptionToResponse($exception, $request);
-        }
-
-        return $this->customApiResponse($exception);
     }
 
     private function customApiResponse($exception)
@@ -86,14 +75,8 @@ class Handler extends ExceptionHandler
 
         switch ($status_code) {
             case 401:
-                // $response['message'] = $exception->getMessage();
-                // break;
             case 403:
-                // $response['message'] = $exception->getMessage();
-                // break;
             case 404:
-                // $response['message'] = $exception->getMessage();
-                // break;
             case 405:
                 $response['message'] = $exception->getMessage();
                 break;
