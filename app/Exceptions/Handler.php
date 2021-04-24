@@ -4,6 +4,7 @@ namespace App\Exceptions;
 
 use Exception;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Http\Response;
 
 class Handler extends ExceptionHandler
 {
@@ -70,11 +71,14 @@ class Handler extends ExceptionHandler
     {
         return response()->json(
             [
-                'message' => "The username/password did not match any active user, or the client is invalid.",
+                'message' => "The username/password provided did not match any active user.",
                 'status' => 400,
                 'error' => $exception->getMessage()
             ],
-            400
+        )->setStatusCode(
+            Response::HTTP_BAD_REQUEST,
+            "What do you think you're doing???"
+            // Response::$statusTexts[Response::HTTP_BAD_REQUEST]
         );
     }
 
