@@ -59,9 +59,23 @@ class Handler extends ExceptionHandler
             return $this->unauthenticated($request, $exception);
         } else if ($exception instanceof \Illuminate\Validation\ValidationException) {
             return $this->convertValidationExceptionToResponse($exception, $request);
+        } else if ($exception instanceof \Laravel\Passport\Exceptions\OAuthServerException) {
+            return $this->customOauthServerException($exception);
         } else {
             return $this->customApiResponse($exception);
         }
+    }
+
+    private function customOauthServerException($exception)
+    {
+        return response()->json(
+            [
+                'message' => "The username/password did not match any active user, or the client is invalid.",
+                'status' => 400,
+                'error' => $exception->getMessage()
+            ],
+            400
+        );
     }
 
     private function customApiResponse($exception)
