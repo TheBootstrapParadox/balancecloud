@@ -17,7 +17,7 @@ class UpdateSingleAccountBalanceJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    private $threshold = 0.1; // threshold in seconds before reporting
+    private $threshold = 1.0; // threshold in seconds before reporting
     private $service;
     private $account;
 
