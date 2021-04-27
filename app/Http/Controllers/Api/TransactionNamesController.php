@@ -18,8 +18,9 @@ class TransactionNamesController extends Controller
     public function index(Request $request) {
         $search = $request->input('search');
         $begins_with = $request->input('begins_with');
-        $model = WithHelper::build($request->with, TransactionName::class);
-        $model->whereUserId($request->user()->id);
+        $model = WithHelper::build($request->with, TransactionName::class)
+                ->whereUserId($request->user()->id)
+                ->orderBy('name','asc');
         if ($search) {
           $model->where('name', 'like', "%{$search}%");
         } else if ($begins_with) {
