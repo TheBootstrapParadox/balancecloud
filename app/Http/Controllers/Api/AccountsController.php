@@ -77,8 +77,17 @@ class AccountsController extends Controller
    * @param  \App\Models\Account  $account
    * @return \Illuminate\Http\Response
    */
-  public function destroy(Account $account)
+  public function destroy(Request $request, AccountsService $accounts_service, Account $account)
   {
-    //
+    $account = $accounts_service->fetchAllAccountsForUser($request, $request->user()->id)->firstWhere('id', $account->id);
+    if (!$account) {
+      abort(403, 'User does not have access to this account.');
+    }
+    $result = $accounts_service->deleteAccount($account);
+    if ($result) {
+      return response(null,204);
+    } else {
+      return response()->json(['message' => 'The item was not deleted'], 500);
+    }
   }
 }

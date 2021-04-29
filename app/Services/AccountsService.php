@@ -20,4 +20,9 @@ class AccountsService {
 			->where('owner_id', $user_id)->get();
 	}
 
+	public function deleteAccount(Models\Account $account) {
+		$account->delete();
+		return true;
+	}
+
 }
