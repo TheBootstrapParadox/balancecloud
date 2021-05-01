@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Api\AccountTransactionsController;
 use App\Models\Account;
 use App\Models\Transaction;
 use App\Models\TransactionNote;
@@ -14,6 +15,11 @@ use TransactionsService;
 
 class TransactionsController extends Controller
 {
+
+  private function isAccountOwner($user_id, $account_id) {
+    return Account::where('id',account_id)->first()->owner_id == $user_id;
+  }
+
   /**
    * Display a listing of the resource.
    *
@@ -21,12 +27,14 @@ class TransactionsController extends Controller
    */
   public function index(Request $request, TransactionsService $transactions_service)
   {
-    return $transactions_service->fetchAllTransactionsForUser($request, $request->user()->id)->map(function($item) {
-      $name = $item->transactionName ? $item->transactionName->name : $item->name;
-      $item->name = $name;
-      unset($item->transactionName);
-      return $item;
-    });;
+    return $transactions_service
+      ->fetchAllTransactionsForUser($with, $request->input(), $request->user()->id)
+      ->map(function($item) {
+        $name = $item->transactionName ? $item->transactionName->name : $item->name;
+        $item->name = $name;
+        unset($item->transactionName);
+        return $item;
+      });
   }
 
   /**
@@ -37,18 +45,12 @@ class TransactionsController extends Controller
    */
   public function store(Request $request, TransactionsService $transactions_service)
   {
-		$account = Account::findOrFail($request->account_id);
-
-		// TODO: Confirm Account Owner
-
-    $transaction = new Transaction($request->all());
-    if ($request->notes) {
-      $notes = new TransactionNote($request->notes);
-    } else {
-      $notes = new  TransactionNote;
+    if (!$this->isAccountOwner($request->user()->id, $request->account_id)) {
+      abort(403, 'User does not have access to this transaction.');
     }
-		$transaction_response = $transactions_service->addTransaction($transaction, $notes);
-    return $transaction_response;
+
+    return app('App\Http\Controllers\Api\AccountTransactionsController')
+      ->store($request, $request->account_id, new Transaction($request->input()), $transactions_service);
   }
 
   /**
@@ -59,11 +61,11 @@ class TransactionsController extends Controller
    */
   public function show(Request $request, Transaction $transaction, TransactionsService $transactions_service)
   {
-    if (Account::where('id',$transaction->account_id)->first()->owner_id == $request->user()->id) {
-      return $transactions_service->fetchTransactionForUser($request, $request->user()->id, $transaction->id);
-    } else {
+    if (!$this->isAccountOwner($request->user()->id, $transaction->account_id)) {
       abort(403, 'User does not have access to this transaction.');
     }
+
+    return $transactions_service->fetchTransactionForUser($request, $request->user()->id, $transaction->id);
   }
 
   /**
@@ -75,11 +77,12 @@ class TransactionsController extends Controller
    */
   public function update(Request $request, Transaction $transaction, AccountsService $accounts_service, TransactionsService $transactions_service)
   {
-    $account = $accounts_service->fetchAllAccountsForUser($request, $request->user()->id)->firstWhere('id', $transaction->account_id);
-    if (!$account) {
+    if (!$this->isAccountOwner($request->user()->id, $transaction->account_id)) {
       abort(403, 'User does not have access to this transaction.');
     }
-    return $transactions_service->updateTransaction($transaction, $request->all(), $request->notes);
+
+    return app('App\Http\Controllers\Api\AccountTransactionsController')
+      ->update($request, $transaction->account_id, $transaction, $transactions_service);
   }
 
   /**
@@ -90,10 +93,10 @@ class TransactionsController extends Controller
    */
   public function destroy(Request $request, Transaction $transaction, AccountsService $accounts_service, TransactionsService $transactions_service)
   {
-    $account = $accounts_service->fetchAllAccountsForUser($request, $request->user()->id)->firstWhere('id', $transaction->account_id);
-    if (!$account) {
+    if (!$this->isAccountOwner($request->user()->id, $transaction->account_id)) {
       abort(403, 'User does not have access to this transaction.');
     }
+    
     $result = $transactions_service->deleteTransaction($transaction);
     if ($result) {
       return response(null,204);

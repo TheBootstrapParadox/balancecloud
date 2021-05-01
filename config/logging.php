@@ -83,7 +83,7 @@ return [
             'driver' => 'single',
             'path' => storage_path('logs/laravel-error.log'),
             'level' => 'error',
-            'bubble' => true,
+            'bubble' => false,
         ],
 
         'single' => [
