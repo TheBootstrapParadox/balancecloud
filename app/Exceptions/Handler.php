@@ -3,8 +3,10 @@
 namespace App\Exceptions;
 
 use Exception;
+use Log;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Response;
+
 
 class Handler extends ExceptionHandler
 {
@@ -54,7 +56,10 @@ class Handler extends ExceptionHandler
 
     private function handleApiException($request, Exception $exception)
     {
-        if ($exception instanceof \Illuminate\Http\Exception\HttpResponseException) {
+        Log::error("Exception of " . get_class($exception) . " thrown");
+        if ($exception instanceof \Illuminate\Database\Eloquent\ModelNotFoundException) {
+            return $this->modelNotFoundException($exception);
+        } else if ($exception instanceof \Illuminate\Http\Exception\HttpResponseException) {
             return $exception->getResponse();
         } else if ($exception instanceof \Illuminate\Auth\AuthenticationException) {
             return $this->unauthenticated($request, $exception);
@@ -82,6 +87,21 @@ class Handler extends ExceptionHandler
         );
     }
 
+    private function modelNotFoundException($exception)
+    {
+        $model = preg_replace("/(App\\\\)(Models\\\\)/", "", $exception->getModel());
+        return response()->json(
+            [
+                'message' => "{$model} not found.",
+                'status' => 404,
+                'error' => $exception->getMessage()
+            ]
+        )->setStatusCode(
+            Response::HTTP_NOT_FOUND,
+            "{$exception->getModel()}"
+        );
+    }
+
     private function customApiResponse($exception)
     {
         if (method_exists($exception, 'getStatusCode')) {
@@ -103,11 +123,12 @@ class Handler extends ExceptionHandler
                 $response['errors'] = $exception->original['errors'];
                 break;
             default:
-                if (method_exists($exception, 'getMessage')) {
-                  $response['message'] = $exception->getMessage();
-                } else {
-                  $response['message'] = 'Whoops, looks like something went wrong';
-                }
+                // if (method_exists($exception, 'getMessage')) {
+                //   $response['message'] = $exception->getMessage();
+                // } else {
+                  $response['message'] = 'Whoops, looks like something terribly went wrong.';
+                  $response['error'] = $exception->getMessage();
+                // }
                 break;
         }
 
