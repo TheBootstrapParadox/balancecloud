@@ -23,6 +23,7 @@ class AccountTransactionsController extends Controller
     $account = Account::where('owner_id',$request->user()->id)->findOrFail($account->id);
     $skip = $request->input('skip') || 0;
     $take = $request->input('take') || 30;
+    $name = $request->input('name');
 
     $transactions_builder = Transaction::where('account_id',$account->id);
 
@@ -38,6 +39,13 @@ class AccountTransactionsController extends Controller
         $transactions_builder->where('cleared',false);
       }
     }
+
+    if ($name) {
+      $transactions_builder->whereHas('transactionName', function ($query) use ($name) {
+        return $query->where('name', 'like', "%{$name}%");
+      });
+    }
+
     $transactions = $transactions_builder->orderBy('transaction_date','DESC')->get()
     ->map(function($item) {
       $name = $item->transactionName ? $item->transactionName->name : $item->name;
