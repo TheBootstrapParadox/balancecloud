@@ -2,10 +2,13 @@
 
 namespace App\Services;
 
+use App\Helpers\WithHelper;
+use App\Models\Transaction;
+use App\Models\TransactionName;
+use App\Models\TransactionNote;
+
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use App\Helpers\WithHelper;
-use App\Models;
 
 use BalanceService;
 
@@ -17,16 +20,51 @@ class TransactionsService {
     $this->balance = new BalanceService;
   }
 
-  public function fetchAllTransactionsForUser(Request $request, $user_id) {
-    return WithHelper::build($request->with, Models\Transaction::class)
-    ->whereHas('account', function (Builder $query) use ($user_id) {
-      $query->where('owner_id',$user_id);
-    })
-    ->get();
+  public function fetchAllTransactionsForUser($with, $search, $user_id) {
+    $builder = WithHelper::build($with, Transaction::class)
+      ->whereHas('account', function (Builder $query) use ($user_id) {
+        $query->where('owner_id',$user_id);
+      })
+      ->orderBy('transaction_date','DESC');
+    
+    foreach ($search as $key => $value) {
+      switch ($key) {
+        case 'account_id':
+          $builder->where('account_id',$value);
+          break;
+        case 'name':
+          $builder->whereHas('transactionName',function($query) use ($value) {
+            return $query->where('name', 'like', "%{$value}%");
+          });
+          break;
+        case 'cleared':
+        case 'show_cleared':
+          if ($value !== null && $value === 'false') {
+            $builder->where('cleared',false);
+          }
+          break;
+        case 'min_date':
+          $builder->where('transaction_date','>=',$value);
+          break;
+        case 'max_date':
+          $builder->where('transaction_date','<=',$value);
+          break;
+        case 'skip':
+          $builder->skip($value);
+          break;
+        case 'take':
+          $builder->take($value);
+          break;
+      }
+    }
+
+    return $builder->get();
+      
+    $transaction_builder->get();
   }
 
   public function fetchTransactionForUser(Request $request, $user_id, $transaction_id) {
-    return WithHelper::build($request->with, Models\Transaction::class)
+    return WithHelper::build($request->with, Transaction::class)
     ->where('id', $transaction_id)
     ->whereHas('account', function (Builder $query) use ($user_id) {
       $query->where('owner_id',$user_id);
@@ -34,15 +72,15 @@ class TransactionsService {
     ->first();
   }
 
-  public function addTransaction(Models\Transaction $transaction, Models\TransactionNote $notes) {
-    $transaction_name = Models\TransactionName::firstOrCreate([
+  public function addTransaction(Transaction $transaction, TransactionNote $notes) {
+    $transaction_name = TransactionName::firstOrCreate([
       'name' => $transaction->name,
       'user_id' => $transaction->account()->first()->owner_id
     ]);
     $transaction->transaction_name_id = $transaction_name->id;
     $transaction->save();
     if ($notes && $notes['note']) {
-      $note = Models\TransactionNote::create(
+      $note = TransactionNote::create(
         [
           'transaction_id' => $transaction->id,
           'note' => $notes['note']
@@ -53,12 +91,12 @@ class TransactionsService {
     return $transaction;
   }
 
-  public function updateTransaction(Models\Transaction $transaction, $updated_transaction) {
+  public function updateTransaction(Transaction $transaction, $updated_transaction) {
     if (array_key_exists('notes', $updated_transaction)) {
       $notes = $updated_transaction['notes'];
       $notes['transaction_id'] = $updated_transaction['id'];
       unset($updated_transaction['notes']);
-      $note = Models\TransactionNote::firstOrCreate(
+      $note = TransactionNote::firstOrCreate(
         [
           'transaction_id' => $transaction->id
         ]
@@ -66,7 +104,7 @@ class TransactionsService {
       $note->note = $notes['note'];
       $note->save();
     }
-    $transaction_name = Models\TransactionName::firstOrCreate([
+    $transaction_name = TransactionName::firstOrCreate([
       'name' => $updated_transaction['name'],
       'user_id' => $transaction->account()->first()->owner_id
     ]);
@@ -82,7 +120,7 @@ class TransactionsService {
 
   }
 
-  public function deleteTransaction(Models\Transaction $transaction) {
+  public function deleteTransaction(Transaction $transaction) {
     $account_id = $transaction->account_id;
     $transaction->delete();
     $this->balance->updateBalanceForAccount($account_id);

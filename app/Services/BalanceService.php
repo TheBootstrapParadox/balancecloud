@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use App\Helpers\WithHelper;
-use App\Models;
 
-use Carbon\Carbon;
+use App\Helpers\WithHelper;
+use App\Models\Account;
+use App\Models\CurrentBalance;
+
 use Log;
 
 class BalanceService {
@@ -24,7 +26,7 @@ class BalanceService {
 
   public function updateBalanceWithTransaction($transaction, $old_transaction_amount = 0) {
     $account = $transaction->account;
-    $current_balance = Models\CurrentBalance::firstOrCreate([
+    $current_balance = CurrentBalance::firstOrCreate([
       'account_id' => $account->id,
     ]);
     $transaction_date = new Carbon($transaction->transaction_date);
@@ -55,10 +57,10 @@ class BalanceService {
   }
 
   public function updateBalanceForAccount($account_id) {
-    $account = Models\Account::find($account_id);
+    $account = Account::find($account_id);
     $all_account_transactions = $account->transactions;
 
-    $current_balance = Models\CurrentBalance::firstOrCreate([
+    $current_balance = CurrentBalance::firstOrCreate([
       'account_id' => $account_id,
     ]);
 

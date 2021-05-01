@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\Transaction;
+use App\Models\TransactionNote;
 
 use Illuminate\Http\Request;
+
+use TransactionsService;
 
 class AccountTransactionsController extends Controller
 {
@@ -15,44 +18,21 @@ class AccountTransactionsController extends Controller
    *
    * @return \Illuminate\Http\Response
    */
-  public function index(Request $request, Account $account)
+  public function index(Request $request, Account $account, TransactionsService $service)
   {
-    $cleared = $request->input('show_cleared') == 'true';
-    $min_date = $request->input('min_date');
-    $max_date = $request->input('max_date');
-    $account = Account::where('owner_id',$request->user()->id)->findOrFail($account->id);
-    $skip = $request->input('skip') || 0;
-    $take = $request->input('take') || 30;
-    $name = $request->input('name');
+    $account = Account::where('owner_id', $request->user()->id)->findOrFail($account->id);
+    $search = $request->input();
+    $search['account_id'] = $account->id;
 
-    $transactions_builder = Transaction::where('account_id',$account->id);
-
-    if ($min_date) {
-      $transactions_builder->where('transaction_date','>=',$min_date);
-    }
-    if ($max_date) {
-      $transactions_builder->where('transaction_date','<=',$max_date);
-    }
-
-    if ($cleared !== null) {
-      if ($cleared === false) {
-        $transactions_builder->where('cleared',false);
-      }
-    }
-
-    if ($name) {
-      $transactions_builder->whereHas('transactionName', function ($query) use ($name) {
-        return $query->where('name', 'like', "%{$name}%");
+    $transactions = $service
+      ->fetchAllTransactionsForUser($request->with, $search, $request->user()->id)
+      ->map(function($item) {
+        $name = $item->transactionName ? $item->transactionName->name : $item->name;
+        $item->name = $name;
+        unset($item->transactionName);
+        return $item;
       });
-    }
 
-    $transactions = $transactions_builder->orderBy('transaction_date','DESC')->get()
-    ->map(function($item) {
-      $name = $item->transactionName ? $item->transactionName->name : $item->name;
-      $item->name = $name;
-      unset($item->transactionName);
-      return $item;
-    });
     return $transactions;
   }
 
@@ -62,10 +42,16 @@ class AccountTransactionsController extends Controller
    * @param  \Illuminate\Http\Request  $request
    * @return \Illuminate\Http\Response
    */
-  public function store(Request $request, Int $account_id, Transaction $transaction)
+  public function store(Request $request, String $account_id, Transaction $transaction, TransactionsService $service)
   {
     $account = Account::where('owner_id',$request->user()->id)->findOrFail($account_id);
-    return Transaction::create($request->all());
+    $transaction = new Transaction($request->input());
+    if ($request->notes) {
+      $notes = new TransactionNote($request->notes);
+    } else {
+      $notes = new  TransactionNote;
+    }
+    return $service->addTransaction($transaction, $notes);
   }
 
   /**
@@ -74,9 +60,12 @@ class AccountTransactionsController extends Controller
    * @param  \App\Models\Transaction  $transaction
    * @return \Illuminate\Http\Response
    */
-  public function show(Request $request, Int $account_id, Transaction $transaction)
+  public function show(Request $request, String $account_id, Transaction $transaction)
   {
-      //
+      $account = Account::where('owner_id',$request->user()->id)
+        ->where('id',$transaction->account_id)
+        ->findOrFail($account_id);
+      return $transaction;
   }
 
   /**
@@ -86,9 +75,14 @@ class AccountTransactionsController extends Controller
    * @param  \App\Models\Transaction  $transaction
    * @return \Illuminate\Http\Response
    */
-  public function update(Request $request, Int $account_id, Transaction $transaction)
+  public function update(Request $request, String $account_id, Transaction $transaction, TransactionsService $service)
   {
-      //
+    if (Account::where('id',$transaction->account_id)->first()->owner_id == $request->user()->id) {
+      return $service->updateTransaction($transaction, $request->input(), $request->notes);
+    } else {
+      abort(403, 'User does not have access to this transaction.');
+    }
+
   }
 
   /**
@@ -97,7 +91,7 @@ class AccountTransactionsController extends Controller
    * @param  \App\Models\Transaction  $transaction
    * @return \Illuminate\Http\Response
    */
-  public function destroy(Request $request, Int $account_id, Int $transaction_id)
+  public function destroy(Request $request, String $account_id, Int $transaction_id)
   {
     // $account = Account::where('owner_id',$equest->user()->id)->findOrFail($account_id);
     // $transaction = Transaction::where('account_id',$account->id)->where('id',$transaction_id)->firstOrFail();
