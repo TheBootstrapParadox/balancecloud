@@ -47,6 +47,35 @@ $users->sortBy('created_at')
     array_push($new_users_by_month['labels'], $key);
     array_push($new_users_by_month['datasets'][0]['data'], $items->count());
   });
+
+$accounts_per_user = [
+  'labels' => ["1", "2", "3", "4 or more"],
+  'datasets' => [
+    [
+      'label' => '# Users',
+      'data' => [0, 0, 0, 0],
+      'backgroundColor' => ['#99a','#d36','#661','#282']
+    ]
+  ]
+];
+
+$users->each(function($user) use (&$accounts_per_user) {
+  $count = $user->accounts->count();
+  switch ($count) {
+    case 0:
+      return;
+    case 1:
+    case 2:
+    case 3:
+      $idx = $count - 1;
+      break;
+    default:
+      $idx = 3;
+      break;
+  }
+  $accounts_per_user['datasets'][0]['data'][$idx]++;
+});
+
 @endphp
 
 @push('js')
@@ -84,6 +113,22 @@ $users->sortBy('created_at')
           display: false,
           position: 'top',
         },
+      }
+    ));
+    userPieCharts.push(new BalanceChart(
+      $('#users-accounts-chart1').get(0),
+      'pie',
+      {
+        labels: @json($accounts_per_user['labels']),
+        datasets: @json($accounts_per_user['datasets'])
+      },
+      {
+        title: {
+          text: 'Accounts per user',
+          fontFamily: '"Crete Round", "sans-serif"',
+          display: false,
+          position: top
+        }
       }
     ));
   </script>
@@ -152,7 +197,7 @@ $users->sortBy('created_at')
           </tr>
           <tr>
             <td>Avg # Per User</td>
-            <td>{{ $accounts->count() / $users->count() }}</td>
+            <td>{{ number_format($accounts->count() / $users->count(),2) }}</td>
           </tr>
         </tbody>
       </table>
@@ -173,6 +218,26 @@ $users->sortBy('created_at')
             <td># Withdrawals</td>
             <td>{{ $transactions->filter(function($transaction) { return $transaction->type == 'withdrawal'; })->count() }}</td>
           </tr>
+          <tr>
+            <td>Average # Transactions Per User</td>
+            <td>{{ number_format( $transactions->count() / $users->count(), 2) }}</td>
+          </tr>
+          <tr>
+            <td>Average # Deposits Per User</td>
+            <td>{{
+              number_format(
+                $transactions->filter(function($transaction) { return $transaction->type == 'deposit'; })->count() / $users->count()
+                ,2)
+              }}</td>
+          </tr>
+          <tr>
+            <td>Average # Withdrawals Per User</td>
+            <td>{{
+              number_format(
+                $transactions->filter(function($transaction) { return $transaction->type == 'withdrawal'; })->count() / $users->count()
+                ,2)
+               }}</td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -188,6 +253,12 @@ $users->sortBy('created_at')
     <div class="col-xs-12 col-md-12">
       <h1>Transactions Over The Past 12 Months</h1>
       <canvas id="transactions-chart1" style="width:100%;height:240px;background-color:#ffffff;"></canvas>
+    </div>
+  </div> {{-- row --}}
+  <div class="row">
+    <div class="col-xs-6 col-md-6">
+      <h1>Accounts Per User</h1>
+      <canvas id="users-accounts-chart1" style="width:100%;height:240px;background-color:#ffffff;"></canvas>
     </div>
   </div> {{-- row --}}
 </div>

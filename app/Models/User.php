@@ -49,8 +49,39 @@ class User extends Authenticatable
     return false;
   }
 
+  public function latestTransaction() {
+   $latest = $this->transactions->first();
+   if ($latest) {
+     return $latest->created_at;
+   } else {
+     return null;
+   }
+  }
+
+  public function scopeRecentActivity($query) {
+    $query->orderByDesc(
+      Transaction::select('transactions.created_at')
+        ->join('accounts','accounts.id','=','transactions.account_id')
+        ->whereColumn('accounts.owner_id','=','users.id')
+        ->orderByDesc('transactions.created_at')
+        ->take(1)
+    );
+  }
+
   public function accounts() {
     return $this->hasMany(Account::class,'owner_id','id')->orderBy('order','asc');
+  }
+
+  public function transactions() {
+    return $this->hasManyThrough(Transaction::class, Account::class,'owner_id','account_id')->orderBy('transaction_date','desc');
+  }
+
+  public function deposits() {
+    return $this->hasManyThrough(Transaction::class, Account::class,'owner_id','account_id')->where('transactions.type','deposit')->orderBy('transactions.transaction_date','desc');
+  }
+
+  public function withdrawals() {
+    return $this->hasManyThrough(Transaction::class, Account::class,'owner_id','account_id')->where('transactions.type','withdrawal')->orderBy('transactions.transaction_date','desc');
   }
 
   public function roles() {

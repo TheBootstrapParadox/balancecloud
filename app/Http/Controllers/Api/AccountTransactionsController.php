@@ -33,7 +33,7 @@ class AccountTransactionsController extends Controller
         return $item;
       });
 
-    return $transactions;
+    return response($transactions)->header('Tranasctions-Count',$transactions->count());
   }
 
   /**
