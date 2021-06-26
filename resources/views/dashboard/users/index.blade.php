@@ -12,7 +12,9 @@
         <th>Joined</th>
         <th>Roles</th>
         <th># of Accounts</th>
-        <th>Actions</th>
+        <th># of Transactions</th>
+        <th>Latest Transaction</th>
+        {{-- <th>Actions</th> --}}
       </tr>
     </thead>
     <tbody>
@@ -41,8 +43,18 @@
             {{ $user->accounts->count() }}
           </td>
           <td>
-            &hellip;
+            {{ $user->transactions->count() }}
           </td>
+          <td>
+            {{ 
+              $user->latestTransaction()
+              ? $user->latestTransaction()->format('M d, Y')
+              : null
+            }}
+          </td>
+          {{-- <td>
+            &hellip;
+          </td> --}}
         </tr>
       @endforeach
     </tbody>

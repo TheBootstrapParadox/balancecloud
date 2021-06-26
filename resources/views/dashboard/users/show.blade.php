@@ -32,14 +32,8 @@
         </td>
       </tr>
       <tr>
-        <th>Total Transactions</th>
-        <td>
-          {{
-            $user->accounts
-              ->map(function($a) { return $a->transactions->count(); })
-              ->sum(function ($a) { return $a; })
-          }}
-        </td>
+        <th># of Transactions</th>
+        <td>{{ $user->transactions->count() }}</td>
       </tr>
       <tr>
         <th>IP Logs</th>
