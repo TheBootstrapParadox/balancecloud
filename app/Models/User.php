@@ -9,6 +9,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Passport\HasApiTokens;
 
 use Uuid;
+use Carbon\Carbon;
 
 class User extends Authenticatable
 {
@@ -90,6 +91,10 @@ class User extends Authenticatable
 
   public function userPreferences() {
     return $this->hasMany(UserPreference::class);
+  }
+
+  public function reward() {
+    return $this->hasOne(Reward::class)->where('created_at','>=',Carbon::now()->subtract(1,'week'))->latest()->take(1);
   }
 
   public function ipLogs() {

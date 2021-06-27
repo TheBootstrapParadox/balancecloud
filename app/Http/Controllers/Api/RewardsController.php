@@ -44,16 +44,23 @@ class RewardsController extends Controller
     public function store(Request $request)
     {
         $user = $request->user();
-        $reward = Reward::create([
-          'user_id' => $user->id,
-          'payload' => $request->payload
-        ]);
+        if (!$user->hasRole('admin')) {
+          $reward = Reward::create([
+            'user_id' => $user->id,
+            'payload' => $request->payload
+          ]);
+          return response([
+            'title' => 'Thank you!',
+            'message' => 'Your ad-free week will end on ' . $reward->expires_at->format('l jS \\of F Y h:i:s A'),
+            'reward' => $reward
+          ], 201);
+        } else {
+          return response([
+            'title' => 'Thank you!',
+            'message' => 'Since you are an admin, you do not get an ad-free week!'
+          ], 201);
+        }
 
-        return response([
-          'title' => 'Thank you!',
-          'message' => 'Your ad-free week will end on ' . $reward->expires_at->format('l jS \\of F Y h:i:s A'),
-          'reward' => $reward
-        ], 201);
     }
 
     /**
