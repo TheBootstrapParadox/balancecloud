@@ -51,7 +51,7 @@ class RewardsController extends Controller
 
         return response([
           'title' => 'Thank you!',
-          'message' => 'Weeks do not stack, so your ad-free week will end on ' . $reward->expires_at->format('l jS \\of F Y h:i:s A'),
+          'message' => 'Your ad-free week will end on ' . $reward->expires_at->format('l jS \\of F Y h:i:s A'),
           'reward' => $reward
         ], 201);
     }
