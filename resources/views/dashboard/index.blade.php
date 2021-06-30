@@ -60,6 +60,9 @@ $accounts_per_user = [
 ];
 
 $users->each(function($user) use (&$accounts_per_user) {
+  if ($user->transactions->count() == 0) {
+    return;
+  }
   $count = $user->accounts->count();
   switch ($count) {
     case 0:
