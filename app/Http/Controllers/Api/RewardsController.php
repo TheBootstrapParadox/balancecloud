@@ -31,7 +31,7 @@ class RewardsController extends Controller
           $reward->updated_at = now();
           return $reward;
         } else {
-          return Reward::where('user_id', $user->id)->orderBy('created_at','desc')->get();
+          return Reward::where('user_id', $user->id)->latest()->get();
         }
     }
 
