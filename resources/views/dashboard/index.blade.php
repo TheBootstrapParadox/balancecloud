@@ -2,6 +2,7 @@
 
 @php
 $page_class = "dashboard";
+$now = now();
 
 $transactions_by_month = [
   'labels' => [],
@@ -15,8 +16,8 @@ $transactions_by_month = [
 ];
 
 $transactions->sortBy('created_at')
-  ->filter(function($item){
-    return $item->created_at->addYear() >= now();
+  ->filter(function($item) use ($now) {
+    return $item->created_at->addYear() >= $now;
   })
   ->groupBy(function($item) {
     return $item->created_at->format('m/Y');
@@ -38,8 +39,8 @@ $new_users_by_month = [
 ];
 
 $users->sortBy('created_at')
-  ->filter(function($item){
-    return $item->created_at->addYear() >= now();
+  ->filter(function($item) use ($now) {
+    return $item->created_at->addYear() >= $now;
   })
   ->groupBy(function($item) {
     return $item->created_at->format('m/Y');
@@ -78,6 +79,34 @@ $users->each(function($user) use (&$accounts_per_user) {
   }
   $accounts_per_user['datasets'][0]['data'][$idx]++;
 });
+
+$transaction_types = [
+  'labels' => [],
+  'datasets' => [
+    [
+      'label' => 'Deposits',
+      'data' => [],
+      'backgroundColor' => '#3cc'
+    ],
+    [
+      'label' => 'Withdrawals',
+      'data' => [],
+      'backgroundColor' => '#93c'
+    ]
+  ]
+];
+
+$transactions->sortBy('created_at')
+  ->filter(function($item) use ($now) {
+    return $item->created_at->addYear() >= $now;
+  })
+  ->groupBy(function($item) {
+    return $item->created_at->format('m/Y');
+  })->each(function ($items, $key) use (&$transaction_types) {
+    array_push($transaction_types['labels'], $key);
+    array_push($transaction_types['datasets'][0]['data'], $items->filter(function($item){return $item->type=='deposit';})->count());
+    array_push($transaction_types['datasets'][1]['data'], $items->filter(function($item){return $item->type=='withdrawal';})->count());
+  });
 
 @endphp
 
@@ -131,6 +160,27 @@ $users->each(function($user) use (&$accounts_per_user) {
           fontFamily: '"Crete Round", "sans-serif"',
           display: false,
           position: top
+        }
+      }
+    ));
+    userPieCharts.push(new BalanceChart(
+      $("#transactions-types1").get(0),
+      'bar',
+      {
+        labels: @json($transaction_types['labels']),
+        datasets: @json($transaction_types['datasets'])
+      },
+      {
+        title: {
+          text: 'Transaction Types',
+          fontFamily: '"Crete Round", "sans-serif"',
+          display: false,
+          position: top
+        },
+        scales: {
+          xAxes: [{
+            stacked: true
+          }],
         }
       }
     ));
@@ -247,21 +297,23 @@ $users->each(function($user) use (&$accounts_per_user) {
   </div> {{-- row --}}
 
   <div class="row">
-    <div class="col-xs-12 col-md-12">
-      <h1>New Users Over The Past 12 Months</h1>
+    <div class="col-xs-12 col-lg-6">
+      <h3>New Users Over The Past 12 Months</h3>
       <canvas id="users-chart1" style="width:100%;height:240px;background-color:#ffffff;"></canvas>
     </div>
-  </div> {{-- row --}}
-  <div class="row">
-    <div class="col-xs-12 col-md-12">
-      <h1>Transactions Over The Past 12 Months</h1>
+    <div class="col-xs-12 col-lg-6">
+      <h3>Transactions Over The Past 12 Months</h3>
       <canvas id="transactions-chart1" style="width:100%;height:240px;background-color:#ffffff;"></canvas>
     </div>
   </div> {{-- row --}}
   <div class="row">
-    <div class="col-xs-6 col-md-6">
-      <h1>Accounts Per User</h1>
+    <div class="col-xs-6 col-lg-6">
+      <h3>Accounts Per User</h3>
       <canvas id="users-accounts-chart1" style="width:100%;height:240px;background-color:#ffffff;"></canvas>
+    </div>
+    <div class="col-xs-6 col-lg-6">
+      <h3>Transaction Types</h3>
+      <canvas id="transactions-types1" style="width:100%;height:240px;background-color:#ffffff;"></canvas>
     </div>
   </div> {{-- row --}}
 </div>
