@@ -1,4 +1,108 @@
 @extends('layouts.app')
+
+@php
+$page_class = "dashboard";
+$now = now();
+
+$transactions_by_month = [
+  'labels' => [],
+  'datasets' => [
+    [
+      'label' => 'Month',
+      'data' => [],
+      'backgroundColor' => '#7ca9'
+    ]
+  ],
+];
+
+$user->transactions->sortBy('created_at')
+  ->filter(function($item) use ($now) {
+    return $item->created_at->addYear() >= $now;
+  })
+  ->groupBy(function($item) {
+    return $item->created_at->format('m/Y');
+  })
+  ->each(function ($items, $key) use (&$transactions_by_month) {
+    array_push($transactions_by_month['labels'], $key);
+    array_push($transactions_by_month['datasets'][0]['data'], $items->count());
+  });
+
+$transaction_types = [
+  'labels' => [],
+  'datasets' => [
+    [
+      'label' => 'Deposits',
+      'data' => [],
+      'backgroundColor' => '#3cc'
+    ],
+    [
+      'label' => 'Withdrawals',
+      'data' => [],
+      'backgroundColor' => '#93c'
+    ]
+  ]
+];
+
+$user->transactions->sortBy('created_at')
+  ->filter(function($item) use ($now) {
+    return $item->created_at->addYear() >= $now;
+  })
+  ->groupBy(function($item) {
+    return $item->created_at->format('m/Y');
+  })->each(function ($items, $key) use (&$transaction_types) {
+    array_push($transaction_types['labels'], $key);
+    array_push($transaction_types['datasets'][0]['data'], $items->filter(function($item){return $item->type=='deposit';})->count());
+    array_push($transaction_types['datasets'][1]['data'], $items->filter(function($item){return $item->type=='withdrawal';})->count());
+  });
+
+@endphp
+
+@push('js')
+  <script src="{{ asset('/js/admin.js')}}"></script>
+  <script src="{{ asset('/js/dashboards.js')}}"></script>
+  <script>
+    let userPieCharts = [];
+    userPieCharts.push(new BalanceChart(
+      $('#transactions-chart1').get(0),
+      'line',
+      {
+        labels: @json($transactions_by_month['labels']),
+        datasets: @json($transactions_by_month['datasets'])
+      },
+      {
+        title: {
+          text: 'Transactions over time',
+          fontFamily: '"Crete Round", "sans-serif"',
+          display: false,
+          position: 'top',
+        },
+      }
+    ));
+
+    userPieCharts.push(new BalanceChart(
+      $("#transactions-types1").get(0),
+      'bar',
+      {
+        labels: @json($transaction_types['labels']),
+        datasets: @json($transaction_types['datasets'])
+      },
+      {
+        title: {
+          text: 'Transaction Types',
+          fontFamily: '"Crete Round", "sans-serif"',
+          display: false,
+          position: top
+        },
+        scales: {
+          xAxes: [{
+            stacked: true
+          }],
+        }
+      }
+    ));
+  </script>
+@endpush
+
 @section('title', $user->username . ' | Users | Admin')
 @section('content')
 <div class="container pb-5">
@@ -107,6 +211,19 @@
       </tbody>
     </table>
   </div>
+@endif
+
+@if (sizeof($user->transactions) != 0)
+  <div class="row">
+    <div class="col-xs-12 col-lg-6">
+      <h3>Transactions Over The Past 12 Months</h3>
+      <canvas id="transactions-chart1" style="width:100%;height:240px;background-color:#ffffff;"></canvas>
+    </div>
+    <div class="col-xs-6 col-lg-6">
+      <h3>Transaction Types</h3>
+      <canvas id="transactions-types1" style="width:100%;height:240px;background-color:#ffffff;"></canvas>
+    </div>
+  </div> {{-- row --}}
 @endif
 
     <div class="row">
