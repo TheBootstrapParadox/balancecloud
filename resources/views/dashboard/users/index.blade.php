@@ -13,7 +13,7 @@
         <th>Roles</th>
         <th># of Accounts</th>
         <th># of Transactions</th>
-        <th>Latest Transaction</th>
+        <th>Latest Transaction Entered</th>
         {{-- <th>Actions</th> --}}
       </tr>
     </thead>
