@@ -60,6 +60,7 @@ Route::prefix('/v1')->middleware('api')->group(function () {
             'transactions' => 'Api\TransactionsController',
             'import' => 'Api\ImportController',
             'rewards' => 'Api\RewardsController',
+            'transaction-names-merge' => 'Api\TransactionNamesMergeController'
         ]);
 
         Route::get('settings',[SettingsController::class, 'index']);

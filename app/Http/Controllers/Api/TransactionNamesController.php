@@ -19,20 +19,25 @@ class TransactionNamesController extends Controller
         $search = $request->input('search');
         $begins_with = $request->input('begins_with');
         $model = WithHelper::build($request->with, TransactionName::class)
-          ->whereUserId($request->user()->id);
+            ->whereUserId($request->user()->id);
 
         if ($search) {
-          $model->where('name', 'like', "%{$search}%");
+            $model->where('name', 'like', "%{$search}%");
         } else if ($begins_with) {
-          $model->where('name', 'like', "{$begins_with}%");
+            $model->where('name', 'like', "{$begins_with}%");
         }
         if ($request->take) {
-          $model->take($request->take);
+            $model->take($request->take);
         }
         if ($request->skip) {
-          $model->skip($request->skip);
+            $model->skip($request->skip);
         }
 
         return $model->latest()->get()->sortBy('name')->values();
+    }
+
+    public function show(Request $request, String $id) {
+      return WithHelper::build($request->with, TransactionName::class)
+          ->whereUserId($request->user()->id)->find($id);
     }
 }

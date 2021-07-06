@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Schema;
 use AccountsService;
 use BalanceService;
 use TransactionsService;
+use TransactionNamesService;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -38,16 +39,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->app->singleton(AccountsService::class, function($app) {
-          return new AccountsService;
-        });
-
-        $this->app->singleton(BalanceService::class, function($app) {
-          return new BalanceService;
-        });
-
-        $this->app->singleton(TransactionsService::class, function($app) {
-          return new TransactionsService;
-        });
+        $this->app->singleton(AccountsService::class, AccountsService::class);
+        $this->app->singleton(BalanceService::class, BalanceService::class);
+        $this->app->singleton(TransactionsService::class, TransactionsService::class);
+        $this->app->singleton(TransactionNamesService::class, TransactionNamesService::class);
     }
 }
