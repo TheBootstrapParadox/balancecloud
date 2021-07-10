@@ -59,7 +59,7 @@ $user->transactions->sortBy('created_at')
 
 @push('js')
   <script src="{{ asset('/js/admin.js')}}"></script>
-  <script src="{{ asset('/js/dashboards.js')}}"></script>
+  {{-- <script src="{{ asset('/js/dashboards.js')}}"></script> --}}
   <script>
     let userPieCharts = [];
     userPieCharts.push(new BalanceChart(
