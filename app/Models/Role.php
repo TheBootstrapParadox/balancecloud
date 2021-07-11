@@ -8,7 +8,11 @@ class Role extends Model
 {
   protected $fillable = ['name'];
   protected $hidden = [
-      'email_verified_at','password', 'remember_token','api_token','created_at','deleted_at','updated_at'
+      'created_at','updated_at', 'pivot'
+  ];
+
+  protected $casts = [
+    'isActive' => 'boolean'
   ];
 
   public function users() {
