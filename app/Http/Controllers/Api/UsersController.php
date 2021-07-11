@@ -100,7 +100,7 @@ class UsersController extends Controller
   * Return current user
   */
   public function me(Request $request, AccountsService $accounts_service) {
-    $user = User::with(['accounts','reward'])->find($request->user()->id);
+    $user = User::with(['accounts','roles','reward'])->find($request->user()->id);
 
     return $user;
   }
