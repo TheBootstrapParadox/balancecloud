@@ -27,7 +27,7 @@ class RegisterUser
     $user->roles()->attach([Role::where('name','user')->first()->id]);
 
     //TODO: Once Early Adopter is done and over with, remove this line
-    if (User::count() < 100) {
+    if (User::count() < 50) {
       $user->roles()->attach([Role::where('name','early_adopter')->first()->id]);
     }
 

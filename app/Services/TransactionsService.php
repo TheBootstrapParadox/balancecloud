@@ -77,6 +77,7 @@ class TransactionsService {
       'name' => $transaction->name,
       'user_id' => $transaction->account()->first()->owner_id
     ]);
+    $transaction_name->touch();
     $transaction->transaction_name_id = $transaction_name->id;
     $transaction->save();
     if ($notes && $notes['note']) {
@@ -108,6 +109,7 @@ class TransactionsService {
       'name' => $updated_transaction['name'],
       'user_id' => $transaction->account()->first()->owner_id
     ]);
+    $transaction_name->touch();
     $updated_transaction['transaction_name_id'] = $transaction_name->id;
     $updated_transaction['transaction_date'] = date('Y-m-d H:i:s',strtotime($updated_transaction['transaction_date']));
     $old_transaction_amount = $transaction->amount;
