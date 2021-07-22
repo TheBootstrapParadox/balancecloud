@@ -33,7 +33,10 @@ class TransactionNamesController extends Controller
             $model->skip($request->skip);
         }
 
-        return $model->latest()->get()->sortBy('name')->values();
+        return $model
+            ->orderByDesc('touched_at')
+            ->get()
+            ->values();
     }
 
     public function show(Request $request, String $id) {
