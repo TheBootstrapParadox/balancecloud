@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Terms & Conditions')
+@section('title', 'Contact Us')
 @section('content')
   <div class="container">
     <div class="row">
@@ -20,7 +20,7 @@
           {{ Session::get('status') }}
         </div>
         @endif
-        <form method="post">
+        <form id="contact-form" method="post">
           @csrf
           <div class="form-group">
             <label for="name">Your name</label>
@@ -44,7 +44,7 @@
             <label for="message">Message</label>
             <textarea name="message" class="form-control" id="messages" rows="6"></textarea>
           </div>
-          <button type="submit" class="btn btn-primary">Send</button>
+          <button type="submit" data-sitekey="6LdHKLYbAAAAAHHb1SQeeJKNF68XrKAhvINmTVER" data-callback='onSubmit' data-action='submit' class="g-recaptcha btn btn-primary">Send</button>
         </form>
       </div>
     </div>
@@ -56,3 +56,11 @@
     }
   </style>
 @endsection
+@push('js')
+<script src="https://www.google.com/recaptcha/api.js"></script>
+ <script>
+   function onSubmit(token) {
+     document.getElementById("contact-form").submit();
+   }
+ </script>
+@endpush
