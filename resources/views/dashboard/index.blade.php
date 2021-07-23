@@ -27,6 +27,27 @@ $transactions->sortBy('created_at')
     array_push($transactions_by_month['datasets'][0]['data'], $items->count());
   });
 
+$transactions_per_day = [
+  'labels' => [],
+  'datasets' => [
+    [
+      'label' => 'Day',
+      'data' => [],
+      'backgroundColor' => '#3ac9'
+    ]
+  ]
+];
+
+$transactions->sortBy('created_at')
+  ->filter(function($item) {
+    return ($item->created_at > now()->subtract(60,'days'));
+  })->groupBy(function($item) {
+    return $item->created_at->format('m/d/y');
+  })->each(function($items, $key) use (&$transactions_per_day) {
+      array_push($transactions_per_day['labels'], $key);
+      array_push($transactions_per_day['datasets'][0]['data'], $items->count());
+  });
+
 $new_users_by_month = [
   'labels' => [],
   'datasets' => [
@@ -137,6 +158,22 @@ $transactions->sortBy('created_at')
       {
         labels: @json($transactions_by_month['labels']),
         datasets: @json($transactions_by_month['datasets'])
+      },
+      {
+        title: {
+          text: 'Transactions over time',
+          fontFamily: '"Crete Round", "sans-serif"',
+          display: false,
+          position: 'top',
+        },
+      }
+    ));
+    userPieCharts.push(new BalanceChart(
+      $('#transactions-chart2').get(0),
+      'line',
+      {
+        labels: @json($transactions_per_day['labels']),
+        datasets: @json($transactions_per_day['datasets'])
       },
       {
         title: {
@@ -304,6 +341,12 @@ $transactions->sortBy('created_at')
     <div class="col-xs-12 col-lg-6">
       <h3>Transactions Over The Past 12 Months</h3>
       <canvas id="transactions-chart1" style="width:100%;height:240px;background-color:#ffffff;"></canvas>
+    </div>
+  </div> {{-- row --}}
+  <div class="row">
+    <div class="col-xs-12 col-lg-12">
+      <h3>Transactions Per Day (Past 60 days</h3>
+      <canvas id="transactions-chart2" style="width:100%;height:240px;background-color:#ffffff;"></canvas>
     </div>
   </div> {{-- row --}}
   <div class="row">
