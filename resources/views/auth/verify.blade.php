@@ -18,7 +18,7 @@
                     {{ __('If you did not receive the email') }},
                     <form class="d-inline" method="POST" action="{{ route('verification.resend') }}">
                         @csrf
-                        <button type="submit" class="btn btn-link p-0 m-0 align-baseline">{{ __('click here to request another') }}</button>.
+                        <button type="submit" data-sitekey="6LdHKLYbAAAAAHHb1SQeeJKNF68XrKAhvINmTVER" data-callback='onSubmit' data-action='submit'  class="g-recaptcha btn btn-link p-0 m-0 align-baseline">{{ __('click here to request another') }}</button>.
                     </form>
                 </div>
             </div>
@@ -26,3 +26,11 @@
     </div>
 </div>
 @endsection
+@push('js')
+<script src="https://www.google.com/recaptcha/api.js"></script>
+<script>
+  function onSubmit(token) {
+    document.getElementById("contact-form").submit();
+  }
+</script>
+@endpush

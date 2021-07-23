@@ -64,3 +64,6 @@ $page_class = "full-screen splash";
   </div>
 </div>
 @endsection
+@push('js')
+<script src="https://www.google.com/recaptcha/api.js"></script>
+@endpush

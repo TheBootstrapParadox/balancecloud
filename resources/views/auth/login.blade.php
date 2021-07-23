@@ -57,7 +57,7 @@
 
                         <div class="form-group row mb-0">
                             <div class="col-md-8 offset-md-4">
-                                <button type="submit" class="btn btn-primary">
+                                <button type="submit" data-sitekey="6LdHKLYbAAAAAHHb1SQeeJKNF68XrKAhvINmTVER" data-callback='onSubmit' data-action='submit'  class="g-recaptcha btn btn-primary">
                                     {{ __('Login') }}
                                 </button>
 
@@ -75,3 +75,11 @@
     </div>
 </div>
 @endsection
+@push('js')
+<script src="https://www.google.com/recaptcha/api.js"></script>
+<script>
+  function onSubmit(token) {
+    document.getElementById("contact-form").submit();
+  }
+</script>
+@endpush
