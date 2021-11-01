@@ -41,24 +41,30 @@
             <td>
               <div class="json">
                 @if (Arr::has($form->metadata, 'referer')) {{-- Web --}}
-                  <div>
-                    <strong>Referer:</strong>
-                    {{ $form->metadata['referer'] ?? 'none' }}
-                  </div>
-                  <div>
-                    <strong>User Agent:</strong>
-                    {{ $form->metadata['user_agent'] }}
-                  </div>
+                  <dl>
+                    <dt>Referer:</dt>
+                    <dd>{{ $form->metadata['referer'] ?? 'none' }}</dd>
+
+                    <dt>User Agent:</dt>
+                    <dd>{{ $form->metadata['user_agent'] }}</dd>
+                    
+                    @if (Arr::has($form->metadata, 'ip_address'))
+                    <dt>IP Address:</dt>
+                    <dd><a href="https://whatismyipaddress.com/ip/{{ $form->metadata['ip_address'] }}" target="_blank">{{ $form->metadata['ip_address'] }}</a></dd>
+                    @endif
+                  </dl>
                 @elseif (Arr::has($form->metadata, 'app')) {{-- App --}}
-                  <div>
-                    <strong>App Version:</strong> {{ $form->metadata['app']['version']['version_number'] }} ({{ $form->metadata['app']['version']['version_code'] }})
-                  </div>
-                  <div>
-                    <strong>Device: </strong> {{ $form->metadata['device']['model'] }}
-                  </div>
-                  <div>
-                    <strong>OS: </strong> {{ $form->metadata['device']['platform'] }} {{ $form->metadata['device']['version'] }}
-                  </div>
+                  <dl>
+                    <dt><strong>App Version:</strong></dt>
+                    <dd>{{ $form->metadata['app']['version']['version_number'] }} ({{ $form->metadata['app']['version']['version_code'] }})</dd>
+
+                    <dt><strong>Device: </strong></dt>
+                    <dd>{{ $form->metadata['device']['model'] }}</dd>
+
+                    <dt><strong>OS: </strong></dt>
+                    <Dd>{{ $form->metadata['device']['platform'] }} {{ $form->metadata['device']['version'] }}</dd>
+                  </dl>
+
                   <span style="font-size:0.5rem;line-height:0.5rem;">@json($form->metadata, JSON_PRETTY_PRINT)</span>
                 @endif
               </div>

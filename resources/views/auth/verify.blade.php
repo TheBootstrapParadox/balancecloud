@@ -16,7 +16,7 @@
 
                     {{ __('Before proceeding, please check your email for a verification link.') }}
                     {{ __('If you did not receive the email') }},
-                    <form class="d-inline" method="POST" action="{{ route('verification.resend') }}">
+                    <form id="contact-form" class="d-inline" method="POST" action="{{ route('verification.resend') }}">
                         @csrf
                         <button type="submit" data-sitekey="6LdHKLYbAAAAAHHb1SQeeJKNF68XrKAhvINmTVER" data-callback='onSubmit' data-action='submit'  class="g-recaptcha btn btn-link p-0 m-0 align-baseline">{{ __('click here to request another') }}</button>.
                     </form>

@@ -11,7 +11,7 @@
                   <p>
                     Please <a href="https://app.balancecloud.app/#/signin" target="_blank">click here</a> for the mobile app.</a>
                   </p>
-                    <form method="POST" action="{{ route('register') }}">
+                    <form id="register" method="POST" action="{{ route('register') }}">
                         @csrf
 
                         <div class="form-group row">
@@ -82,7 +82,7 @@
 <script src="https://www.google.com/recaptcha/api.js"></script>
 <script>
   function onSubmit(token) {
-    document.getElementById("contact-form").submit();
+    document.getElementById("register").submit();
   }
 </script>
 @endpush
