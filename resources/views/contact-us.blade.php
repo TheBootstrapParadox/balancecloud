@@ -14,10 +14,9 @@
       <div class="col-xs-12 order-xs-12 order-md-1 col-md-8">
         <p>Need help? Have an idea for a new feature? Contact us.</p>
         <p class="small">Please note that we're just a two-man outfit right now and this project is headed by one person, so responses may be delayed.</p>
-
-        @if (Session::has('status'))
-        <div class="alert alert-dark" role="alert">
-          {{ Session::get('status') }}
+        @if (isset($status))
+        <div class="alert alert-{{$status['type']}}" role="alert">
+          {{ $status['message'] }}
         </div>
         @endif
         <form id="contact-form" method="post">
@@ -60,7 +59,13 @@
 <script src="https://www.google.com/recaptcha/api.js"></script>
  <script>
    function onSubmit(token) {
-     document.getElementById("contact-form").submit();
+     const form = document.getElementById("contact-form");
+     const h = document.createElement('input');
+     h.type = 'hidden';
+     h.name = 'generated';
+     h.value = new Date().getTime();
+     form.appendChild(h);
+     form.submit();
    }
  </script>
 @endpush
