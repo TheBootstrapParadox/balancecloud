@@ -45,7 +45,9 @@ class AccountTransactionsController extends Controller
   public function store(Request $request, String $account_id, Transaction $transaction, TransactionsService $service)
   {
     $account = Account::where('owner_id',$request->user()->id)->findOrFail($account_id);
-    $transaction = new Transaction($request->input());
+    if ( !$transaction ) {
+      $transaction = new Transaction($request->input());
+    }
     if ($request->notes) {
       $notes = new TransactionNote($request->notes);
     } else {
