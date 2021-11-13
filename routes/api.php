@@ -47,11 +47,6 @@ Route::prefix('/v1')->middleware('api')->group(function () {
     );
 
     Route::middleware('auth:api')->group(function () {
-        // Route::resource('accounts','AccountsController');
-        // Route::resource('accounts.transactions','AccountTransactionsController');
-        // Route::resource('transactions','TransactionsController');
-        // Route::resource('import','ImportController');
-
         Route::apiResources([
             'accounts' => 'Api\AccountsController',
             'accounttypes' => 'Api\AccountTypesController',
