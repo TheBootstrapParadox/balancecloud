@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\UsersController;
+use App\Http\Controllers\AddMultipleTransactionsController;
 use App\Http\Controllers\ContactUsController;
 
 /*
@@ -24,6 +25,10 @@ Route::post('/contact-us', [ContactUsController::class, 'postIndex']);
 
 Route::view('/privacy','privacy_policy')->name('privacy');
 Route::view('/terms','terms')->name('terms');
+
+Route::middleware(['auth'])->group(function() {
+  Route::resource('multiple-transactions', 'AddMultipleTransactionsController');
+});
 
 Route::prefix('dashboard')->name('dashboard.')->middleware(['auth','role:admin'])->group(function() {
   Route::get('/', 'Admin\DashboardController@index')->name('index');
