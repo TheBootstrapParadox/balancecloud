@@ -1,4 +1,4 @@
-import Template from './template';
+import Template from './templates/single-transaction';
 
 class SingleTransaction extends HTMLElement {
   static get observedAttributes() {

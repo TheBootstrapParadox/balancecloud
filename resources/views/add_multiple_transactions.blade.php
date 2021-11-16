@@ -13,7 +13,9 @@
                     </div>
                     @endif
                     <form method="POST">
-                      <single-transaction amount="281" />
+                      @csrf
+                      @include('components.single_transaction_item')
+                      <button type="submit" class="btn btn-primary">Submit</button>
                     </form>
                   </div>
                 </div>

@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\UserPreference as Setting;
 use Illuminate\Http\Request;
+use Auth;
 
 class AddMultipleTransactionsController extends Controller
 {
@@ -13,7 +15,14 @@ class AddMultipleTransactionsController extends Controller
      */
     public function index()
     {
-        return view('add_multiple_transactions');
+        $user = Auth::user();
+        $user_currency_setting = Setting::where([
+            'user_id' => $user->id,
+            'key' => 'currency'
+        ])->first();
+        return view('add_multiple_transactions', [
+            'currency_symbol' => $user_currency_setting->value ?? '$'
+        ]);
     }
 
     /**

@@ -7,4 +7,4 @@
 
 require('bootstrap');
 require('./bootstrap');
-require('./transaction');
+require('./single-transaction');
