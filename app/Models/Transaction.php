@@ -28,7 +28,7 @@ class Transaction extends Model
 		'cleared' => 'boolean'
 	];
   protected $with = ['transactionName'];
-  // Set default uuid when creating a user
+  // Set default uuid when creating a transaction
   public static function boot() {
      parent::boot();
 
