@@ -2,13 +2,14 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Collection;
 use App\Models\RecurringTransaction;
 
 interface IRecurringTransactionsService {
-    public function fetchRecurringTransactions();
-    public function fetchRecurringTransactionsForUser($user_id);
-    public function fetchRecurringTransactionForUser($recurring_transaction_id, $user_id);
-    public function addRecurringTransaction(RecurringTransaction $recurring_transaction);
-    public function updateRecurringTransaction(RecurringTransaction $recurring_transaction, $updated_recurring_transaction);
-    public function deleteRecurringTransaction(RecurringTransaction $recurring_transaction);
+    public function fetchRecurringTransactions(): Collection;
+    public function fetchRecurringTransactionsForUser(string $user_id): Collection;
+    public function fetchRecurringTransactionForUser(int $recurring_transaction_id, string $user_id): RecurringTransaction;
+    public function addRecurringTransaction(RecurringTransaction $recurring_transaction): RecurringTransaction;
+    public function updateRecurringTransaction(RecurringTransaction $recurring_transaction, $updated_recurring_transaction): RecurringTransaction;
+    public function deleteRecurringTransaction(RecurringTransaction $recurring_transaction): bool;
 }
