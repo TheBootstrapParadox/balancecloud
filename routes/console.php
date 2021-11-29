@@ -17,3 +17,8 @@ Artisan::command('balance:balances', function() {
   $job = new \App\Jobs\ProcessCurrentBalancesJob;
   return $job->handle();
 })->describe('Update all accounts and balances');
+
+Artisan::command('balance:recurring-transactions', function() {
+  $job = new \App\Jobs\ProcessRecurringTransactionsJob;
+  return $job->handle();
+});

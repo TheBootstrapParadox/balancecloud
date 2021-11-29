@@ -52,6 +52,7 @@ Route::prefix('/v1')->middleware('api')->group(function () {
             'accounts' => 'Api\AccountsController',
             'accounttypes' => 'Api\AccountTypesController',
             'accounts.transactions' => 'Api\AccountTransactionsController',
+            'recurring-transactions' => 'Api\RecurringTransactionsController',
             'transaction-names' => 'Api\TransactionNamesController',
             'transactions' => 'Api\TransactionsController',
             'import' => 'Api\ImportController',

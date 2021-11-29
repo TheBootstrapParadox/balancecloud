@@ -11,7 +11,7 @@ class CamelCase
         $request->replace($this->decamelize($request->all()));
         $response = $next($request);
         $content = json_decode($response->content(), TRUE);
-        if ($content != null) {
+        if ($content != null && is_array($content)) {
             $content = $this->makeCamelCase($content);
             $response->setContent(json_encode($content));
         }

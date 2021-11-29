@@ -51,7 +51,7 @@ class AccountTransactionsController extends Controller
     if ($request->notes) {
       $notes = new TransactionNote($request->notes);
     } else {
-      $notes = new  TransactionNote;
+      $notes = new TransactionNote;
     }
     return $service->addTransaction($transaction, $notes);
   }
