@@ -14,6 +14,7 @@ class Transaction extends Model
   public $incrementing = false;
   protected $fillable = [
     'account_id',
+    'recurring_transaction_id',
     'type',
     'transaction_date',
     'name',

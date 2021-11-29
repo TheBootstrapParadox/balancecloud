@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Helpers\WithHelper;
 use App\Models\RecurringTransaction;
 use App\Models\Transaction;
 use App\Models\TransactionName;
@@ -48,7 +47,20 @@ class RecurringTransactionsService implements IRecurringTransactionsService{
         return $recurring_transaction;
     }
 
-    public function updateRecurringTransaction(RecurringTransaction $recurring_transaction, $updated_recurring_transaction): RecurringTransaction {
+    public function addTransactionFromRecurringTransaction(RecurringTransaction $recurring_transaction, $transaction_date): Transaction
+    {
+        $transcations_service = new TransactionsService;
+        $transaction = new Transaction($recurring_transaction->toArray());
+        $transaction->transaction_date = $transaction_date;
+        $transaction->recurring_transaction_id = $recurring_transaction->id;
+        $transaction = $transcations_service->addTransaction($transaction);
+        $recurring_transaction->last_run = Carbon::now()->timestamp;
+        $recurring_transaction->save();
+        return $transaction;
+    }
+
+    public function updateRecurringTransaction(RecurringTransaction $recurring_transaction, $updated_recurring_transaction): RecurringTransaction
+    {
         $this->deleteRecurringTransaction($recurring_transaction);
         return $this->addRecurringTransaction(new RecurringTransaction($updated_recurring_transaction));
     }

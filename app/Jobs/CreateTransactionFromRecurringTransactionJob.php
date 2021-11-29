@@ -3,8 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\RecurringTransaction;
-use App\Models\Transaction;
-use App\Services\TransactionsService;
+use App\Services\RecurringTransactionsService;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -30,7 +29,7 @@ class CreateTransactionFromRecurringTransactionJob implements ShouldQueue
      */
     public function __construct(RecurringTransaction $recurring_transaction, $datetime_of_transaction)
     {
-        $this->service = new TransactionsService;
+        $this->service = new RecurringTransactionsService;
         $this->recurringTransaction = $recurring_transaction;
         $this->datetimeOfTransaction = $datetime_of_transaction;
     }
@@ -42,13 +41,7 @@ class CreateTransactionFromRecurringTransactionJob implements ShouldQueue
      */
     public function handle()
     {
-        $transaction = new Transaction($this->recurringTransaction->toArray());
-        $transaction->transaction_date = $this->datetimeOfTransaction;
-        $transaction = $this->service->addTransaction($transaction);
-        $this->recurringTransaction->last_run = Carbon::now()->timestamp;
-        $this->recurringTransaction->save();
-
+        $transaction = $this->service->addTransactionFromRecurringTransaction($this->recurringTransaction, $this->datetimeOfTransaction);
         Log::info("Created recurring transaction with Transaction ID: {$transaction->id} for {$this->datetimeOfTransaction}.");
-
     }
 }
