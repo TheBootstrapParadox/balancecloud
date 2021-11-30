@@ -16,7 +16,11 @@ return [
     |
     */
 
-    'paths' => ['api/*', 'sanctum/csrf-cookie'],
+    'paths' => [
+        'oauth/*',
+        'api/*',
+        'sanctum/csrf-cookie'
+    ],
 
     'allowed_methods' => [
         'POST',
@@ -35,7 +39,7 @@ return [
         'ionic://balancecloud',
         'https://balancecloud',
         'ionic://',
-        'http://10.0.0.*:8080'
+        'http://10.0.0.*:8080',
     ],
 
     'allowed_origins_patterns' => [],
