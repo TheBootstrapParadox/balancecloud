@@ -31,7 +31,7 @@ class ContactUsController extends Controller
             'user_agent' => $request->header('user-agent'),
           ]);
     
-          // ContactUs::create($contact_info);
+          ContactUs::create($contact_info);
 
           return view('contact-us')->with('status', [
             'message' => 'Your message has been sent!',
