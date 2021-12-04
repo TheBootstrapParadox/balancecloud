@@ -72,13 +72,15 @@ class TransactionsService {
     ->first();
   }
 
-  public function addTransaction(Transaction $transaction, TransactionNote $notes) {
-    $transaction_name = TransactionName::firstOrCreate([
-      'name' => $transaction->name,
-      'user_id' => $transaction->account()->first()->owner_id
-    ]);
-    $transaction_name->touch();
-    $transaction->transaction_name_id = $transaction_name->id;
+  public function addTransaction(Transaction $transaction, TransactionNote $notes = null) {
+    if (!$transaction->transaction_name_id) {
+      $transaction_name = TransactionName::firstOrCreate([
+        'name' => $transaction->name,
+        'user_id' => $transaction->account()->first()->owner_id
+      ]);
+      $transaction_name->touch();
+      $transaction->transaction_name_id = $transaction_name->id;
+    }
     $transaction->save();
     if ($notes && $notes['note']) {
       $note = TransactionNote::create(

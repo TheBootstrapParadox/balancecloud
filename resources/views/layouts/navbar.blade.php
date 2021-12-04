@@ -13,6 +13,11 @@
               {{-- <li class="nav-item">
                   <a class="nav-link" href="{{ route('home') }}">Home</a>
               </li> --}}
+              @if(Auth::check())
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('multiple-transactions.index') }}">Add multiple transactions</a>
+                </li>
+              @endif
               @role('admin')
                 <li class="nav-item">
                   <a class="nav-link" href="{{ route('dashboard.index') }}">Dashboard</a>

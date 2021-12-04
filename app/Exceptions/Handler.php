@@ -4,6 +4,7 @@ namespace App\Exceptions;
 
 use Exception;
 use Log;
+use Throwable;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Response;
 
@@ -35,7 +36,7 @@ class Handler extends ExceptionHandler
      * @param  \Exception  $exception
      * @return void
      */
-    public function report(Exception $exception)
+    public function report(Throwable $exception)
     {
         parent::report($exception);
     }
@@ -47,14 +48,14 @@ class Handler extends ExceptionHandler
      * @param  \Exception  $exception
      * @return \Illuminate\Http\Response
      */
-    public function render($request, Exception $exception)
+    public function render($request, Throwable $exception)
     {
         // https://stackoverflow.com/questions/51065170/laravel-api-how-to-properly-handle-errors //add Accept: application/json in request
         if ($request->wantsJson()) return $this->handleApiException($request, $exception);
         return parent::render($request, $exception);
     }
 
-    private function handleApiException($request, Exception $exception)
+    private function handleApiException($request, Throwable $exception)
     {
         Log::error("Exception of " . get_class($exception) . " thrown");
         if ($exception instanceof \Illuminate\Database\Eloquent\ModelNotFoundException) {

@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\AdController;
 use App\Http\Controllers\Api\ApiTokenController;
 use App\Http\Controllers\Api\ContactUsController;
 use App\Http\Controllers\Api\ImportController;
+use App\Http\Controllers\Api\MultipleTransactionsController;
 use App\Http\Controllers\Api\RewardsController;
 use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\TransactionsController;
@@ -47,15 +48,11 @@ Route::prefix('/v1')->middleware('api')->group(function () {
     );
 
     Route::middleware('auth:api')->group(function () {
-        // Route::resource('accounts','AccountsController');
-        // Route::resource('accounts.transactions','AccountTransactionsController');
-        // Route::resource('transactions','TransactionsController');
-        // Route::resource('import','ImportController');
-
         Route::apiResources([
             'accounts' => 'Api\AccountsController',
             'accounttypes' => 'Api\AccountTypesController',
             'accounts.transactions' => 'Api\AccountTransactionsController',
+            'recurring-transactions' => 'Api\RecurringTransactionsController',
             'transaction-names' => 'Api\TransactionNamesController',
             'transactions' => 'Api\TransactionsController',
             'import' => 'Api\ImportController',
@@ -63,6 +60,7 @@ Route::prefix('/v1')->middleware('api')->group(function () {
             'transaction-names-merge' => 'Api\TransactionNamesMergeController'
         ]);
 
+        Route::post('multiple-transactions', [MultipleTransactionsController::class, 'storeMultiple']);
         Route::get('settings',[SettingsController::class, 'index']);
         Route::get('settings/{key}',[SettingsController::class, 'show']);
         Route::post('settings/{key}',[SettingsController::class, 'store']);

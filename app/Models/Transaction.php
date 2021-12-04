@@ -14,6 +14,7 @@ class Transaction extends Model
   public $incrementing = false;
   protected $fillable = [
     'account_id',
+    'recurring_transaction_id',
     'type',
     'transaction_date',
     'name',
@@ -28,7 +29,7 @@ class Transaction extends Model
 		'cleared' => 'boolean'
 	];
   protected $with = ['transactionName'];
-  // Set default uuid when creating a user
+  // Set default uuid when creating a transaction
   public static function boot() {
      parent::boot();
 

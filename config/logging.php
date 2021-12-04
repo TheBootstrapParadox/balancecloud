@@ -45,56 +45,56 @@ return [
         ],
 
         'balance' => [
-          'driver' => 'single',
+          'driver' => 'daily',
           'path' => storage_path('logs/balance-processing.log'),
           'days' => 90,
           'level' => 'debug',
         ],
 
         'debug' => [
-          'driver' => 'single',
-          'path' => storage_path('logs/laravel-debug.log'),
+          'driver' => 'daily',
+          'path' => storage_path('logs/balance-debug.log'),
           'level' => 'debug',
           'bubble' => false,
         ],
 
         'info' => [
-            'driver' => 'single',
-            'path' => storage_path('logs/laravel-info.log'),
+            'driver' => 'daily',
+            'path' => storage_path('logs/balance-info.log'),
             'level' => 'info',
             'bubble' => false,
         ],
 
         'notice' => [
-            'driver' => 'single',
-            'path' => storage_path('logs/laravel-info.log'),
+            'driver' => 'daily',
+            'path' => storage_path('logs/balance-info.log'),
             'level' => 'info',
             'bubble' => false,
         ],
 
         'warning' => [
-            'driver' => 'single',
-            'path' => storage_path('logs/laravel-info.log'),
+            'driver' => 'daily',
+            'path' => storage_path('logs/balance-info.log'),
             'level' => 'warning',
             'bubble' => false,
         ],
 
         'error' => [
-            'driver' => 'single',
-            'path' => storage_path('logs/laravel-error.log'),
+            'driver' => 'daily',
+            'path' => storage_path('logs/balance-error.log'),
             'level' => 'error',
             'bubble' => false,
         ],
 
         'single' => [
             'driver' => 'single',
-            'path' => storage_path('logs/laravel.log'),
+            'path' => storage_path('logs/balance.log'),
             'level' => 'debug',
         ],
 
         'daily' => [
             'driver' => 'daily',
-            'path' => storage_path('logs/laravel.log'),
+            'path' => storage_path('logs/balance.log'),
             'level' => 'debug',
             'days' => 14,
         ],
