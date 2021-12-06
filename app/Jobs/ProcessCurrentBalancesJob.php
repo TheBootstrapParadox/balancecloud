@@ -40,7 +40,6 @@ class ProcessCurrentBalancesJob implements ShouldQueue
     {
         $overall_start = microtime(true);
         Account::all()->each(function($account) {
-            Log::debug("{$account->name}");
             UpdateSingleAccountBalanceJob::dispatch($account);
         });
         $overall_end = microtime(true);

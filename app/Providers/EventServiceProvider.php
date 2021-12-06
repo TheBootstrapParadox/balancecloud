@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-// use App\Events\LoggedI
 use App\Listeners\SendWelcomeEmail;
 use App\Models\ContactUs;
 use App\Models\Transaction;
