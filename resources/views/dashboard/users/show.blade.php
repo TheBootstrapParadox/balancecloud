@@ -237,27 +237,28 @@ $user->transactions->sortBy('created_at')
 
 @push('js')
   <script>
-  // (($)=>{
+    function confirmAndDelete () {
+      const response = confirm("Are you sure? This action cannot be undone");
+      if (response == true) {
+        axios.delete(`{{ route('dashboard.users.destroy', ['user' => $user]) }}`)
+        .then(() => {
+          setTimeout(() => window.history.back(), 0);
+        })
+        .catch((error) => {
+          alert("An error occurred whilst trying to complete this action.");
+          console.log(error);
+        })
+      }
+    }
     $(document).ready(function() {
-      $('[data-action="delete"]').on('click', () => {
-        const response = confirm("Are you sure? This action cannot be undone");
-        if (response == true) {
-          axios.delete(`{{ route('dashboard.users.destroy', ['user' => $user]) }}`)
-          .then(() => {
-            window.history.go(-1);
-          })
-          .catch((error) => {
-            alert("An error occurred whilst trying to complete this action.");
-            console.log(error);
-          })
-          {{--
-          // $('[data-action="delete"]').attr('disabled','disabled').html(`<form action="{{ route('dashboard.users.destroy', ['user' => $user]) }}" method="delete"><icon class="fas fa-track" />Deleting&hellip;</form>`).find('form').submit();
-          // window.location = `{{ route('dashboard.users.destroy', ['user' => $user]) }}`;
+      $('[data-action="delete"]').on('click', confirmAndDelete);
 
-          --}}
+      $(document).on('keydown', ($evt) => {
+        const { key, metaKey, ctrlKey } = $evt;
+        if (key.toLowerCase() === 'delete' || (key.toLowerCase() === 'backspace' && (metaKey || ctrlKey))) {
+          confirmAndDelete();
         }
-      })
+      });
     });
-  // })($)
   </script>
 @endpush

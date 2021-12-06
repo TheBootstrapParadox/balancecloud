@@ -39,8 +39,7 @@ class ProcessCurrentBalancesJob implements ShouldQueue
     public function handle()
     {
         $overall_start = microtime(true);
-        $account_processing_metrics = [];
-        $accounts = Account::all()->each(function($account) use (&$account_processing_metrics) {
+        Account::all()->each(function($account) {
             UpdateSingleAccountBalanceJob::dispatch($account);
         });
         $overall_end = microtime(true);
@@ -48,11 +47,6 @@ class ProcessCurrentBalancesJob implements ShouldQueue
 
         if ($overall_total >= $this->threshold) {
             Log::channel('balance')->info("Processing All Balances took {$overall_total}s");
-            if (sizeof($account_processing_metrics) > 0) {
-                foreach ($account_processing_metrics as $metric) {
-                    Log::channel('balance')->debug("Account {$metric['account_id']}: {$metric['total_ms']}ms");
-                }
-            }
         }
     }
 }

@@ -2,89 +2,84 @@
 
 namespace App\Services;
 
-use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\Request;
-
-use App\Helpers\WithHelper;
 use App\Models\Account;
 use App\Models\CurrentBalance;
+use App\Models\Transaction;
+use Carbon\Carbon;
 
 use Log;
 
-class BalanceService {
+define("FUTURE_MINUTES_THRESHOLD", 3);
 
-  private function getTheRightOperand($amount, $reverse_multiplier_type, $is_deposit) {
-    // $multipler = $reverse_multiplier_type ? -1 : 1;
-    $multiplier = 1;
-    if ($is_deposit) {
-      return $amount * $multiplier;
-    } else {
-      return -$amount * $multiplier;
+class BalanceService
+{
+
+    private function calculateBalance($transaction_amount, $transaction_type)
+    {
+        $is_deposit = $transaction_type === 'deposit';
+        $multiplier = $is_deposit ? 1 : -1;
+        return $transaction_amount * $multiplier;
     }
-  }
 
-  public function updateBalanceWithTransaction($transaction, $old_transaction_amount = 0) {
-    $account = $transaction->account;
-    $current_balance = CurrentBalance::firstOrCreate([
-      'account_id' => $account->id,
-    ]);
-    $transaction_date = new Carbon($transaction->transaction_date);
-    $is_credit_account_type = $account->accountType->name == "Credit";
-    $is_deposit = $transaction->type == "deposit";
 
-    if ($transaction_date <= now()->add(5,'minutes')) { // To hopefully handle any discrepancy between server and client
-      $current_balance->amount -= $this->getTheRightOperand(
-        $old_transaction_amount,
-        $is_credit_account_type,
-        $is_deposit);
-      $current_balance->amount += $this->getTheRightOperand(
-        $transaction->amount,
-        $is_credit_account_type,
-        $is_deposit);
+    public function updateBalanceWithTransaction($new_transaction, $original_transaction = null)
+    {
+        $current_balance = CurrentBalance::firstOrCreate(['account_id' => $new_transaction->account->id]);
+        $current_amount = $current_balance->amount ?: 0;
+        $future_amount = $current_balance->future_amount ?: 0;
+        $now = now();
+
+
+        if ($original_transaction) {
+            $original_transaction = new Transaction($original_transaction);
+            $old_transaction_date = new Carbon($original_transaction->transaction_date);
+            $transaction_amount = $original_transaction->amount;
+            if ($old_transaction_date <= $now->add(FUTURE_MINUTES_THRESHOLD, 'minutes')) {
+                $current_amount -= $this->calculateBalance($transaction_amount, $original_transaction->type);
+            }
+            $future_amount -= $this->calculateBalance($transaction_amount, $original_transaction->type);
+        }
+
+        if ($new_transaction) {
+            $new_transaction_date = new Carbon($new_transaction->transaction_date);
+            $transaction_amount = $new_transaction->amount;
+            if ($new_transaction_date <= $now->add(FUTURE_MINUTES_THRESHOLD, 'minutes')) {
+                $current_amount += $this->calculateBalance($transaction_amount, $new_transaction->type);
+            }
+            $future_amount += $this->calculateBalance($transaction_amount, $new_transaction->type);
+        }
+
+        $current_balance->amount = $current_amount;
+        $current_balance->future_amount = $future_amount;
+        $current_balance->save();
+        return $current_balance;
     }
-    $current_balance->future_amount -= $this->getTheRightOperand(
-      $old_transaction_amount,
-      $is_credit_account_type,
-      $is_deposit);
-    $current_balance->future_amount += $this->getTheRightOperand(
-      $transaction->amount,
-      $is_credit_account_type,
-      $is_deposit);
 
-    $current_balance->save();
-    return $current_balance;
-  }
+    public function updateBalanceForAccount($account_id)
+    {
+        $account = Account::find($account_id);
+        $all_account_transactions = $account->transactions;
 
-  public function updateBalanceForAccount($account_id) {
-    $account = Account::find($account_id);
-    $all_account_transactions = $account->transactions;
+        $current_balance = CurrentBalance::firstOrCreate([
+            'account_id' => $account_id,
+        ]);
 
-    $current_balance = CurrentBalance::firstOrCreate([
-      'account_id' => $account_id,
-    ]);
 
-    $current_balance->amount = $account->starting_balance ?: 0;
-    $current_balance->future_amount = $account->starting_balance ?: 0;
-    $is_credit_account_type = $account->accountType->name == "Credit";
+        $current_balance->amount = $account->starting_balance ?: 0;
+        $current_balance->future_amount = $account->starting_balance ?: 0;
 
-    $current_balance->future_amount += $all_account_transactions
-      ->sum(function ($transaction) use ($is_credit_account_type) {
-        return $this->getTheRightOperand(
-          $transaction->amount,
-          $is_credit_account_type,
-          $transaction->type == "deposit");
-        });
-    $current_balance->amount += $all_account_transactions
-      ->where('transaction_date','<=', now()->add(5,'minutes'))
-      ->sum(function ($transaction) use ($is_credit_account_type) {
-        return $this->getTheRightOperand(
-          $transaction->amount,
-          $is_credit_account_type,
-          $transaction->type == "deposit");
-        });
+        $current_balance->future_amount += $all_account_transactions
+            ->sum(function ($transaction) {
+                return $this->calculateBalance($transaction->amount, $transaction->type);
+            });
+        $current_balance->amount += $all_account_transactions
+            ->where('transaction_date', '<=', now()->add(FUTURE_MINUTES_THRESHOLD, 'minutes'))
+            ->sum(function ($transaction) {
+                return $this->calculateBalance($transaction->amount, $transaction->type);
+            });
 
-    $current_balance->save();
-    return $current_balance;
-  }
+
+        $current_balance->save();
+        return $current_balance;
+    }
 }
