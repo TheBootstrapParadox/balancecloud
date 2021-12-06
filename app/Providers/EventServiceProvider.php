@@ -32,7 +32,7 @@ class EventServiceProvider extends ServiceProvider
     public function boot()
     {
         parent::boot();
-        ContactUs::observe(ContactObserver::class);
+        ContactUs::observe($this->app->make(ContactObserver::class));
         Transaction::observe($this->app->make(TransactionObserver::class));
     }
 }
