@@ -44,5 +44,6 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(RecurringTransactionsService::class, RecurringTransactionsService::class);
         $this->app->singleton(TransactionsService::class, TransactionsService::class);
         $this->app->singleton(TransactionNamesService::class, TransactionNamesService::class);
+        $this->app->singleton(MailboxLayerService::class, MailboxLayerService::class);
     }
 }
