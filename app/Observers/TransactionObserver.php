@@ -4,60 +4,41 @@ namespace App\Observers;
 
 use App\Models\Transaction;
 
+use BalanceService;
+use Log;
+
 class TransactionObserver
 {
-    /**
-     * Handle the transaction "created" event.
-     *
-     * @param  \App\Models\Transaction  $transaction
-     * @return void
-     */
+
+    private $service;
+
+    public function __construct(BalanceService $service)
+    {
+        $this->service = $service;
+    }
+
     public function created(Transaction $transaction)
     {
-        //
+        $this->service->updateBalanceWithTransaction($transaction);
     }
 
-    /**
-     * Handle the transaction "updated" event.
-     *
-     * @param  \App\Models\Transaction  $transaction
-     * @return void
-     */
     public function updated(Transaction $transaction)
     {
-        //
+        $this->service->updateBalanceWithTransaction($transaction, $transaction->getOriginal());
     }
 
-    /**
-     * Handle the transaction "deleted" event.
-     *
-     * @param  \App\Models\Transaction  $transaction
-     * @return void
-     */
     public function deleted(Transaction $transaction)
     {
-        //
+        $this->service->updateBalanceForAccount($transaction->account_id);
     }
 
-    /**
-     * Handle the transaction "restored" event.
-     *
-     * @param  \App\Models\Transaction  $transaction
-     * @return void
-     */
     public function restored(Transaction $transaction)
     {
-        //
+        $this->service->updateBalanceForAccount($transaction->account_id);
     }
 
-    /**
-     * Handle the transaction "force deleted" event.
-     *
-     * @param  \App\Models\Transaction  $transaction
-     * @return void
-     */
     public function forceDeleted(Transaction $transaction)
     {
-        //
+        $this->service->updateBalanceForAccount($transaction->account_id);
     }
 }

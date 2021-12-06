@@ -12,7 +12,8 @@ use Illuminate\Support\Collection;
 
 use Carbon\Carbon;
 
-class RecurringTransactionsService implements IRecurringTransactionsService{
+class RecurringTransactionsService implements IRecurringTransactionsService
+{
 
     public function fetchRecurringTransactions(): Collection
     {
@@ -22,23 +23,22 @@ class RecurringTransactionsService implements IRecurringTransactionsService{
     public function fetchRecurringTransactionsForUser(string $user_id): Collection
     {
         $builder = RecurringTransaction::whereHas('account', function (Builder $query) use ($user_id) {
-            $query->where('owner_id',$user_id);
+            $query->where('owner_id', $user_id);
         })
-        ->orderBy('start','DESC');
-        
+            ->orderBy('start', 'DESC');
+
         return $builder->get();
-        
+
         $transaction_builder->get();
     }
 
     public function fetchRecurringTransactionForUser(int $recurring_transaction_id, string $user_id): RecurringTransaction
     {
-        return RecurringTransaction::
-        where('id', $recurring_transaction_id)
-        ->whereHas('account', function (Builder $query) use ($user_id) {
-            $query->where('owner_id',$user_id);
-        })
-        ->first();
+        return RecurringTransaction::where('id', $recurring_transaction_id)
+            ->whereHas('account', function (Builder $query) use ($user_id) {
+                $query->where('owner_id', $user_id);
+            })
+            ->first();
     }
 
     public function addRecurringTransaction(RecurringTransaction $recurring_transaction): RecurringTransaction

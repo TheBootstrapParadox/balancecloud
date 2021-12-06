@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Account;
 use App\Models\User;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
@@ -94,6 +95,10 @@ class UsersController extends Controller
     {
         //
         try {
+          Transaction::whereHas('account', function($query) use ($user) {
+            $query->where('accounts.owner_id', $user->id);
+          })->delete();
+          Account::where('owner_id',$user->id)->with('transactions')->delete();
           $user->delete();
           return [
             'message' => 'success'

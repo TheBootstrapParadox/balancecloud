@@ -52,7 +52,7 @@ return [
     |
     */
 
-    'url' => env('APP_URL', 'https://balanceyourcheckbookapp.com'),
+    'url' => env('APP_URL', 'https://balancecloud.app'),
 
     /*
     |--------------------------------------------------------------------------
