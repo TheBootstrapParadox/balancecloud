@@ -36,7 +36,7 @@ class EventServiceProvider extends ServiceProvider
     {
         parent::boot();
 
-        ContactUs::observe(ContactObserver::class);
+        ContactUs::observe($this->app->make(ContactObserver::class));
         Transaction::observe(TransactionObserver::class);
 
     }

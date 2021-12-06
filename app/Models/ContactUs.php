@@ -12,7 +12,7 @@ class ContactUs extends Model
   protected $table = 'contact_us';
 
   protected $visible = [
-    'name','email','subject','message'
+    'name', 'email', 'subject', 'message'
   ];
 
   protected $fillable = [
@@ -24,14 +24,16 @@ class ContactUs extends Model
   ];
 
   // Set default uuid when creating a Contact entry
-  public static function boot() {
+  public static function boot()
+  {
     parent::boot();
 
     static::creating(function ($instance) {
-        $instance->id = Uuid::generate()->string;
+      $instance->id = Uuid::generate()->string;
     });
   }
-  public function getMetadataAttribute() {
+  public function getMetadataAttribute()
+  {
     // This is to handle the differences between prod and dev
     // where dev properly casts our data but prod does not
     if (is_string($this->meta)) {

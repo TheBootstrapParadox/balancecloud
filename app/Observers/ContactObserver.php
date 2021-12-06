@@ -4,12 +4,26 @@ namespace App\Observers;
 
 use App\Mail\ContactUsMail;
 use App\Models\ContactUs;
+use App\Services\MailboxLayerService;
 
 use Log;
 use Mail;
+use MailJet;
 
 class ContactObserver
 {
+    private $service;
+
+    /**
+     * Add service
+     * @param \App\Services\MailboxLayerService  $mailbox_layer_service  injected
+     * @return void
+     */
+    public function __construct(MailboxLayerService $mailbox_layer_service)
+    {
+        $this->service = $mailbox_layer_service;
+    }
+
     /**
      * Handle the models contact "created" event.
      *
@@ -18,54 +32,11 @@ class ContactObserver
      */
     public function created(ContactUs $contact)
     {
-        Log::debug($contact);
-        Mail::to('info@bspdx.com','BalanceCloud Administrator')
-          ->send(new ContactUsMail($contact));
+        $data = $this->service->getEmailVerificationInfo($contact->email);
+        $meta = json_decode($contact->meta, true);
+        $meta['mailboxlayer'] = $data;
+
+        Mail::to('info@bspdx.com', 'BalanceCloud Administrator')
+            ->send(new ContactUsMail($contact));
     }
-
-    /**
-     * Handle the models contact "updated" event.
-     *
-     * @param  \App\Models\ContactUs  $contact
-     * @return void
-     */
-    public function updated(ContactUs $contact)
-    {
-        //
-    }
-
-    /**
-     * Handle the models contact "deleted" event.
-     *
-     * @param  \App\Models\ContactUs  $contact
-     * @return void
-     */
-    public function deleted(ContactUs $contact)
-    {
-        //
-    }
-
-    /**
-     * Handle the models contact "restored" event.
-     *
-     * @param  \App\Models\ContactUs  $contact
-     * @return void
-     */
-    public function restored(ContactUs $contact)
-    {
-        //
-    }
-
-    /**
-     * Handle the models contact "force deleted" event.
-     *
-     * @param  \App\Models\ContactUs  $contact
-     * @return void
-     */
-    public function forceDeleted(ContactUs $contact)
-    {
-        //
-    }
-
-
 }

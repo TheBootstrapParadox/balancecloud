@@ -57,7 +57,7 @@ class Handler extends ExceptionHandler
 
     private function handleApiException($request, Throwable $exception)
     {
-        Log::error("Exception of " . get_class($exception) . " thrown");
+        Log::debug("Exception of " . get_class($exception) . " thrown");
         if ($exception instanceof \Illuminate\Database\Eloquent\ModelNotFoundException) {
             return $this->modelNotFoundException($exception);
         } else if ($exception instanceof \Illuminate\Http\Exception\HttpResponseException) {
@@ -108,18 +108,18 @@ class Handler extends ExceptionHandler
         if (method_exists($exception, 'getStatusCode')) {
             $status_code = $exception->getStatusCode();
         } else {
-            $status_code = 500;
+            $status_code = Response::HTTP_INTERNAL_SERVER_ERROR;
         }
         $response = [];
 
         switch ($status_code) {
-            case 401:
-            case 403:
-            case 404:
-            case 405:
+            case Response::HTTP_UNAUTHORIZED:
+            case Response::HTTP_FORBIDDEN:
+            case Response::HTTP_NOT_FOUND:
+            case Response::HTTP_METHOD_NOT_ALLOWED:
                 $response['message'] = $exception->getMessage();
                 break;
-            case 422:
+            case Response::HTTP_UNPROCESSABLE_ENTITY:
                 $response['message'] = $exception->original['message'];
                 $response['errors'] = $exception->original['errors'];
                 break;
