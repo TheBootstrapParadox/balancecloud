@@ -13,18 +13,21 @@ use TransactionsService;
 
 class AccountTransactionsController extends Controller
 {
-  /**
-   * Display a listing of the resource.
-   *
-   * @return \Illuminate\Http\Response
-   */
-  public function index(Request $request, Account $account, TransactionsService $service)
+
+  private $transactionsService;
+
+  public function __construct(TransactionsService $transactions_service)
+  {
+    $this->transactionsService = $transactions_service;
+  }
+
+  public function index(Request $request, Account $account)
   {
     $account = Account::where('owner_id', $request->user()->id)->findOrFail($account->id);
     $search = $request->input();
     $search['account_id'] = $account->id;
 
-    $transactions = $service
+    $transactions = $this->transactionsService
       ->fetchAllTransactionsForUser($request->with, $search, $request->user()->id)
       ->map(function($item) {
         $name = $item->transactionName ? $item->transactionName->name : $item->name;
@@ -42,7 +45,7 @@ class AccountTransactionsController extends Controller
    * @param  \Illuminate\Http\Request  $request
    * @return \Illuminate\Http\Response
    */
-  public function store(Request $request, String $account_id, Transaction $transaction, TransactionsService $service)
+  public function store(Request $request, String $account_id, Transaction $transaction)
   {
     $account = Account::where('owner_id',$request->user()->id)->findOrFail($account_id);
     if ( !$transaction ) {
@@ -53,7 +56,7 @@ class AccountTransactionsController extends Controller
     } else {
       $notes = new TransactionNote;
     }
-    return $service->addTransaction($transaction, $notes);
+    return $this->transactionsService->addTransaction($transaction, $notes);
   }
 
   /**
@@ -77,10 +80,10 @@ class AccountTransactionsController extends Controller
    * @param  \App\Models\Transaction  $transaction
    * @return \Illuminate\Http\Response
    */
-  public function update(Request $request, String $account_id, Transaction $transaction, TransactionsService $service)
+  public function update(Request $request, String $account_id, Transaction $transaction)
   {
     if (Account::where('id',$transaction->account_id)->first()->owner_id == $request->user()->id) {
-      return $service->updateTransaction($transaction, $request->input(), $request->notes);
+      return $this->transactionsService->updateTransaction($transaction, $request->input(), $request->notes);
     } else {
       abort(403, 'User does not have access to this transaction.');
     }
