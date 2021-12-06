@@ -70,4 +70,4 @@ Route::prefix('/v1')->middleware('api')->group(function () {
     Route::patch('me',[UsersController::class, 'updateCurrentUser']);
 });
 
-Route::fallback([HomeController::class, 'apiGetIndex']);
+Route::fallback([ApiIndexController::class, 'index']);
