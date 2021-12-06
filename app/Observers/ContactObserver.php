@@ -14,28 +14,20 @@ class ContactObserver
 {
     private $service;
 
-    /**
-     * Add service
-     * @param \App\Services\MailboxLayerService  $mailbox_layer_service  injected
-     * @return void
-     */
     public function __construct(MailboxLayerService $mailbox_layer_service)
     {
         $this->service = $mailbox_layer_service;
     }
 
-    /**
-     * Handle the models contact "created" event.
-     *
-     * @param  \App\Models\ContactUs  $contact
-     * @return void
-     */
+    public function creating(ContactUs $contact) {
+        $meta = $contact->metadata;
+        $data = $this->service->getEmailVerificationInfo($contact->email);
+        $meta['mailboxlayer'] = $data;
+        $contact->meta = $meta;
+    }
+
     public function created(ContactUs $contact)
     {
-        $data = $this->service->getEmailVerificationInfo($contact->email);
-        $meta = json_decode($contact->meta, true);
-        $meta['mailboxlayer'] = $data;
-
         Mail::to('info@bspdx.com', 'BalanceCloud Administrator')
             ->send(new ContactUsMail($contact));
     }
