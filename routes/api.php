@@ -57,7 +57,8 @@ Route::prefix('/v1')->middleware('api')->group(function () {
             'transactions' => 'Api\TransactionsController',
             'import' => 'Api\ImportController',
             'rewards' => 'Api\RewardsController',
-            'transaction-names-merge' => 'Api\TransactionNamesMergeController'
+            'transaction-names-merge' => 'Api\TransactionNamesMergeController',
+            'accounts.transaction-totals' => 'Api\TransactionTotalsController',
         ]);
 
         Route::post('multiple-transactions', [MultipleTransactionsController::class, 'storeMultiple']);
@@ -69,5 +70,4 @@ Route::prefix('/v1')->middleware('api')->group(function () {
     Route::get('me',[UsersController::class, 'me']);
     Route::patch('me',[UsersController::class, 'updateCurrentUser']);
 });
-
-Route::fallback([ApiIndexController::class, 'index']);
+// Route::fallback([ApiIndexController::class, 'index']);
