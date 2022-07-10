@@ -40,7 +40,7 @@ class LogIpAddress
             $ip = IpAddress::firstOrCreate([
                 'ip' => $request->ip()
             ]);
-    
+
             $log = IpLog::create([
                 'path' => $request->path(),
                 'user_id' => Auth::id(),
@@ -69,6 +69,11 @@ class LogIpAddress
                         'state' => $json['region_code'],
                         'country'  => $json['country_code'],
                     ]);
+
+                    if (!$ip->hostname) {
+                        $ip->hostname = $json['hostname'];
+                        $ip->save();
+                    }
             
                 }
                 $loc->save();
