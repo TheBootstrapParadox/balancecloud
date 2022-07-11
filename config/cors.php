@@ -58,6 +58,8 @@ return [
         'Expires',
         'Last-Modified',
         'Pragma',
+        'x-earliest-transaction',
+        'x-latest-transaction',
     ],
 
     'max_age' => 0,

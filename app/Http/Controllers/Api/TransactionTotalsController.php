@@ -50,7 +50,18 @@ class TransactionTotalsController extends Controller
             'account_id' => $account->id,
         ]);
 
-        return $this->service
+        $earliest_transaction = Transaction::query()
+            ->where('account_id', $account->id)
+            ->orderBy('transaction_date', 'asc')
+            ->first();
+
+        $latest_transaction = Transaction::query()
+            ->where('account_id', $account->id)
+            ->orderBy('transaction_date', 'desc')
+            ->first();
+
+
+        return response($this->service
             ->fetchAllTransactionsForUser($request->with, $params, $request->user()->id)
             ->map(function ($item) {
                 $name = $item->transactionName ? $item->transactionName->name : $item->name;
@@ -73,6 +84,8 @@ class TransactionTotalsController extends Controller
                         }
                     ), 2)
                 ];
-            })->values();
+            })->values())
+                ->header('x-earliest-transaction', $earliest_transaction->transaction_date)
+                ->header('x-latest-transaction', $latest_transaction->transaction_date);
     }
 }
