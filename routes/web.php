@@ -17,17 +17,19 @@ use App\Http\Controllers\ContactUsController;
 */
 
 Auth::routes();
-Route::view('/','splash');
-Route::get('/home', 'HomeController@index')->name('home');
-
-Route::get('/contact-us', [ContactUsController::class, 'getIndex'])->name('contact-us');
-Route::post('/contact-us', [ContactUsController::class, 'postIndex']);
-
-Route::view('/privacy','privacy_policy')->name('privacy');
-Route::view('/terms','terms')->name('terms');
-
-Route::middleware(['auth'])->group(function() {
-  Route::resource('multiple-transactions', 'AddMultipleTransactionsController');
+Route::middleware('log_ip')->group(function() {
+  Route::view('/','splash');
+  Route::get('/home', 'HomeController@index')->name('home');
+  
+  Route::get('/contact-us', [ContactUsController::class, 'getIndex'])->name('contact-us');
+  Route::post('/contact-us', [ContactUsController::class, 'postIndex']);
+  
+  Route::view('/privacy','privacy_policy')->name('privacy');
+  Route::view('/terms','terms')->name('terms');
+  
+  Route::middleware(['auth'])->group(function() {
+    Route::resource('multiple-transactions', 'AddMultipleTransactionsController');
+  });
 });
 
 Route::prefix('dashboard')->name('dashboard.')->middleware(['auth','role:admin'])->group(function() {

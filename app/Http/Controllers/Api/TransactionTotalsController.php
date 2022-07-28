@@ -50,29 +50,34 @@ class TransactionTotalsController extends Controller
             'account_id' => $account->id,
         ]);
 
-        return $this->service
+        $earliest_transaction = Transaction::query()
+            ->where('account_id', $account->id)
+            ->orderBy('transaction_date', 'asc')
+            ->first();
+
+        $latest_transaction = Transaction::query()
+            ->where('account_id', $account->id)
+            ->orderBy('transaction_date', 'desc')
+            ->first();
+
+        return response($this->service
             ->fetchAllTransactionsForUser($request->with, $params, $request->user()->id)
             ->map(function ($item) {
                 $name = $item->transactionName ? $item->transactionName->name : $item->name;
                 $item->name = $name;
                 unset($item->transactionName);
                 return $item;
-            })->sortBy('name')->sortBy('transaction_date')->groupBy('name')->map(function($group, $name) {
+            })->groupBy('name')->map(function($group, $name) {
                 return [
                     'name' => $name,
                     'amount' => round(
                         $group->sum(function($transaction) {
-                            Log::debug(
-                                $transaction->name
-                                . "\t"
-                                . $transaction->amount * ($transaction->type === 'withdrawal' ? -1 : 1)
-                                . "\t"
-                                . $transaction->transaction_date
-                            );
                             return $transaction->amount * ($transaction->type === 'withdrawal' ? -1 : 1);
                         }
                     ), 2)
                 ];
-            })->values();
+            })->sortBy('amount')->values())
+                ->header('x-earliest-transaction', $earliest_transaction->transaction_date)
+                ->header('x-latest-transaction', $latest_transaction->transaction_date);
     }
 }
