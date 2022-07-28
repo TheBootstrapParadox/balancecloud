@@ -26,43 +26,45 @@ class LogIpAddress
      */
     public function handle(Request $request, Closure $next, $guard = null)
     {
-        if (in_array($request->ip(), ['127.0.0.1', '::1']))  {
-            Log::debug("Local");
-            return $next($request);
-        }
+        // if (in_array($request->ip(), ['127.0.0.1', '::1']))  {
+        //     return $next($request);
+        // }
 
-        if (!env("APP_DEBUG",FALSE)) {
-        // if (true) {
-            $user_agent = UserAgent::firstOrCreate([
-                'user_agent' => $request->header('user-agent'),
-            ]);
+        $user_agent = UserAgent::firstOrCreate([
+            'user_agent' => $request->header('user-agent'),
+        ]);
 
-            $ip = IpAddress::firstOrCreate([
-                'ip' => $request->ip()
-            ]);
+        $ip = IpAddress::firstOrCreate([
+            'ip' => $request->ip()
+        ]);
 
-            $log = IpLog::create([
-                'path' => $request->path(),
-                'user_id' => Auth::id(),
-                'ip_id' => $ip->id,
-                'referer' => $request->header('referer'),
-                'user_agent_id' => $user_agent->id,
-            ]);
+        $user = $request->user('api');
+        $user_id = $user ? $user->id : null;
 
-            $loc = IpLocation::firstOrNew([
-                'ip_id' => $ip->id
-            ]);
-            
-            if (!$loc->id) {
-                Log::debug('No Location');
-                $env = env('IPAPI_KEY');
-                $ipapi_uri = "https://api.ipapi.com/api/{$ip->ip}?access_key={$env}&hostname=1";
-                Log::debug($ipapi_uri);
+        $log = IpLog::create([
+            'path' => $request->path(),
+            'user_id' => Auth::id(),
+            'ip_id' => $ip->id,
+            'referer' => $request->header('referer'),
+            'user_agent_id' => $user_agent->id,
+            'user_id' => $user_id,
+        ]);
+
+        $loc = IpLocation::firstOrNew([
+            'ip_id' => $ip->id
+        ]);
+        
+        if (!$loc->id) {
+            Log::debug("No Location retrieved for current IP: {$ip->ip}");
+            $env = env('IPAPI_KEY');
+            $ipapi_uri = "https://api.ipapi.com/api/{$ip->ip}?access_key={$env}&hostname=1";
+            Log::debug($ipapi_uri);
+            try {
                 $response = Http::get($ipapi_uri);
                 if ($response->ok()) {
                     $json = $response->json();
                     Log::debug($response->body());
-                    $geo = IpGeolocation::firstOrNew([
+                    IpGeolocation::firstOrCreate([
                         'geoname_id' => $json['location']['geoname_id'],
                         'zip' => $json['zip'],
                         'city' => $json['city'],
@@ -74,9 +76,10 @@ class LogIpAddress
                         $ip->hostname = $json['hostname'];
                         $ip->save();
                     }
-            
                 }
                 $loc->save();
+            } catch (\Exception $e) {
+                Log::error('Error when parsing new IpLocation: ' . $e->getMessage());
             }
         }
         return $next($request);
