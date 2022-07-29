@@ -111,7 +111,7 @@ $user->transactions->sortBy('created_at')
     <tbody>
       <tr>
         <th>Name</th>
-        <td>{{ $user->name }}</td>
+        <td>{{ $user->name ?? '(not provided)'}}</td>
       </tr>
       <tr>
         <th>Username</th>
@@ -119,11 +119,20 @@ $user->transactions->sortBy('created_at')
       </tr>
       <tr>
         <th>Email</th>
-        <td>{{ $user->email }}</td>
+        <td>{{ $user->email ?? '(not provided)' }}</td>
       </tr>
       <tr>
-        <th>Accounts</th>
+        <th># of Accounts</th>
         <td>{{ $user->accounts->count() }}</td>
+      </tr>
+      <tr>
+        <th># of Transactions</th>
+        <td>{{ $user->transactions->count() }}</td>
+      </tr>
+      @if ($user->transactions->count() > 0)
+      <tr>
+        <th>Latest Transaction</th>
+        <td>{{ $user->transactions[0]->created_at }}</td>
       </tr>
       <tr>
         <th>Total Balance</th>
@@ -135,22 +144,19 @@ $user->transactions->sortBy('created_at')
           }}
         </td>
       </tr>
+      @endif
+      @php $ips = $user->ipLogs->groupBy('ipAddress.ip')->map(function($ip_logs, $key) { return $ip_logs->count(); }); @endphp
+      @if ($ips->count() > 0)
       <tr>
-        <th># of Transactions</th>
-        <td>{{ $user->transactions->count() }}</td>
-      </tr>
-      <tr>
-        <th>IP Logs</th>
+        <th>User connects from</th>
         <td>
-          @php $ips = $user->ipLogs->groupBy('ip')->map(function($value, $key) { return $key; }); @endphp
-          @if ($ips->count() > 0)
             These are all the different IPs the user connected through!
-            @foreach ($ips as $ip)
-              <div><a href="https://ipgeolocation.io/ip-location/{{ $ip }}" target="_blank">{{ $ip }}</a></div>
+            @foreach ($ips as $ip => $count)
+              <div><a href="https://ipgeolocation.io/ip-location/{{ $ip }}" target="_blank" title="{{ $count }} total hits recorded (API, web, etc)">{{ $ip }}</a></div>
             @endforeach
-          @endif
         </td>
       </tr>
+      @endif
     </tbody>
   </table>
   </div>
