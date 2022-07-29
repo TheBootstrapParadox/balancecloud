@@ -14,7 +14,7 @@ class MailboxLayerService
     public function __construct()
     {
         if (!env('MAILBOX_LAYER_KEY')) {
-            throw new MissingApiKeyException();
+            // throw new MissingApiKeyException();
         }
     }
     private function apiCheck(string $email_address)
