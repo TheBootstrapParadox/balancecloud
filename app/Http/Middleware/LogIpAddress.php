@@ -26,9 +26,9 @@ class LogIpAddress
      */
     public function handle(Request $request, Closure $next, $guard = null)
     {
-        // if (in_array($request->ip(), ['127.0.0.1', '::1']))  {
-        //     return $next($request);
-        // }
+        if (in_array($request->ip(), ['127.0.0.1', '::1']))  {
+            return $next($request);
+        }
 
         $user_agent = UserAgent::firstOrCreate([
             'user_agent' => $request->header('user-agent'),
