@@ -18,7 +18,7 @@ class DashboardController extends Controller
     {
         $users = Models\User::all();
         $accounts = Models\Account::all();
-        $transactions = Models\Transaction::all();
+        $transactions = Models\Transaction::with('account')->get();
         return view('dashboard.index', [
           'users' => $users,
           'accounts' => $accounts,

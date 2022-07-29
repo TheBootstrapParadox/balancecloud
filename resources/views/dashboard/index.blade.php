@@ -40,12 +40,45 @@ $transactions_per_day = [
 
 $transactions->sortBy('created_at')
   ->filter(function($item) {
-    return ($item->created_at > now()->subtract(60,'days'));
+    return ($item->created_at > now()->subtract(30,'days'));
   })->groupBy(function($item) {
     return $item->created_at->format('m/d/y');
   })->each(function($items, $key) use (&$transactions_per_day) {
       array_push($transactions_per_day['labels'], $key);
       array_push($transactions_per_day['datasets'][0]['data'], $items->count());
+  });
+
+$users_using_per_day = [
+  'labels' => [],
+  'datasets' => [
+    [
+      'label' => 'Day',
+      'data' => [],
+      'backgroundColor' => '#33a3'
+    ]
+  ]
+];
+$transactions->sortBy('created_at')
+  ->filter(function($item) {
+    return ($item->created_at > now()->subtract(30,'days')) && $item->account;
+  })->groupBy(function($item) {
+    return $item->created_at->format('m/d/y');
+  })->each(function($items, $key) use (&$users_using_per_day) {
+    $users = [];
+    $user_transactions = $items->map(function($item) use (&$users) {
+      $owner_id = $item->account->owner_id;
+      if ( ! isset($users[$owner_id]) ) {
+        $users[$owner_id] = 1;
+      } else {
+        $users[$owner_id] ++;
+      }
+      return $users;
+    });
+
+    $user_count = sizeof( $user_transactions->toArray()[$user_transactions->count() - 1] );
+
+    array_push($users_using_per_day['labels'], $key);
+    array_push($users_using_per_day['datasets'][0]['data'], $user_count);
   });
 
 $new_users_by_month = [
@@ -174,6 +207,22 @@ $transactions->sortBy('created_at')
       {
         labels: @json($transactions_per_day['labels']),
         datasets: @json($transactions_per_day['datasets'])
+      },
+      {
+        title: {
+          text: 'Transactions over time',
+          fontFamily: '"Crete Round", "sans-serif"',
+          display: false,
+          position: 'top',
+        },
+      }
+    ));
+    userPieCharts.push(new BalanceChart(
+      $('#transactions-chart3').get(0),
+      'line',
+      {
+        labels: @json($users_using_per_day['labels']),
+        datasets: @json($users_using_per_day['datasets'])
       },
       {
         title: {
@@ -344,9 +393,13 @@ $transactions->sortBy('created_at')
     </div>
   </div> {{-- row --}}
   <div class="row">
-    <div class="col-xs-12 col-lg-12">
-      <h3>Transactions Per Day (Past 60 days</h3>
+    <div class="col-xs-12 col-lg-6">
+      <h3>Transactions Per Day (Past 30 days)</h3>
       <canvas id="transactions-chart2" style="width:100%;height:240px;background-color:#ffffff;"></canvas>
+    </div>
+    <div class="col-xs-12 col-lg-6">
+      <h3>Users Using Per Day (Past 30 days)</h3>
+      <canvas id="transactions-chart3" style="width:100%;height:240px;background-color:#ffffff;"></canvas>
     </div>
   </div> {{-- row --}}
   <div class="row">

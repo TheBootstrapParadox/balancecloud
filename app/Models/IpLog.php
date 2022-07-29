@@ -15,7 +15,7 @@ class IpLog extends Model
   ];
 
   public function ipAddress() {
-    return $this->belongsTo(IpAddress::class,'id');
+    return $this->belongsTo(IpAddress::class,'ip_id');
   }
 
   public function user() {
