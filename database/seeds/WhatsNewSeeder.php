@@ -14,7 +14,8 @@ class WhatsNewSeeder extends Seeder
   public function run()
   {
     WhatsNew::where('version_type','like','%')->delete();
-    WhatsNew::firstOrCreate([
+
+    $a = WhatsNew::firstOrCreate([
       'version' => '2022.07.28',
       'version_type' => 'server',
       'updates' => <<<EOS
@@ -22,45 +23,58 @@ class WhatsNewSeeder extends Seeder
         Also, started working on the ability to add recurring transactions. While this isn't in the app yet, it will be shortly.
       EOS
     ]);
+    $a->created_at = '2022-07-28 00:00:00';
+    $a->save();
 
-    WhatsNew::firstOrCreate([
-      'version' => '2.4.0',
-      'version_type' => 'client',
-      'updates' => <<<EOS
-        Added a new screen that shows monthly transaction totals for the selected account. Also re-added this handy "What's New" section!
-      EOS
-    ]);
-
-    WhatsNew::firstOrCreate([
-      'version' => '2.3.0',
-      'version_type' => 'client',
-      'updates' => <<<EOS
-        *Added **Dark Mode!!!*** and removed ads for the time being. _But don't you worry, they'll be back!_
-      EOS
-    ]);
-
-    WhatsNew::firstOrCreate([
-      'version' => '2.2.3',
-      'version_type' => 'client',
-      'updates' => <<<EOS
-        Added editable starting balance (in the Account Settings views), and updated some internals.
-      EOS
-    ]);
-
-    WhatsNew::firstOrCreate([
-      'version' => '2.2.1',
-      'version_type' => 'client',
-      'updates' => <<<EOS
-        Fixed a scrolling issue that plagued iOS devices.
-      EOS
-    ]);
-
-    WhatsNew::firstOrCreate([
+    $a = WhatsNew::firstOrCreate([
       'version' => '2.2.0',
       'version_type' => 'client',
       'updates' => <<<EOS
         Added auto-complete for transaction names, and disallowed the ability to clear transactions that occur in the future. If you need your future transactions to be cleared, set the transaction date to match the cleared date.
       EOS
     ]);
+    $a->created_at = '2021-07-21 00:00:00';
+    $a->save();
+
+    $a = WhatsNew::firstOrCreate([
+      'version' => '2.2.1',
+      'version_type' => 'client',
+      'updates' => <<<EOS
+        Fixed a scrolling issue that plagued iOS devices.
+      EOS
+    ]);
+    $a->created_at = '2021-09-17 00:00:00';
+    $a->save();
+
+    $a = WhatsNew::firstOrCreate([
+      'version' => '2.2.3',
+      'version_type' => 'client',
+      'updates' => <<<EOS
+        Added editable starting balance (in the Account Settings views), and updated some internals.
+      EOS
+    ]);
+    $a->created_at = '2021-12-06 00:00:00';
+    $a->save();
+
+    $a = WhatsNew::firstOrCreate([
+      'version' => '2.3.0',
+      'version_type' => 'client',
+      'updates' => <<<EOS
+        *Added **Dark Mode!!!*** and removed ads for the time being. _But don't you worry, they'll be back!_
+      EOS
+    ]);
+    $a->created_at = '2022-02-28 00:00:00';
+    $a->save();
+
+    $a = WhatsNew::firstOrCreate([
+      'version' => '2.4.0',
+      'version_type' => 'client',
+      'updates' => <<<EOS
+        Added a new screen that shows monthly transaction totals for the selected account. Also re-added this handy "What's New" section!
+        Also found a spot that 
+      EOS
+    ]);
+    $a->created_at = '2022-08-04 00:00:00';
+    $a->save();
   }
 }

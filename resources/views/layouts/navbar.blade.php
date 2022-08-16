@@ -32,6 +32,9 @@
                   <a class="nav-link" href="{{ route('dashboard.transactions.index') }}">Transactions</a>
                 </li>
                 <li class="nav-item">
+                  <a class="nav-link" href="{{ route('dashboard.whats-new.index') }}">What's New</a>
+                </li>
+                <li class="nav-item">
                   <a class="nav-link" href="{{ route('dashboard.contact-forms.index') }}">Contact Requests</a>
                 </li>
               @else

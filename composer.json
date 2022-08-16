@@ -16,6 +16,7 @@
         "laravel/tinker": "^2.0",
         "laravel/ui": "^2.0",
         "mailjet/laravel-mailjet": "^3.0",
+        "parsedown/laravel": "^1.2",
         "webpatser/laravel-uuid": "^3.0"
     },
     "require-dev": {

@@ -165,6 +165,7 @@ return [
          */
         Mailjet\LaravelMailjet\MailjetServiceProvider::class,
         Mailjet\LaravelMailjet\MailjetMailServiceProvider::class,
+        Parsedown\Providers\ParsedownServiceProvider::class,
 
         /*
          * Application Service Providers...

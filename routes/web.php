@@ -39,4 +39,5 @@ Route::prefix('dashboard')->name('dashboard.')->middleware(['auth','role:admin']
   Route::resource('accounts', 'Admin\AccountsController');
   Route::resource('transactions', 'Admin\TransactionsController');
   Route::resource('contact-forms', 'Admin\ContactFormsController');
+  Route::resource('whats-new', 'Admin\WhatsNewController');
 });

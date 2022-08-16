@@ -1,7 +1,6 @@
 
 // Fonts
-@import url('https://fonts.googleapis.com/css?family=Nunito');
-@import url('https://fonts.googleapis.com/css?family=Crete+Round|Lato|Ubuntu|Ubuntu+Condensed|Ubuntu+Mono');
+@import url('https://fonts.googleapis.com/css2?family=Crete+Round:ital@0;1&family=Nunito:ital,wght@0,400;0,700;1,400;1,700&family=Ubuntu+Condensed&family=Ubuntu+Mono:ital@0;1&family=Ubuntu:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 
 @import "~@fortawesome/fontawesome-free/scss/fontawesome.scss";
 @import "~@fortawesome/fontawesome-free/scss/solid.scss";
@@ -27,7 +26,7 @@ html {
 
   body {
     background-color: var(--white);
-    font-family: "Nunito", sans-serif;
+    font-family: $font-family-sans-serif;
   }
 
   .navbar {
@@ -41,6 +40,6 @@ html {
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: "Crete Round", sans-serif;
+    font-family: $font-family-serif;
   }
 }
