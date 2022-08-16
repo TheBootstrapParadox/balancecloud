@@ -1,12 +1,20 @@
 <?php
 
-/** @var \Illuminate\Database\Eloquent\Factory $factory */
+namespace Database\Factories;
 
-use App\Models\TransactionNote;
-use Faker\Generator as Faker;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
-$factory->define(TransactionNote::class, function (Faker $faker) {
-    return [
-        'note' => $faker->paragraph(3, true)
-    ];
-});
+class TransactionNoteFactory extends Factory
+{
+    /**
+     * Define the model's default state.
+     *
+     * @return array
+     */
+    public function definition()
+    {
+        return [
+            'note' => $this->faker->paragraph(3, true)
+        ];
+    }
+}

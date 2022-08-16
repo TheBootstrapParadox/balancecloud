@@ -163,8 +163,6 @@ return [
         /*
          * Package Service Providers...
          */
-        Mailjet\LaravelMailjet\MailjetServiceProvider::class,
-        Mailjet\LaravelMailjet\MailjetMailServiceProvider::class,
         Parsedown\Providers\ParsedownServiceProvider::class,
 
         /*
@@ -232,8 +230,6 @@ return [
 
         'Arr' => Illuminate\Support\Arr::class,
         'Str' => Illuminate\Support\Str::class,
-
-        'Mailjet' => Mailjet\LaravelMailjet\Facades\Mailjet::class,
     ],
 
 ];
