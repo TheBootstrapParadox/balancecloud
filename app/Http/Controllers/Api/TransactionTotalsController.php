@@ -41,8 +41,8 @@ class TransactionTotalsController extends Controller
         $year = date('Y');
         $month = date('m');
         $days_in_month = cal_days_in_month(CAL_GREGORIAN, $month, date('Y'));
-        $min_date = $request->min_date ?? "{$year}-{$month}-01T12:00:00Z";
-        $max_date = $request->max_date ?? "{$year}-{$month}-{$days_in_month}T12:00:00Z";
+        $min_date = $request->min_date ?? "{$year}-{$month}-01T00:00:00Z";
+        $max_date = $request->max_date ?? "{$year}-{$month}-{$days_in_month}T23:59:59Z";
 
         $params = array_merge($request->input(), [
             'min_date' => $min_date,
