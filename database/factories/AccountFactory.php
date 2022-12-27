@@ -1,13 +1,20 @@
 <?php
 
-/** @var \Illuminate\Database\Eloquent\Factory $factory */
-
-use App\Models\Account;
-use Faker\Generator as Faker;
-
-$factory->define(Account::class, function (Faker $faker) {
-
-  return [
-    'name' => $faker->words(3,true)
-  ];
-});
+namespace Database\Factories;
+ 
+use Illuminate\Database\Eloquent\Factories\Factory;
+ 
+class AccountFactory extends Factory
+{
+    /**
+     * Define the model's default state.
+     *
+     * @return array
+     */
+    public function definition()
+    {
+        return [
+            'name' => $this->faker->words(3, true),
+        ];
+    }
+}

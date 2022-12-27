@@ -1,10 +1,15 @@
 <?php
 
+namespace Database\Seeders;
+
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+
 use App\Models\Role;
 use App\Models\User;
 use App\Models\UserRole;
 
-use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class CreateAdminUser extends Seeder
 {
@@ -17,13 +22,14 @@ class CreateAdminUser extends Seeder
     {
         $user = User::firstOrCreate([
           'name'           => 'admin jackson',
+          'username'       => 'admin',
           'email'          => 'me@jasonvertucio.com',
         ]);
 
         if (!$user->password) {
-          $user->password = bcrypt('mycatisgrowlingatyou');
-          $user->remember_token = str_random(60);
-          $user->api_token = str_random(60);
+          $user->password = bcrypt(Str::random(40));
+          $user->remember_token = Str::random(60);
+          $user->api_token = Str::random(60);
           $user->save();
         }
 

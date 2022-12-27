@@ -34,7 +34,7 @@ class TransactionNamesController extends Controller
         }
 
         return $model
-            ->orderByDesc('touched_at')
+            ->orderByDesc('updated_at')
             ->get()
             ->values();
     }
