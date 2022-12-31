@@ -5,8 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Helpers\WithHelper;
 use App\Helpers\RegisterUser;
-use App\Models\Account;
-use App\Models\Role;
 use App\Models\User;
 use App\Services\AccountsService;
 
@@ -99,7 +97,7 @@ class UsersController extends Controller
   /**
   * Return current user
   */
-  public function me(Request $request, AccountsService $accounts_service) {
+  public function me(Request $request) {
     $user = User::with(['accounts','roles'])->find($request->user()->id);
 
     if ($user->hasRole('early_adopter')) {
