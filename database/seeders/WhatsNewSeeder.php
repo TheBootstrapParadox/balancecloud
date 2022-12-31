@@ -90,5 +90,17 @@ class WhatsNewSeeder extends Seeder
     ]);
     $a->created_at = '2022-08-04 00:00:00';
     $a->save();
+
+    $a = WhatsNew::firstOrCreate([
+      'version' => '2.4.2',
+      'version_type' => 'client',
+      'updates' => <<<EOS
+        Fixed additional scrolling issues on iPhones and iPads. And also, because Apple demands this, added the ability to request deleting an account.
+        This will in fact delete all of your data from BalanceCloud so that it can no longer be accessed by anyone, anywhere.
+      EOS
+    ]);
+    $a->created_at = '2022-12-31 00:00:00';
+    $a->save();
+
   }
 }
