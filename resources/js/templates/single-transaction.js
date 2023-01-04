@@ -1,5 +1,5 @@
 /**
- * @rquires bootstrap
+ * @requires bootstrap
  */
 const template = document.createElement('template');
 

@@ -34,6 +34,12 @@ Route::middleware('log_ip')->group(function() {
 
 Route::prefix('dashboard')->name('dashboard.')->middleware(['auth','role:admin'])->group(function() {
   Route::get('/', 'Admin\DashboardController@index')->name('index');
+  Route::prefix('resources')->group(function() {
+    Route::get('/users', [ DashboardController::class, 'getAllUsers' ]);
+    Route::get('/accounts', [ DashboardController::class, 'getAllAccounts' ]);
+    Route::get('/transactions', [ DashboardController::class, 'getAllTransactions' ]);
+  });
+
   Route::get('/update-balances', 'Admin\DashboardController@getActionUpdateBalances')->name('update-balances');
   Route::resource('users', 'Admin\UsersController');
   Route::resource('accounts', 'Admin\AccountsController');

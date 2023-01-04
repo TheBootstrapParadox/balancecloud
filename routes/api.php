@@ -40,7 +40,7 @@ Route::prefix('/v1')->middleware('api')->middleware('log_ip')->group(function ()
 
     Route::get('adcallback',[AdController::class, 'index']);
 
-    Route::resource('contact-us','Api\ContactUsController')->only(
+    Route::resource('contact-us',ContactUsController::class)->only(
         ['index','store']
     );
     Route::resource('users','Api\UsersController')->only(
@@ -49,16 +49,16 @@ Route::prefix('/v1')->middleware('api')->middleware('log_ip')->group(function ()
 
     Route::middleware('auth:api')->group(function () {
         Route::apiResources([
-            'accounts' => 'Api\AccountsController',
-            'accounttypes' => 'Api\AccountTypesController',
-            'accounts.transactions' => 'Api\AccountTransactionsController',
-            'recurring-transactions' => 'Api\RecurringTransactionsController',
-            'transaction-names' => 'Api\TransactionNamesController',
-            'transactions' => 'Api\TransactionsController',
-            'import' => 'Api\ImportController',
-            'rewards' => 'Api\RewardsController',
-            'transaction-names-merge' => 'Api\TransactionNamesMergeController',
-            'accounts.transaction-totals' => 'Api\TransactionTotalsController',
+            'accounts' => AccountsController::class,
+            'accounttypes' => AccountTypesController::class,
+            'accounts.transactions' => AccountTransactionsController::class,
+            'recurring-transactions' => RecurringTransactionsController::class,
+            'transaction-names' => TransactionNamesController::class,
+            'transactions' => TransactionsController::class,
+            'import' => ImportController::class,
+            'rewards' => RewardsController::class,
+            'transaction-names-merge' => TransactionNamesMergeController::class,
+            'accounts.transaction-totals' => TransactionTotalsController::class,
         ]);
 
         Route::post('multiple-transactions', [MultipleTransactionsController::class, 'storeMultiple']);

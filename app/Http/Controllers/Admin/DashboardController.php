@@ -14,15 +14,12 @@ class DashboardController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $users = Models\User::all();
-        $accounts = Models\Account::all();
-        $transactions = Models\Transaction::with('account')->get();
         return view('dashboard.index', [
-          'users' => $users,
-          'accounts' => $accounts,
-          'transactions' => $transactions,
+          'users' => [],
+          'accounts' => [],
+          'transactions' => [],
         ]);
     }
 
@@ -30,5 +27,17 @@ class DashboardController extends Controller
       $job = new \App\Jobs\ProcessCurrentBalancesJob;
       $job->handle();
       return redirect()->to('/dashboard')->with('message','Balances Updated')->with('alert-class','alert-success');
+    }
+
+    public function getAllUsers() {
+      return Models\User::all();
+    }
+
+    public function getAllAccounts() {
+      return Models\Account::all();
+    }
+
+    public function getAllTransactions() {
+      return Models\Transaction::with('account')->get();
     }
 }
