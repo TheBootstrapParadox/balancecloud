@@ -1,18 +1,21 @@
 import { createApp } from 'vue';
-import jQuery from 'jquery';
-import ElementPlus from 'element-plus'
-import 'element-plus/dist/index.css'
+import ElementPlus from 'element-plus';
+import 'element-plus/dist/index.css';
 
-import Admin from './admin/views/Admin.vue';
-import { BalanceChart } from './admin/balance-chart';
+import Admin from '@/admin/views/layout/Admin.vue';
+import router from '@/admin/router.js';
+import store from '@/admin/store/index.js';
+// import { BalanceChart } from '@/admin/balance-chart';
 
-window.$ = jQuery;
-window.BalanceChart = BalanceChart;
-
-const xsrfToken = Object.fromEntries(document.cookie.split(';').map((cookie)=>(c=cookie.split('='),[c[0].trim(),c[1].trim()])))['XSRF-TOKEN'];
+// const xsrfToken = Object
+//   .fromEntries(document.cookie.split(';')
+//   .map((cookie) => ([cookie.split('=')[0].trim(), cookie.split('=')[1].trim()])))['XSRF-TOKEN'];
+// console.log(xsrfToken);
 
 const app = createApp(Admin);
 
 app
   .use(ElementPlus)
+  .use(router)
+  .use(store)
   .mount('#app');

@@ -1,4 +1,6 @@
+/* eslint-disable import/no-extraneous-dependencies */
 const mix = require('laravel-mix');
+const path = require('path');
 
 /*
  |--------------------------------------------------------------------------
@@ -13,9 +15,17 @@ const mix = require('laravel-mix');
 
 mix
   .js(
-  [ 'resources/js/app.js', 'node_modules/bootstrap/dist/js/bootstrap.js' ],
-  'public/js')
+    ['resources/js/app.js', 'node_modules/bootstrap/dist/js/bootstrap.js'],
+    'public/js'
+  )
   .sass('resources/sass/app.scss', 'public/css')
-  .copy('resources/img','public/images');
+  .copy('resources/img', 'public/images');
 mix
-  .js('resources/js/admin.js', 'public/js').vue();
+  .js('resources/js/admin.js', 'public/js')
+  .alias({
+    '@sass': path.join(__dirname, 'resources/sass'),
+    '@scss': path.join(__dirname, 'resources/sass'),
+    '@': path.join(__dirname, 'resources/js')
+  })
+  .sourceMaps(false, 'eval-source-map')
+  .vue();

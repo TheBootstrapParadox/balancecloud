@@ -1,7 +1,5 @@
 <template>
-  Dashboard
+  <section>
+    Dashboard
+  </section>
 </template>
-
-<script>
-
-</script>
