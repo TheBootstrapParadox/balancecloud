@@ -17,7 +17,7 @@ class ProcessCurrentBalancesJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    private $threshold = 1; // threshold in seconds before reporting
+    private $threshold = 10; // threshold in seconds before reporting
 
     private $service;
 

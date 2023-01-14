@@ -227,6 +227,7 @@ return [
         'BalanceService' => App\Services\BalanceService::class,
         'TransactionsService' => App\Services\TransactionsService::class,
         'TransactionNamesService' => App\Services\TransactionNamesService::class,
+        'UserService' => App\Services\UserService::class,
 
         'Arr' => Illuminate\Support\Arr::class,
         'Str' => Illuminate\Support\Str::class,

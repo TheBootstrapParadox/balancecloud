@@ -10,6 +10,7 @@ use AccountsService;
 use BalanceService;
 use TransactionsService;
 use TransactionNamesService;
+use UserService;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -44,6 +45,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(RecurringTransactionsService::class, RecurringTransactionsService::class);
         $this->app->singleton(TransactionsService::class, TransactionsService::class);
         $this->app->singleton(TransactionNamesService::class, TransactionNamesService::class);
+        $this->app->singleton(UserService::class, UserService::class);
         $this->app->singleton(MailboxLayerService::class, MailboxLayerService::class);
     }
 }

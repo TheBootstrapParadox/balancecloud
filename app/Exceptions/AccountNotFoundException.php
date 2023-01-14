@@ -12,7 +12,7 @@ class AccountNotFoundException extends Exception
     public function __construct($account_id = '<null>', $is_internal = false)
     {
         $this->message = "The Account with the ID {$account_id} cannot be found.";
-        $this->isInternal = $is_internal;;
+        $this->isInternal = $is_internal;
     }
 
     public function getStatusCode()

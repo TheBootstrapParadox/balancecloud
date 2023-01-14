@@ -38,7 +38,7 @@ class ListUsersCommand extends Command
   */
   public function handle()
   {
-    $users = User::all();
+    $users = User::all()->sortBy('username');
     $this->table(
       ['id', 'name', 'email', 'username'],
       $users->toArray()

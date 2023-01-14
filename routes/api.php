@@ -68,6 +68,7 @@ Route::prefix('/v1')->middleware('api')->middleware('log_ip')->group(function ()
     });
 
     Route::get('me',[UsersController::class, 'me']);
+    Route::delete('me',[UsersController::class, 'deleteMe']);
     Route::patch('me',[UsersController::class, 'updateCurrentUser']);
 });
 // Route::fallback([ApiIndexController::class, 'index']);
