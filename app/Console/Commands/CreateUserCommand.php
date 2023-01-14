@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 
 use Hash;
 
-class NewUser extends Command
+class CreateUserCommand extends Command
 {
     /**
      * The name and signature of the console command.
