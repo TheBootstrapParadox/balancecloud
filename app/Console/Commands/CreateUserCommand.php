@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
+use App\Helpers\RegisterUser;
 use Illuminate\Console\Command;
 
 use Hash;
@@ -14,7 +15,7 @@ class NewUser extends Command
      *
      * @var string
      */
-    protected $signature = "balance:create-user {email : User EMAIL is expected} {new-password? : Password}";
+    protected $signature = "balance:create-user {username : The new user's username} {new-password? : Password}";
 
     /**
      * The console command description.
@@ -40,7 +41,7 @@ class NewUser extends Command
      */
     public function handle()
     {
-        $email = $this->argument('email');
+        $username = $this->argument('username');
         $password = $this->argument('new-password');
         if ($password == null) {
           $password = $this->secret('Enter new password');
@@ -51,9 +52,9 @@ class NewUser extends Command
           }
         }
 
-        $user = User::create([
-          'email' => $email,
-          'password' => Hash::make($password)
+        $user = RegisterUser::create([
+          'username' => $username,
+          'password' => $password
         ]);
 
         $this->info("New User {$user->id} created");

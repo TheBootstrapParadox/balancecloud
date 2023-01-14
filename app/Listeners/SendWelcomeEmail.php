@@ -36,9 +36,12 @@ class SendWelcomeEmail
     public function handle(Registered $event)
     {
       $user = $event->user;
-      Mail::to($user)->send(new WelcomeEmail($user));
+      if ($user->email) {
+        Mail::to($user)->send(new WelcomeEmail($user));
+      }
       Mail::to('info@bspdx.com', 'BalanceCloud Administrator')
-      ->send(new UserSignup($user));
+        ->send(new UserSignup($user));
+
       return $user;
     }
 }

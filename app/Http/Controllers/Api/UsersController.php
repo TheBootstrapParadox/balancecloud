@@ -53,7 +53,7 @@ class UsersController extends Controller
   public function store(Request $request)
   {
     $validated = $request->validate([
-      'email' => 'required|unique:users,email|email',
+      'username' => 'required|unique:users',
       'password' => 'required'
     ]);
     $user = $request->all();
