@@ -110,6 +110,15 @@ class UsersController extends Controller
   }
 
   /**
+  * Delete current user
+  */
+  public function deleteMe(Request $request) {
+    $user = User::with(['accounts','roles'])->find($request->user()->id);
+
+    return $user->delete() ? response(null, 204) : abort(500, "There was an error deleting this user.");
+  }
+
+  /**
    * Edit current user
    */
   public function updateCurrentUser(Request $request, AccountsService $accounts_service) {
