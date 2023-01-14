@@ -11,7 +11,11 @@
   <p>
     <strong>Name: </strong> {{ $user->name }} <br/>
     <strong>Username: </strong> {{ $user->username }} <br/>
+@if($user->email)
     <strong>Email: </strong> {{ $user->email }} <br/>
+@else
+    <strong>No Email</strong><br/>
+@endif
   </p>
 
   <p>
