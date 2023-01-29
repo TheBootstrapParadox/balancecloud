@@ -40,7 +40,13 @@ Route::prefix('/v1')
                 ->middleware(['role:admin'])
                 ->group(function() {
                     Route::prefix('dashboard')->name('dashboard.')->group(function() {
-                        Route::get('counts', [DashboardController::class, 'getCounts']);
+                        Route::get('counts', [DashboardController::class, 'getMainCounts']);
+                        Route::get('newusersbymonth', [DashboardController::class, 'getNewUsersByMonth']);
+                        Route::get('transactionsbymonth', [DashboardController::class, 'getTransactionsByMonth']);
+                        Route::get('transactionsbyday', [DashboardController::class, 'getTransactionsByDay']);
+                        Route::get('dailyusers', [DashboardController::class, 'getDailyUsers']);
+                        Route::get('accountsperuser', [DashboardController::class, 'getAccountsPerUser']);
+                        Route::get('transactionsbytype', [DashboardController::class, 'getTransactionsByType']);
                     });
                 });
             });
