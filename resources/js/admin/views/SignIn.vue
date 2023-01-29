@@ -3,28 +3,37 @@
     <template #header>
       Sign-in Required
     </template>
-    <el-form @onsubmit.prevent="doSignIn">
-      <el-form-item>
-        <el-input
-          v-model="form.username"
-          name="username"
-          placeholder="Username"
-          type="text"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-input
-          v-model="form.password"
-          name="password"
-          placeholder="Password"
-          type="password"/>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" @click="doSignIn">
-          Sign In <i class="fa-solid fa-angle-right" />
-        </el-button>
-      </el-form-item>
-    </el-form>
+    <el-row :gutter="40">
+      <el-col
+        :xs="{ span: 24, offset: 0 }"
+        :sm="{ span: 18, offset: 3 }"
+        :md="{ span: 12, offset: 6 }"
+        :lg="{ span: 6, offset: 9 }"
+      >
+        <el-form @onsubmit.prevent="doSignIn">
+          <el-form-item>
+            <el-input
+              v-model="form.username"
+              name="username"
+              placeholder="Username"
+              type="text"
+            />
+          </el-form-item>
+          <el-form-item>
+            <el-input
+              v-model="form.password"
+              name="password"
+              placeholder="Password"
+              type="password"/>
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" @click="doSignIn">
+              Sign In <i class="fa-solid fa-angle-right" />
+            </el-button>
+          </el-form-item>
+        </el-form>
+      </el-col>
+    </el-row>
   </el-card>
 </template>
 

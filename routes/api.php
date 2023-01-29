@@ -19,8 +19,6 @@ use App\Http\Controllers\Api\UsersController;
 use App\Http\Controllers\Api\WhatsNewController;
 use App\Http\Controllers\Api\Auth\RegisterController;
 
-// use Mail;
-
 /*
 |--------------------------------------------------------------------------
 | API Routes
