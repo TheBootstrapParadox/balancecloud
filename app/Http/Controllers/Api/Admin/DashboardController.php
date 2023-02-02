@@ -43,7 +43,7 @@ class DashboardController extends Controller
     ->take(-30);
     }
 
-    public function getMainCounts(): Collection
+    public function getMainCounts(): Collection|array
     {
     $users = User::all();
     $users_roles = UserRole::all()
