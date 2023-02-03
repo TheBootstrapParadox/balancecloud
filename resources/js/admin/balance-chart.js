@@ -1,7 +1,7 @@
 import Chart from 'chart.js';
 
-export class BalanceChart {
-  constructor (element, type, data, options) {
+class BalanceChart {
+  constructor(element, type, data, options) {
     this.element = element;
     this.ctx = element.getContext('2d');
     this.type = type;
@@ -9,6 +9,7 @@ export class BalanceChart {
       this.renderChart(data, options);
     }
   }
+
   renderChart(data, options) {
     this.chart = new Chart(this.ctx, {
       type: this.type,
@@ -17,3 +18,5 @@ export class BalanceChart {
     });
   }
 }
+
+export default BalanceChart;

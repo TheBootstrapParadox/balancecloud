@@ -17,6 +17,7 @@
               name="username"
               placeholder="Username"
               type="text"
+              @keyup.enter="doSignIn"
             />
           </el-form-item>
           <el-form-item>
@@ -24,11 +25,14 @@
               v-model="form.password"
               name="password"
               placeholder="Password"
-              type="password"/>
+              type="password"
+              @keyup.enter="doSignIn"
+            />
           </el-form-item>
           <el-form-item>
-            <el-button type="primary" @click="doSignIn">
-              Sign In <i class="fa-solid fa-angle-right" />
+            <el-button class="sign-in-button" type="primary" @click="doSignIn">
+              <span>Sign In</span>
+              <i class="fa-solid fa-angle-right" />
             </el-button>
           </el-form-item>
         </el-form>
@@ -65,8 +69,8 @@ export default {
     doSignIn() {
       const { protocol, host } = window.location;
       api.post(`${protocol}//${host}/oauth/token`, {
-        client_id: 2,
-        client_secret: 'qNu6nUAq4DfbzM07gsDFchJW6SQNKnR7IdoKfgyq',
+        client_id: process.env.MIX_DASHBOARD_CLIENT,
+        client_secret: process.env.MIX_DASHBOARD_SECRET,
         grant_type: 'password',
         username: this.form.username,
         password: this.form.password,
@@ -88,3 +92,12 @@ export default {
 };
 
 </script>
+
+<style lang="scss">
+.sign-in-button {
+  display: flex;
+  align-items: center;
+
+  background-color: var(--primary-color);
+}
+</style>

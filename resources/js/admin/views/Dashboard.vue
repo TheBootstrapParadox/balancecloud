@@ -1,9 +1,10 @@
 <template>
   <main>
-    <el-row v-if="counts">
-      <el-col :xs="24" :md="8">
+    <el-row v-if="counts" class="top-counts">
+      <!-- Users Column -->
+      <el-col v-bind="topCounts">
         <h2>Users</h2>
-        <el-row>
+        <el-row class="top-counts__table-row">
           <el-col :span="12">
             <strong>Total</strong>
           </el-col>
@@ -14,6 +15,7 @@
         <el-row
           v-for="[type, count] in userRoleCounts"
           :key="type"
+          class="top-counts__table-row"
         >
           <el-col :span="12">
             <strong>{{ type }}</strong>
@@ -24,9 +26,10 @@
         </el-row>
       </el-col>
 
-      <el-col :xs="24" :md="8">
+      <!-- Accounts Column -->
+      <el-col v-bind="topCounts">
         <h2>Accounts</h2>
-        <el-row>
+        <el-row class="top-counts__table-row">
           <el-col :span="12">
             <strong>Total</strong>
           </el-col>
@@ -37,18 +40,97 @@
         <el-row
           v-for="[type, count] in accountTypeCounts"
           :key="type"
+          class="top-counts__table-row"
         >
           <el-col :span="12">
-            <strong>{{ type }}</strong>
+            <strong># {{ type }}</strong>
           </el-col>
           <el-col :span="12">
             {{ count }}
           </el-col>
         </el-row>
       </el-col>
+
+      <!-- Transactions Column -->
+      <el-col v-bind="topCounts">
+        <h2>Transactions</h2>
+        <el-row class="top-counts__table-row">
+          <el-col :span="12">
+            <strong>Total</strong>
+          </el-col>
+          <el-col :span="12">
+            {{ counts.transactions.total }}
+          </el-col>
+        </el-row>
+        <el-row
+          v-for="[type, count] in transactionTypeCounts"
+          :key="type"
+          class="top-counts__table-row"
+        >
+          <el-col :span="12">
+            <strong># {{ type }}</strong>
+          </el-col>
+          <el-col :span="12">
+            {{ count }}
+          </el-col>
+        </el-row>
+        <el-row class="top-counts__table-row">
+          <el-col :span="12">
+            <strong>Average # transactions Per User</strong>
+          </el-col>
+          <el-col :span="12">
+            {{ (counts.transactions.total / counts.users.total).toFixed(2) }}
+          </el-col>
+        </el-row>
+        <el-row
+          v-for="[type, count] in transactionTypeCounts"
+          :key="type"
+          class="top-counts__table-row"
+        >
+          <el-col :span="12">
+            <strong>Average # {{ type }} Per User</strong>
+          </el-col>
+          <el-col :span="12">
+            {{ (count / counts.users.total).toFixed(2) }}
+          </el-col>
+        </el-row>
+      </el-col>
     </el-row>
 
-    <chart v-if="false"/>
+    <el-row>
+      <el-col v-bind="chartCounts">
+        <chart
+          v-if="chartData.newUsersByMonth"
+          v-bind="chartData.newUsersByMonth"
+          height="320px"
+        />
+        <el-skeleton v-else />
+      </el-col>
+      <el-col v-bind="chartCounts">
+        <chart
+          v-if="chartData.transactionsByMonth"
+          v-bind="chartData.transactionsByMonth"
+          height="320px"
+        />
+        <el-skeleton v-else />
+      </el-col>
+      <el-col v-bind="chartCounts">
+        <chart
+          v-if="chartData.transactionsByDay"
+          v-bind="chartData.transactionsByDay"
+          height="320px"
+        />
+        <el-skeleton v-else />
+      </el-col>
+      <el-col v-bind="chartCounts">
+        <chart
+          v-if="chartData.dailyUsers"
+          v-bind="chartData.dailyUsers"
+          height="320px"
+        />
+        <el-skeleton v-else />
+      </el-col>
+    </el-row>
   </main>
 </template>
 
@@ -62,10 +144,24 @@ export default {
   },
   data() {
     return {
-      counts: null
+      counts: null,
+      chartData: {}
     };
   },
   computed: {
+    topCounts() {
+      return {
+        xs: 24,
+        md: 8
+      };
+    },
+    chartCounts() {
+      return {
+        xs: 24,
+        lg: 12,
+        xl: 8
+      };
+    },
     userRoleCounts() {
       if (!this.counts) return [];
       return Object.entries(this.counts.users.byRole);
@@ -73,6 +169,10 @@ export default {
     accountTypeCounts() {
       if (!this.counts) return [];
       return Object.entries(this.counts.accounts.byType);
+    },
+    transactionTypeCounts() {
+      if (!this.counts) return [];
+      return Object.entries(this.counts.transactions.byType);
     }
   },
   mounted() {
@@ -81,12 +181,93 @@ export default {
   methods: {
     init() {
       this.fetchUserCounts();
+      this.fetchNewUsersByMonth();
+      this.fetchTransctionsByMonth();
+      this.fetchTransctionsPerDay();
+      this.fetchDailyUsers();
+      this.fetchAccountsPerUser();
+      this.fetchTransactionsByType();
     },
 
     async fetchUserCounts() {
       const { data } = await api.get('admin/dashboard/counts');
       this.counts = data;
+    },
+
+    async fetchNewUsersByMonth() {
+      const { data } = await api.get('admin/dashboard/newusersbymonth');
+      this.chartData.newUsersByMonth = {
+        title: 'New Users by Month (12 Months)',
+        type: 'line',
+        data: this.formatDataForLineGraph(data, 'Month', '#fca9')
+      };
+    },
+
+    async fetchTransctionsByMonth() {
+      const { data } = await api.get('admin/dashboard/transactionsbymonth');
+      this.chartData.transactionsByMonth = {
+        title: 'Transactions by Month (12 Months)',
+        type: 'line',
+        data: this.formatDataForLineGraph(data, 'Month', '#acf9')
+      };
+    },
+
+    async fetchTransctionsPerDay() {
+      const { data } = await api.get('admin/dashboard/transactionsbyday');
+      this.chartData.transactionsByDay = {
+        title: 'Transactions Per Day (30 Days)',
+        type: 'line',
+        data: this.formatDataForLineGraph(data, 'Day', '#aac9')
+      };
+    },
+
+    async fetchDailyUsers() {
+      const { data } = await api.get('admin/dashboard/dailyusers');
+      this.chartData.dailyUsers = {
+        title: 'Daily Users (30 Days)',
+        type: 'line',
+        data: this.formatDataForLineGraph(data, 'Day', '#aca9')
+      };
+    },
+
+    async fetchAccountsPerUser() {
+      const { data } = await api.get('admin/dashboard/accountsperuser');
+      this.chartData.accountsPerUser = data;
+    },
+
+    async fetchTransactionsByType() {
+      const { data } = await api.get('admin/dashboard/transactionsbytype');
+      this.chartData.transactionsByType = data;
+    },
+
+    formatDataForLineGraph(data, label, backgroundColor) {
+      return Object.entries(data).reduce((carry, [group, count]) => {
+        carry.labels.push(group);
+        carry.datasets[0].data.push(count);
+        return carry;
+      }, {
+        labels: [],
+        datasets: [{
+          data: [],
+          label,
+          backgroundColor
+        }]
+      });
     }
   }
 };
 </script>
+
+<style lang="scss">
+.top-counts {
+  &__table-row {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--info-color);
+
+    &:fiorst-child {
+      border-top: 1px solid var(--info-color);
+    }
+  }
+}
+</style>
