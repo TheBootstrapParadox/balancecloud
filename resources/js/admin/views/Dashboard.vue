@@ -130,6 +130,22 @@
         />
         <el-skeleton v-else />
       </el-col>
+      <el-col v-bind="chartCounts">
+        <chart
+          v-if="chartData.accountsPerUser"
+          v-bind="chartData.accountsPerUser"
+          height="320px"
+        />
+        <el-skeleton v-else />
+      </el-col>
+      <el-col v-bind="chartCounts">
+        <chart
+          v-if="chartData.transactionsByType"
+          v-bind="chartData.transactionsByType"
+          height="320px"
+        />
+        <el-skeleton v-else />
+      </el-col>
     </el-row>
   </main>
 </template>
@@ -232,12 +248,61 @@ export default {
 
     async fetchAccountsPerUser() {
       const { data } = await api.get('admin/dashboard/accountsperuser');
-      this.chartData.accountsPerUser = data;
+      this.chartData.accountsPerUser = {
+        title: '# Accounts Per User',
+        type: 'pie',
+        data: Object.entries(data).reduce((carry, [group, count]) => {
+          const iGroup = Number(group);
+          if (iGroup !== 0 && iGroup < 4) {
+            carry.datasets[0].data[iGroup - 1] = count;
+          } else {
+            carry.datasets[0].data[3] += count;
+          }
+          return carry;
+        }, {
+          labels: ['1', '2', '3', '4 or more'],
+          datasets: [{
+            label: '# Users',
+            data: [0, 0, 0, 0],
+            backgroundColor: [
+              '#99a',
+              '#d36',
+              '#661',
+              '#393'
+            ]
+          }]
+        })
+      };
     },
 
     async fetchTransactionsByType() {
       const { data } = await api.get('admin/dashboard/transactionsbytype');
-      this.chartData.transactionsByType = data;
+      this.chartData.transactionsByType = {
+        title: 'Transactions by Type',
+        type: 'bar',
+        data: Object.entries(data).reduce((carry, [group, count]) => {
+          carry.labels.push(group);
+          if (!carry.datasets.length) {
+            carry.datasets.push({
+              label: 'Deposits',
+              data: [count.deposit],
+              backgroundColor: '#3cc'
+            });
+            carry.datasets.push({
+              label: 'Withdrawals',
+              data: [count.withdrawal],
+              backgroundColor: '#93c'
+            });
+          } else {
+            carry.datasets.find((item) => item.label === 'Deposits').data.push(count.deposit);
+            carry.datasets.find((item) => item.label === 'Withdrawals').data.push(count.withdrawal);
+          }
+          return carry;
+        }, {
+          labels: [],
+          datasets: []
+        })
+      };
     },
 
     formatDataForLineGraph(data, label, backgroundColor) {

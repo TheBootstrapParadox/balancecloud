@@ -11,8 +11,6 @@ class BalanceChart {
     this.element = element;
     this.ctx = element.getContext('2d');
     this.type = type;
-    console.debug(data);
-    console.debug(options);
     if (data && options) {
       this.renderChart(data, options);
     }
@@ -41,7 +39,6 @@ export default {
       type: String,
       required: true,
       validator(chartType) {
-        console.debug(chartType);
         return ['line', 'bar', 'pie'].includes(chartType);
       }
     },

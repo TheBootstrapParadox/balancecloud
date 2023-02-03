@@ -129,10 +129,7 @@ class DashboardController extends Controller
             []
         );
 
-        return collect([
-            'user_accounts' => $user_accounts,
-            'counts' => $counts
-        ]);
+        return collect($counts);
     }
 
     public function getTransactionsByType(): Collection
