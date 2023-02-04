@@ -14,7 +14,5 @@ class TokenObserver
         if (sizeof($scopes) < sizeof($token->scopes)) {
             throw new InvalidScopeException($token->client_id, $token->scopes);
         }
-
-        $token->scopes = $scopes;
     }
 }

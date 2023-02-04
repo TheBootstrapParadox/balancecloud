@@ -62,7 +62,7 @@ const api = {
         client_id: process.env.MIX_DASHBOARD_CLIENT,
         client_secret: process.env.MIX_DASHBOARD_SECRET,
         grant_type: grantType,
-        scope: '*'
+        scope: 'dashboard'
       })
     );
   }
