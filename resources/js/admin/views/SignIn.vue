@@ -73,14 +73,9 @@ export default {
       this.$router.replace('/');
     },
     doSignIn() {
-      const { protocol, host } = window.location;
-      api.post(`${protocol}//${host}/oauth/token`, {
-        client_id: process.env.MIX_DASHBOARD_CLIENT,
-        client_secret: process.env.MIX_DASHBOARD_SECRET,
-        grant_type: 'password',
+      api.getToken('password', {
         username: this.form.username,
-        password: this.form.password,
-        scope: '*'
+        password: this.form.password
       })
         .then((response) => {
           const token = response.data;

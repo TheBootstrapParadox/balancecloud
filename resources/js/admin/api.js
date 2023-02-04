@@ -52,7 +52,20 @@ const api = {
   post: (url, body) => request.post(url, body),
   put: (url, body) => request.put(url, body),
   patch: (url, body) => request.patch(url, body),
-  delete: (url) => request.delete(url)
+  delete: (url) => request.delete(url),
+
+  getToken: (grantType, parameters) => {
+    const { protocol, host } = window.location;
+    return request.post(
+      `${protocol}//${host}/oauth/token`,
+      Object.assign(parameters, {
+        client_id: process.env.MIX_DASHBOARD_CLIENT,
+        client_secret: process.env.MIX_DASHBOARD_SECRET,
+        grant_type: grantType,
+        scope: '*'
+      })
+    );
+  }
 };
 
 export default api;
