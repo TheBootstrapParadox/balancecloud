@@ -25,6 +25,20 @@ class AuthServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->registerPolicies();
+
+        Passport::tokensCan([
+            'user' => 'Utilize the REST API',
+            'dashboard' => 'Access all Dashboard API resources',
+            'accounts' => 'Accounts access',
+            'users' => 'Users access',
+            'contact-us' => "Contact Us forms access",
+            'whats-new' => "What's New access",
+        ]);
+
+        Passport::setDefaultScope([
+            'user',
+        ]);
+
         Passport::routes();
         Passport::tokensExpireIn(now()->addMinutes(5));
         Passport::refreshTokensExpireIn(now()->addMonths(1));
