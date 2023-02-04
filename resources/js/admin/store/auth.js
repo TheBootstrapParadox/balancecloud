@@ -29,7 +29,6 @@ export default {
       commit('SetUser', user);
     },
     setToken({ commit }, token) {
-      console.debug('setting token');
       commit('SetToken', token);
     }
   },

@@ -1,152 +1,165 @@
 <template>
-  <main>
-    <el-row v-if="counts" class="top-counts">
-      <!-- Users Column -->
-      <el-col v-bind="topCounts">
-        <h2>Users</h2>
-        <el-row class="top-counts__table-row">
-          <el-col :span="12">
-            <strong>Total</strong>
-          </el-col>
-          <el-col :span="12">
-            {{ counts.users.total }}
-          </el-col>
-        </el-row>
-        <el-row
-          v-for="[type, count] in userRoleCounts"
-          :key="type"
-          class="top-counts__table-row"
-        >
-          <el-col :span="12">
-            <strong>{{ type }}</strong>
-          </el-col>
-          <el-col :span="12">
-            {{ count }}
-          </el-col>
-        </el-row>
-      </el-col>
+  <main class="my-5 mx-5">
+    <el-card class="mb-3">
+      <template #header>
+        <h1 class="text-primary">At a glance</h1>
+      </template>
 
-      <!-- Accounts Column -->
-      <el-col v-bind="topCounts">
-        <h2>Accounts</h2>
-        <el-row class="top-counts__table-row">
-          <el-col :span="12">
-            <strong>Total</strong>
-          </el-col>
-          <el-col :span="12">
-            {{ counts.accounts.total }}
-          </el-col>
-        </el-row>
-        <el-row
-          v-for="[type, count] in accountTypeCounts"
-          :key="type"
-          class="top-counts__table-row"
-        >
-          <el-col :span="12">
-            <strong># {{ type }}</strong>
-          </el-col>
-          <el-col :span="12">
-            {{ count }}
-          </el-col>
-        </el-row>
-      </el-col>
+      <el-row v-if="counts" class="top-counts">
+        <!-- Users Column -->
+        <el-col v-bind="topCounts">
+          <h2>Users</h2>
+          <el-row class="top-counts__table-row">
+            <el-col :span="12">
+              <strong>Total</strong>
+            </el-col>
+            <el-col :span="12">
+              {{ counts.users.total }}
+            </el-col>
+          </el-row>
+          <el-row
+            v-for="[type, count] in userRoleCounts"
+            :key="type"
+            class="top-counts__table-row"
+          >
+            <el-col :span="12">
+              <strong>{{ type }}</strong>
+            </el-col>
+            <el-col :span="12">
+              {{ count }}
+            </el-col>
+          </el-row>
+        </el-col>
 
-      <!-- Transactions Column -->
-      <el-col v-bind="topCounts">
-        <h2>Transactions</h2>
-        <el-row class="top-counts__table-row">
-          <el-col :span="12">
-            <strong>Total</strong>
-          </el-col>
-          <el-col :span="12">
-            {{ counts.transactions.total }}
-          </el-col>
-        </el-row>
-        <el-row
-          v-for="[type, count] in transactionTypeCounts"
-          :key="type"
-          class="top-counts__table-row"
-        >
-          <el-col :span="12">
-            <strong># {{ type }}</strong>
-          </el-col>
-          <el-col :span="12">
-            {{ count }}
-          </el-col>
-        </el-row>
-        <el-row class="top-counts__table-row">
-          <el-col :span="12">
-            <strong>Average # transactions Per User</strong>
-          </el-col>
-          <el-col :span="12">
-            {{ (counts.transactions.total / counts.users.total).toFixed(2) }}
-          </el-col>
-        </el-row>
-        <el-row
-          v-for="[type, count] in transactionTypeCounts"
-          :key="type"
-          class="top-counts__table-row"
-        >
-          <el-col :span="12">
-            <strong>Average # {{ type }} Per User</strong>
-          </el-col>
-          <el-col :span="12">
-            {{ (count / counts.users.total).toFixed(2) }}
-          </el-col>
-        </el-row>
-      </el-col>
-    </el-row>
+        <!-- Accounts Column -->
+        <el-col v-bind="topCounts">
+          <h2>Accounts</h2>
+          <el-row class="top-counts__table-row">
+            <el-col :span="12">
+              <strong>Total</strong>
+            </el-col>
+            <el-col :span="12">
+              {{ counts.accounts.total }}
+            </el-col>
+          </el-row>
+          <el-row
+            v-for="[type, count] in accountTypeCounts"
+            :key="type"
+            class="top-counts__table-row"
+          >
+            <el-col :span="12">
+              <strong># {{ type }}</strong>
+            </el-col>
+            <el-col :span="12">
+              {{ count }}
+            </el-col>
+          </el-row>
+        </el-col>
 
-    <el-row>
-      <el-col v-bind="chartCounts">
-        <chart
-          v-if="chartData.newUsersByMonth"
-          v-bind="chartData.newUsersByMonth"
-          height="320px"
-        />
-        <el-skeleton v-else />
-      </el-col>
-      <el-col v-bind="chartCounts">
-        <chart
-          v-if="chartData.transactionsByMonth"
-          v-bind="chartData.transactionsByMonth"
-          height="320px"
-        />
-        <el-skeleton v-else />
-      </el-col>
-      <el-col v-bind="chartCounts">
-        <chart
-          v-if="chartData.transactionsByDay"
-          v-bind="chartData.transactionsByDay"
-          height="320px"
-        />
-        <el-skeleton v-else />
-      </el-col>
-      <el-col v-bind="chartCounts">
-        <chart
-          v-if="chartData.dailyUsers"
-          v-bind="chartData.dailyUsers"
-          height="320px"
-        />
-        <el-skeleton v-else />
-      </el-col>
-      <el-col v-bind="chartCounts">
-        <chart
-          v-if="chartData.accountsPerUser"
-          v-bind="chartData.accountsPerUser"
-          height="320px"
-        />
-        <el-skeleton v-else />
-      </el-col>
-      <el-col v-bind="chartCounts">
-        <chart
-          v-if="chartData.transactionsByType"
-          v-bind="chartData.transactionsByType"
-          height="320px"
-        />
-        <el-skeleton v-else />
-      </el-col>
-    </el-row>
+        <!-- Transactions Column -->
+        <el-col v-bind="topCounts">
+          <h2>Transactions</h2>
+          <el-row class="top-counts__table-row">
+            <el-col :span="12">
+              <strong>Total</strong>
+            </el-col>
+            <el-col :span="12">
+              {{ counts.transactions.total }}
+            </el-col>
+          </el-row>
+          <el-row
+            v-for="[type, count] in transactionTypeCounts"
+            :key="type"
+            class="top-counts__table-row"
+          >
+            <el-col :span="12">
+              <strong># {{ type }}</strong>
+            </el-col>
+            <el-col :span="12">
+              {{ count }}
+            </el-col>
+          </el-row>
+          <el-row class="top-counts__table-row">
+            <el-col :span="12">
+              <strong>Average # transactions Per User</strong>
+            </el-col>
+            <el-col :span="12">
+              {{ (counts.transactions.total / counts.users.total).toFixed(2) }}
+            </el-col>
+          </el-row>
+          <el-row
+            v-for="[type, count] in transactionTypeCounts"
+            :key="type"
+            class="top-counts__table-row"
+          >
+            <el-col :span="12">
+              <strong>Average # {{ type }} Per User</strong>
+            </el-col>
+            <el-col :span="12">
+              {{ (count / counts.users.total).toFixed(2) }}
+            </el-col>
+          </el-row>
+        </el-col>
+      </el-row>
+    </el-card>
+
+    <el-card>
+      <template #header>
+        <h1 class="text-primary">Charts</h1>
+      </template>
+
+      <!-- Charts Row-->
+      <el-row class="mb-2">
+        <el-col v-bind="chartCounts">
+          <chart
+            v-if="chartData.newUsersByMonth"
+            v-bind="chartData.newUsersByMonth"
+            height="320px"
+          />
+          <el-skeleton v-else />
+        </el-col>
+        <el-col v-bind="chartCounts">
+          <chart
+            v-if="chartData.transactionsByMonth"
+            v-bind="chartData.transactionsByMonth"
+            height="320px"
+          />
+          <el-skeleton v-else />
+        </el-col>
+        <el-col v-bind="chartCounts">
+          <chart
+            v-if="chartData.transactionsByDay"
+            v-bind="chartData.transactionsByDay"
+            height="320px"
+          />
+          <el-skeleton v-else />
+        </el-col>
+        <el-col v-bind="chartCounts">
+          <chart
+            v-if="chartData.dailyUsers"
+            v-bind="chartData.dailyUsers"
+            height="320px"
+          />
+          <el-skeleton v-else />
+        </el-col>
+        <el-col v-bind="chartCounts">
+          <chart
+            v-if="chartData.accountsPerUser"
+            v-bind="chartData.accountsPerUser"
+            height="320px"
+          />
+          <el-skeleton v-else />
+        </el-col>
+        <el-col v-bind="chartCounts">
+          <chart
+            v-if="chartData.transactionsByType"
+            v-bind="chartData.transactionsByType"
+            height="320px"
+          />
+          <el-skeleton v-else />
+        </el-col>
+      </el-row>
+    </el-card>
   </main>
 </template>
 

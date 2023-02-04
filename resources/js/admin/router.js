@@ -3,20 +3,26 @@ import store from '@/admin/store/index.js';
 
 import Dashboard from '@/admin/views/Dashboard.vue';
 import SignIn from '@/admin/views/SignIn.vue';
+import SignOut from '@/admin/views/SignOut.vue';
+import NotFound from '@/admin/views/NotFound.vue';
 
 const router = createRouter({
   routes: [
     {
       path: '/',
-      redirect: '/dashboard'
-    },
-    {
-      path: '/dashboard',
       component: Dashboard
     },
     {
       path: '/signin',
       component: SignIn
+    },
+    {
+      path: '/signout',
+      component: SignOut
+    },
+    {
+      path: '/:pathMatch(.*)',
+      component: NotFound
     }
   ],
   history: createWebHashHistory()
@@ -25,7 +31,7 @@ const router = createRouter({
 router.beforeEach((to) => {
   const { getters } = store;
   if (!getters['auth/isAuthenticated']) {
-    if (to.path !== '/signin') {
+    if (!['/signin', '/signout'].includes(to.path)) {
       return {
         path: '/signin'
       };

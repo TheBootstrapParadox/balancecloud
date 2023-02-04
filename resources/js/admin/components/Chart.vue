@@ -1,4 +1,5 @@
 <template>
+  <h2 v-if="title" v-text="title" />
   <canvas :id="chartName" :style="style" />
 </template>
 
@@ -77,12 +78,12 @@ export default {
     },
     chartOptions() {
       return {
-        title: {
-          text: this.title ?? '',
-          fontFamily: '"Crete Round", "sans-serif"',
-          display: !!this.title,
-          position: 'top'
-        }
+        // title: {
+        //   text: this.title ?? '',
+        //   fontFamily: '"Crete Round", "sans-serif"',
+        //   display: !!this.title,
+        //   position: 'top'
+        // }
       };
     },
 

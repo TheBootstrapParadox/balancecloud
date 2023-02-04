@@ -62,9 +62,15 @@ export default {
   methods: {
     async getMeAndGoToDashboard() {
       const { data } = await api.get('me');
-      console.debug(data);
+      if (!data.roles.find((role) => role.name === 'admin' && role.isActive)) {
+        this.$alert('An error has occurred!', 'Uh oh!', {
+          type: 'error'
+        });
+        this.$router.replace('/signout');
+        return;
+      }
       this.$store.dispatch('auth/setUser', data);
-      this.$router.replace('/dashboard');
+      this.$router.replace('/');
     },
     doSignIn() {
       const { protocol, host } = window.location;

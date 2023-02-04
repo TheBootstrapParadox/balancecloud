@@ -9,8 +9,7 @@ const request = axios.create({
 request.interceptors.request.use((config) => {
   const token = store.getters['auth/token'];
   if (token?.accessToken) {
-    const { accessToken } = token;
-    config.headers.Authorization = `Bearer ${accessToken}`;
+    config.headers.Authorization = `Bearer ${token.accessToken}`;
   }
   config.headers.Accept = 'application/json';
   config.headers['Content-Type'] = 'application/json';
