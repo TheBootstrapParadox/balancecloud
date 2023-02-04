@@ -5,6 +5,8 @@ namespace App\Providers;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Laravel\Passport\Passport;
+use App\Models\PassportClient;
+use App\Observers\TokenObserver;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -27,7 +29,7 @@ class AuthServiceProvider extends ServiceProvider
         $this->registerPolicies();
 
         Passport::tokensCan([
-            'user' => 'Utilize the REST API',
+            'me' => 'Utilize the REST API',
             'dashboard' => 'Access all Dashboard API resources',
             'accounts' => 'Accounts access',
             'users' => 'Users access',
@@ -35,12 +37,11 @@ class AuthServiceProvider extends ServiceProvider
             'whats-new' => "What's New access",
         ]);
 
-        Passport::setDefaultScope([
-            'user',
-        ]);
+        Passport::useClientModel(PassportClient::class);
+        Passport::tokenModel()::observe(TokenObserver::class);
 
         Passport::routes();
-        Passport::tokensExpireIn(now()->addMinutes(5));
+        Passport::tokensExpireIn(now()->addMinutes(60));
         Passport::refreshTokensExpireIn(now()->addMonths(1));
         // Passport::personalAccessTokensExpireIn(now()->addMonths(6));
     }

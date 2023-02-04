@@ -26,7 +26,7 @@ class AccountsController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        return Account::create($request->input());
     }
 
     /**
@@ -37,7 +37,7 @@ class AccountsController extends Controller
      */
     public function show(Account $account)
     {
-        //
+        return $account;
     }
 
     /**
@@ -49,7 +49,7 @@ class AccountsController extends Controller
      */
     public function update(Request $request, Account $account)
     {
-        //
+
     }
 
     /**

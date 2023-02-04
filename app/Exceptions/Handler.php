@@ -7,6 +7,7 @@ use Log;
 use Throwable;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Response;
+use Laravel\Passport\Exceptions\OAuthServerException;
 
 
 class Handler extends ExceptionHandler
@@ -66,25 +67,24 @@ class Handler extends ExceptionHandler
             return $this->unauthenticated($request, $exception);
         } else if ($exception instanceof \Illuminate\Validation\ValidationException) {
             return $this->convertValidationExceptionToResponse($exception, $request);
-        } else if ($exception instanceof \Laravel\Passport\Exceptions\OAuthServerException) {
+        } else if ($exception instanceof OAuthServerException) {
             return $this->customOauthServerException($exception);
         } else {
             return $this->customApiResponse($exception);
         }
     }
 
-    private function customOauthServerException($exception)
+    private function customOauthServerException(OAuthServerException $exception)
     {
         return response()->json(
             [
                 'message' => "The username/password provided did not match any active user.",
-                'status' => 400,
+                'status' => Response::HTTP_UNAUTHORIZED,
                 'error' => $exception->getMessage()
             ],
         )->setStatusCode(
             Response::HTTP_BAD_REQUEST,
             "What do you think you're doing???"
-            // Response::$statusTexts[Response::HTTP_BAD_REQUEST]
         );
     }
 

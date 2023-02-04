@@ -2,8 +2,8 @@
 import { decodeJwt } from 'jose';
 import api from '@/admin/api.js';
 
-const REFRESH_TOKEN_THRESHOLD = 90;
-const REFRESH_TOKEN_TIMEOUT = 30;
+const REFRESH_TOKEN_THRESHOLD = 30;
+const REFRESH_TOKEN_TIMEOUT = 10;
 
 export default {
   namespaced: true,

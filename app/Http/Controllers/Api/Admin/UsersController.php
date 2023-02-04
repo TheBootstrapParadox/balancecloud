@@ -15,7 +15,7 @@ class UsersController extends Controller
     // $this->middleware('role:admin')->only(['index','show','update','destroy']);
     }
 
-    public function index()
+    public function index(Request $request)
     {
         return User::orderBy('username')->get();
     }

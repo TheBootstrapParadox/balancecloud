@@ -47,13 +47,13 @@ Route::prefix('/v1')
                         Route::get('dailyusers', [DashboardController::class, 'getDailyUsers']);
                         Route::get('accountsperuser', [DashboardController::class, 'getAccountsPerUser']);
                         Route::get('transactionsbytype', [DashboardController::class, 'getTransactionsByType']);
-
-                        Route::resource('accounts', AccountsController::class);
-                        Route::resource('contact-us', ContactUsController::class);
-                        Route::resource('transactions', TransactionsController::class);
-                        Route::resource('users', UsersController::class);
-                        Route::resource('whatsnew', WhatsNewController::class);
                     });
+
+                    Route::resource('accounts', AccountsController::class);
+                    Route::resource('contact-us', ContactUsController::class);
+                    Route::resource('transactions', TransactionsController::class);
+                    Route::resource('users', UsersController::class);
+                    Route::resource('whatsnew', WhatsNewController::class);
                 });
             });
         });
