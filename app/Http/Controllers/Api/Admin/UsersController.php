@@ -17,7 +17,9 @@ class UsersController extends Controller
 
     public function index(Request $request)
     {
-        return User::orderBy('username')->get();
+        return User::orderBy('username')
+            ->get()
+            ->makeVisible('created_at');
     }
 
     public function store(Request $request)

@@ -129,6 +129,7 @@ class Handler extends ExceptionHandler
                 // } else {
                   $response['message'] = 'Whoops, looks like something terribly went wrong.';
                   $response['error'] = $exception->getMessage();
+                  $response['status'] = $status_code;
                 // }
                 break;
         }
