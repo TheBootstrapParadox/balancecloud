@@ -29,11 +29,13 @@ class AdController extends Controller
     public function index(Request $request)
     {
         Log::debug($request->all());
-        // $user = User::findOrFail($request->user_id);
-        Reward::create([
-            'user_id' => $request->user_id,
-            'payload' => $request
-        ]);
+        $user = User::findOrFail($request->user_id);
+        if (!$user->hasRole('admin')) {
+            Reward::create([
+                'user_id' => $user->id,
+                'payload' => $request->all()
+            ]);
+        }
         return ['message' => 'success'];
     }
 }

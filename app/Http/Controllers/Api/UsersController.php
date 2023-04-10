@@ -53,7 +53,7 @@ class UsersController extends Controller
   public function store(Request $request)
   {
     $validated = $request->validate([
-      'email' => 'required|unique:users,email|email',
+      'username' => 'required|unique:users',
       'password' => 'required'
     ]);
     $user = $request->all();
@@ -107,6 +107,15 @@ class UsersController extends Controller
     }
 
     return $user;
+  }
+
+  /**
+  * Delete current user
+  */
+  public function deleteMe(Request $request) {
+    $user = User::with(['accounts','roles'])->find($request->user()->id);
+
+    return $user->delete() ? response(null, 204) : abort(500, "There was an error deleting this user.");
   }
 
   /**
