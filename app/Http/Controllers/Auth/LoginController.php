@@ -22,6 +22,8 @@ class LoginController extends Controller
 
     use AuthenticatesUsers;
 
+    protected $redirectTo = '/home';
+
     public function username()
     {
         return 'username';
@@ -32,16 +34,18 @@ class LoginController extends Controller
      *
      * @var string
      */
-     public function redirectTo() {
-         $roles = Auth::user()->roles->map(function($role) {
-           return $role->name;
-         });
-         Log::debug($roles);
-         if (in_array('admin',$roles->toArray())) {
-           return '/dashboard';
-         } else {
-           return '/home';
-         }
+    public function redirectTo() {
+        $roles = Auth::user()->roles->map(function($role) {
+            return $role->name;
+        });
+        Log::debug('redirecting to . . . . ');
+        Log::debug($roles);
+        if (in_array('admin',$roles->toArray())) {
+            Log::debug('dashboard');
+            return '/dashboard';
+        }
+        Log::debug('home');
+        return '/home';
      }
 
     /**

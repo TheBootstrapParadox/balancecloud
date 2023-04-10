@@ -3,8 +3,10 @@
 namespace App\Exceptions;
 
 use Exception;
+use Illuminate\Http\Response;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
-class InvalidUserException extends Exception
+class InvalidUserException extends Exception implements HttpExceptionInterface
 {
 
     private $id;
@@ -41,9 +43,13 @@ class InvalidUserException extends Exception
         if ($this->username) return ['username'=>$this->username];
         if ($this->email) return ['email'=>$this->email];
     }
-    
-    public function getStatusCode()
+
+    public function getStatusCode(): int
     {
         return Response::HTTP_NOT_FOUND;
+    }
+
+    public function getHeaders(): array {
+        return [];
     }
 }

@@ -20,24 +20,18 @@ Auth::routes();
 Route::middleware('log_ip')->group(function() {
   Route::view('/','splash');
   Route::get('/home', 'HomeController@index')->name('home');
-  
+
   Route::get('/contact-us', [ContactUsController::class, 'getIndex'])->name('contact-us');
   Route::post('/contact-us', [ContactUsController::class, 'postIndex']);
-  
+
   Route::view('/privacy','privacy_policy')->name('privacy');
   Route::view('/terms','terms')->name('terms');
-  
+
   Route::middleware(['auth'])->group(function() {
     Route::resource('multiple-transactions', 'AddMultipleTransactionsController');
   });
 });
 
-Route::prefix('dashboard')->name('dashboard.')->middleware(['auth','role:admin'])->group(function() {
+Route::prefix('dashboard')->name('dashboard.')->group(function() {
   Route::get('/', 'Admin\DashboardController@index')->name('index');
-  Route::get('/update-balances', 'Admin\DashboardController@getActionUpdateBalances')->name('update-balances');
-  Route::resource('users', 'Admin\UsersController');
-  Route::resource('accounts', 'Admin\AccountsController');
-  Route::resource('transactions', 'Admin\TransactionsController');
-  Route::resource('contact-forms', 'Admin\ContactFormsController');
-  Route::resource('whats-new', 'Admin\WhatsNewController');
 });

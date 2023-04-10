@@ -7,14 +7,14 @@ use Illuminate\Console\Command;
 
 use Hash;
 
-class ChangePassword extends Command
+class ChangePasswordCommand extends Command
 {
     /**
      * The name and signature of the console command.
      *
      * @var string
      */
-    protected $signature = "balance:change-password {email : User EMAIL is expected} {new-password? : New Password}";
+    protected $signature = "balance:change-password {username : Username} {new-password? : New Password}";
 
     /**
      * The console command description.
@@ -40,7 +40,7 @@ class ChangePassword extends Command
      */
     public function handle()
     {
-        $user = User::where('email',$this->argument('email'))->first();
+        $user = User::where('username',$this->argument('username'))->first();
         $password = $this->argument('new-password');
         if ($user) {
             if ($password == null) {
@@ -51,8 +51,8 @@ class ChangePassword extends Command
                 return 1;
               }
             }
-            $this->info($user->email);
-            if ($this->confirm('Are you sure you want to change the password for ' . $user->email . '?')) {
+            $this->info($user->username);
+            if ($this->confirm('Are you sure you want to change the password for ' . $user->username . '?')) {
                 $user->password = Hash::make($password);
                 $user->save();
                 $this->info("Password changed");
