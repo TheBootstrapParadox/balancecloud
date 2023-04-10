@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use Closure;
+use Log, Closure;
 
 class CheckRole
 {
@@ -16,6 +16,7 @@ class CheckRole
      */
     public function handle($request, Closure $next, $role)
     {
+        Log::debug($role);
         if (! $request->user()->hasRole($role)) {
             return abort(403, "Forbidden");
         }

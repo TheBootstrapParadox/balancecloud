@@ -10,7 +10,7 @@
                 {{-- <div class="card-body"> --}}
 
                     <p>
-                      If you're looking for the mobile app, please <a href="https://app.balancecloud.app/#/signin" target="_blank">click here</a>.
+                      If you're looking for BalanceCloud, please <a href="https://app.balancecloud.app/#/signin" target="_blank">click here</a>.
                     </p>
                     <form id="login" method="POST" action="{{ route('login') }}">
                         @csrf

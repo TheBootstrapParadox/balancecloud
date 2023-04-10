@@ -9,17 +9,28 @@ $font-size-base: 0.9rem;
 $line-height-base: 1.6;
 
 // Colors
-$blue: #3490dc;
-$indigo: #6574cd;
-$purple: #9561e2;
-$pink: #f66D9b;
-$red: #e3342f;
-$orange: #f6993f;
-$yellow: #ffed4a;
-$green: #38c172;
-$teal: #4dc0b5;
-$cyan: #6cb2eb;
+$primary-color   : #0A7F01;
+$secondary-color : #26A69A;
+$accent-color    : #9C27B0;
+
+$dark-color      : #1D1D1D;
+
+$positive-color  : #9561e2;
+$negative-color  : #e3342f;
+$info-color      : #979797;
+$warning-color   : #f6993f;
 
 // App Colors
 
 $app-green: #0A7F01;
+
+:root {
+    --primary-color    : #{$primary-color};
+    --secondary-color  : #{$secondary-color};
+    --accent-color     : #{$accent-color};
+    --dark-color       : #{$dark-color};
+    --positive-color   : #{$positive-color};
+    --negative-color   : #{$negative-color};
+    --info-color       : #{$info-color};
+    --warning-color    : #{$warning-color};
+}
