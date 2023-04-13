@@ -100,4 +100,9 @@ return [
         ],
     ],
 
+    'token_expirations' => [
+        'access_token' => env('ACCESS_TOKEN_EXPIRATION', 60), // minutes
+        'refresh_token' => env('REFRESH_TOKEN_EXPIRATION', 1), // months
+    ]
+
 ];
