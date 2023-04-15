@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\TransactionNamesController;
 use App\Http\Controllers\Api\UsersController;
 use App\Http\Controllers\Api\WhatsNewController;
 use App\Http\Controllers\Api\Auth\RegisterController;
+use App\Http\Controllers\Api\Auth\ChangePasswordController;
 use App\Http\Controllers\Api\Auth\ForgotPasswordController;
 
 /*
@@ -61,6 +62,11 @@ Route::prefix('/v1')->middleware('api')->middleware('log_ip')->group(function ()
             'accounts.transaction-totals' => TransactionTotalsController::class,
         ]);
 
+        Route::resource(
+            'password',
+            ChangePasswordController::class,
+            ['only' => ['index','update']]
+        );
         Route::post('multiple-transactions', [MultipleTransactionsController::class, 'storeMultiple']);
         Route::get('settings',[SettingsController::class, 'index']);
         Route::get('settings/{key}',[SettingsController::class, 'show']);
