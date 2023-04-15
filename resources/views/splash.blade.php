@@ -37,7 +37,7 @@ $page_class = "full-screen splash";
             lights on, so to speak.
           </p>
           <p>
-            Give it a spin on your mobile device. Download the app or sign up at
+            Give it a spin on your mobile device. Download the app or sign up (for a limited time) at
             <a href="https://app.balancecloud.app/?#/signup" target="_blank">app.balancecloud.app</a>!
             There's no cost to you.
           </p>

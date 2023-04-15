@@ -30,8 +30,9 @@ class LogIpAddress
             return $next($request);
         }
 
+
         $user_agent = UserAgent::firstOrCreate([
-            'user_agent' => $request->header('user-agent'),
+            'user_agent' => $request->header('user-agent') ?? 'null'
         ]);
 
         $ip = IpAddress::firstOrCreate([
@@ -53,7 +54,7 @@ class LogIpAddress
         $loc = IpLocation::firstOrNew([
             'ip_id' => $ip->id
         ]);
-        
+
         if (!$loc->id) {
             Log::debug("No Location retrieved for current IP: {$ip->ip}");
             $env = env('IPAPI_KEY');

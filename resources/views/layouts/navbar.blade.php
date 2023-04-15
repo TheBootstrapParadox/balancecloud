@@ -14,11 +14,11 @@
                   <a class="nav-link" href="{{ route('home') }}">Home</a>
               </li> --}}
               @if(Auth::check())
-                <li class="nav-item">
+                {{-- <li class="nav-item">
                     <a class="nav-link" href="{{ route('multiple-transactions.index') }}">Add multiple transactions</a>
-                </li>
+                </li> --}}
               @endif
-              @role('admin')
+              {{-- @role('admin')
                 <li class="nav-item">
                   <a class="nav-link" href="{{ route('dashboard.index') }}">Dashboard</a>
                 </li>
@@ -37,11 +37,11 @@
                 <li class="nav-item">
                   <a class="nav-link" href="{{ route('dashboard.contact-forms.index') }}">Contact Requests</a>
                 </li>
-              @else
+              @else --}}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ route('contact-us') }}">Contact Us</a>
                 </li>
-              @endrole
+              {{-- @endrole --}}
             </ul>
 
             <!-- Right Side Of Navbar -->
@@ -61,7 +61,7 @@
                 @else
                     <li class="nav-item dropdown">
                         <a id="navbarDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
-                            {{ Auth::user()->name }} <span class="caret"></span>
+                            {{ Auth::user()->name ?? Auth::user()->username }} <span class="caret"></span>
                         </a>
 
                         <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdown">

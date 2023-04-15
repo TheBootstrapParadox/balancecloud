@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\TransactionNamesController;
 use App\Http\Controllers\Api\UsersController;
 use App\Http\Controllers\Api\WhatsNewController;
 use App\Http\Controllers\Api\Auth\RegisterController;
+use App\Http\Controllers\Api\Auth\ForgotPasswordController;
 
 /*
 |--------------------------------------------------------------------------
@@ -35,6 +36,7 @@ Route::prefix('/v1')->middleware('api')->middleware('log_ip')->group(function ()
     Route::get('/new', [WhatsNewController::class, 'index'])->name('whatsNew');
     Route::post('register', [RegisterController::class, 'create']);
     Route::post('authenticate', [ApiTokenController::class, 'authenticateUser']);
+    Route::post('forgotpassword', [ForgotPasswordController::class, 'create']);
 
     Route::get('adcallback',[AdController::class, 'index']);
 

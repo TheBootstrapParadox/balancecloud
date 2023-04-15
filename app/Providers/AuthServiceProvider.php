@@ -35,13 +35,14 @@ class AuthServiceProvider extends ServiceProvider
             'users' => 'Users access',
             'contact-us' => "Contact Us forms access",
             'whats-new' => "What's New access",
+            '*' => 'Do pretty much anything, but this is a legacy scope'
         ]);
 
         Passport::useClientModel(PassportClient::class);
         Passport::tokenModel()::observe(TokenObserver::class);
 
         Passport::routes();
-        Passport::tokensExpireIn(now()->addDays(config('auth.token_expirations.access_token')));
+        Passport::tokensExpireIn(now()->addMinutes(config('auth.token_expirations.access_token')));
         Passport::refreshTokensExpireIn(now()->addMonths(config('auth.token_expirations.refresh_token')));
         // Passport::personalAccessTokensExpireIn(now()->addMonths(6));
     }

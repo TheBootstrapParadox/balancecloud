@@ -18,20 +18,6 @@
                       You are logged in!
                     </p>
                     <p>
-                      I understand this may be confusing for you. We have not planned for visitors in our &Alpha;lph&alpha; stage yet, and many items like:
-                    </p>
-
-                    <ul>
-                      <li>navigation</li>
-                      <li>basic functionality</li>
-                      <li>responsive design for use on a phone, tablet, and browser</li>
-                    </ul>
-
-                    <p>
-                      are still incomplete.
-                    </p>
-
-                    <p>
                       If you are looking for the mobile web app, please <a href="https://app.balancecloud.app/" target="_blank">click here</a>.
                     </p>
                     <p>
