@@ -60,7 +60,7 @@ class ChangePasswordCommand extends Command
                 $this->line("Password not changed");
             }
         } else {
-            $this->error($this->argument('email') . ' not found');
+            $this->error($this->argument('username') . ' not found');
         }
     }
 }

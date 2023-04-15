@@ -27,6 +27,7 @@ return [
         'GET',
         'OPTIONS',
         'PUT',
+        'PATCH',
         'DELETE',
     ],
 
@@ -65,5 +66,5 @@ return [
     'max_age' => 0,
 
     'supports_credentials' => false,
-    
+
 ];
