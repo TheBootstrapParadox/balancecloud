@@ -80,6 +80,23 @@ class UsersController extends Controller
   */
   public function update(Request $request, User $user)
   {
+    switch($request->method()) {
+        case 'PUT':
+            $user->name = $request->name;
+            $user->email = $request->email;
+            $user->save();
+            break;
+        case 'PATCH':
+            foreach($request->all() as $key => $value) {
+                if ($key == 'username' || $key == 'password') {
+                    //continue;
+                } else {
+                    Log::info($key . ' = ' . $value);
+                    $user->update([$key => $value]);
+                }
+            }
+            break;
+    }
     return $user;
   }
 
@@ -123,11 +140,10 @@ class UsersController extends Controller
    */
   public function updateCurrentUser(Request $request, AccountsService $accounts_service) {
     $user = $request->user();
-    if ($request->input('username')) $user->username = $request->input('username');
-    if ($request->input('name')) $user->name = $request->input('name');
-    if ($request->input('email')) $user->email = $request->input('email');
+    if ($request->has('name')) $user->name = $request->input('name');
+    if ($request->has('email')) $user->email = $request->input('email');
+    if ($request->has('username')) abort (400, 'Cannot change username');
     $user->save();
-    $accounts = $accounts_service->fetchAllAccountsForUser($request, $user->id);
     return $user;
   }
 }
