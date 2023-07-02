@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\RewardsController;
 use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\TransactionsController;
 use App\Http\Controllers\Api\TransactionNamesController;
+use App\Http\Controllers\Api\TransactionTotalsController;
 use App\Http\Controllers\Api\UsersController;
 use App\Http\Controllers\Api\WhatsNewController;
 use App\Http\Controllers\Api\Auth\RegisterController;
