@@ -2,20 +2,11 @@
 
 namespace App\Models;
 
+use App\Traits\HasUuid;
 use Illuminate\Database\Eloquent\Model;
-
-use Uuid;
-
 
 class TransactionRepeat extends Model
 {
-  public $incrementing = false;
-  // Set default uuid when creating a user
-  public static function boot() {
-     parent::boot();
-
-     static::creating(function ($instance) {
-        $instance->id = Uuid::generate()->string;
-     });
-  }
+    use HasUuid;
+    public $incrementing = false;
 }

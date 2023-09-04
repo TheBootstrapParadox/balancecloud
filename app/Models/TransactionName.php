@@ -2,28 +2,17 @@
 
 namespace App\Models;
 
+use App\Traits\HasUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-use Uuid;
-
-
 class TransactionName extends Model
 {
-  use SoftDeletes;
+  use HasUuid, SoftDeletes;
   public $incrementing = false;
   protected $fillable = ['name','user_id'];
   protected $hidden = ['user_id','created_at','updated_at','deleted_at'];
   protected $dates = ['deleted_at'];
-
-  // Set default uuid when creating a Transaction Note
-  public static function boot() {
-     parent::boot();
-
-     static::creating(function ($instance) {
-        $instance->id = Uuid::generate()->string;
-     });
-  }
 
   // Relationships
   public function transactions() {

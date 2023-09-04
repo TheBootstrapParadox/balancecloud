@@ -10,6 +10,8 @@ use App\Services\AccountsService;
 
 use Illuminate\Http\Request;
 
+use Illuminate\Support\Facades\Log;
+
 class UsersController extends Controller
 {
 

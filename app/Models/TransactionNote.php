@@ -2,27 +2,20 @@
 
 namespace App\Models;
 
+use App\Traits\HasUuid;
 use Illuminate\Database\Eloquent\Model;
-
-use Uuid;
 
 class TransactionNote extends Model
 {
-  public $incrementing = false;
-  protected $fillable = ['transaction_id', 'note'];
-  protected $hidden = ['transaction_id','created_at','updated_at','deleted_at'];
-  protected $attributes = [
-    'note' => '',
-  ];
 
-  // Set default uuid when creating a user
-  public static function boot() {
-     parent::boot();
+    use HasUuid;
 
-     static::creating(function ($instance) {
-        $instance->id = Uuid::generate()->string;
-     });
-  }
+    public $incrementing = false;
+    protected $fillable = ['transaction_id', 'note'];
+    protected $hidden = ['transaction_id', 'created_at', 'updated_at', 'deleted_at'];
+    protected $attributes = [
+        'note' => '',
+    ];
 
-  // Relationships
+    // Relationships
 }

@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\HasUuid;
 use Illuminate\Database\Eloquent\Model;
 
-use Uuid;
 
 class CurrentBalance extends Model
 {
+    use HasUuid;
+
     public $incrementing = false;
     protected $fillable = ['account_id', 'amount', 'future_amount'];
     protected $hidden = ['id', 'created_at','updated_at','deleted_at'];
@@ -16,12 +18,4 @@ class CurrentBalance extends Model
       'future_amount' => 0,
     ];
 
-    // Set default uuid when creating a user
-    public static function boot() {
-       parent::boot();
-
-       static::creating(function ($instance) {
-          $instance->id = Uuid::generate()->string;
-       });
-    }
 }
