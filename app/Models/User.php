@@ -2,18 +2,20 @@
 
 namespace App\Models;
 
+use App\Traits\HasUuid;
+
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Passport\HasApiTokens;
 
-use Uuid;
 use Carbon\Carbon;
 
 class User extends Authenticatable
 {
-  use HasApiTokens,Notifiable,SoftDeletes;
+  use HasUuid, HasFactory, HasApiTokens, Notifiable, SoftDeletes;
 
   public $incrementing = false;
 
@@ -26,15 +28,6 @@ class User extends Authenticatable
   ];
 
   protected $dates = ['deleted_at'];
-
-  // Set default uuid when creating a user
-  public static function boot() {
-     parent::boot();
-
-     static::creating(function ($instance) {
-        $instance->id = Uuid::generate()->string;
-     });
-  }
 
   public function findForPassport($identifier)
   {

@@ -3,9 +3,7 @@
 namespace App\Observers;
 
 use App\Models\Transaction;
-
-use BalanceService;
-use Log;
+use App\Services\BalanceService;
 
 class TransactionObserver
 {

@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use App\Exceptions\InvalidUserException;
+use App\Models\User;
+
 class UserService
 {
     public function deleteUserById(string $id) {
