@@ -102,5 +102,20 @@ class WhatsNewSeeder extends Seeder
     $a->created_at = '2022-12-31 00:00:00';
     $a->save();
 
+    $a = WhatsNew::firstOrCreate([
+      'version' => 'pwa-2.5.0',
+      'version_type' => 'client',
+      'updates' => <<<EOS
+        **Happy New Year! BalanceCloud is now a web app!**
+        * Native app updates will no longer be provided but you can always use BalanceCloud on the web! Enter *app.balancecloud.app* into your Chrome or Safari browser and then Add it to your homescreen for  the same experience, without the bloat of a native iOS or Android app!
+        * Also, the Transaction Totals view is working again.
+
+      EOS
+    ]);
+    $a->created_at = '2024-01-01 00:00:00';
+    $a->save();
+
+
+
   }
 }

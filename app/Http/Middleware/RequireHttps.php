@@ -8,7 +8,7 @@ class RequireHttps
 {
     public function handle($request, Closure $next, $guard = null)
     {
-        if (!$request->secure() ) {
+        if (!env('APP_DEBUG') && !$request->secure() ) {
             return abort(418, "This API does not allow non-secure requests.");
         }
 
