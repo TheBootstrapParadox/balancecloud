@@ -76,7 +76,7 @@ class TransactionTotalsController extends Controller
                         }
                     ), 2)
                 ];
-            })->sortBy('amount')->values())
+            })->sortByDesc('amount')->values())
                 ->header('x-earliest-transaction', $earliest_transaction->transaction_date)
                 ->header('x-latest-transaction', $latest_transaction->transaction_date);
     }
