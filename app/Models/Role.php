@@ -8,11 +8,11 @@ class Role extends Model
 {
   protected $fillable = ['name'];
   protected $hidden = [
-      'created_at','updated_at', 'pivot'
+      'created_at','updated_at', 'pivot', 'allowed_scope',
   ];
 
   protected $casts = [
-    'isActive' => 'boolean'
+    'isActive' => 'boolean',
   ];
 
   public function users() {
