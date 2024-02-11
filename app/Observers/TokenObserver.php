@@ -2,7 +2,7 @@
 
 namespace App\Observers;
 
-use Laravel\Passport\Token;
+use App\Models\Passport\Token;
 use App\Exceptions\InvalidScopeException;
 
 class TokenObserver

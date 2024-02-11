@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\Passport;
 
 use Laravel\Passport\Client as LaravelPassportClient;
 
-class PassportClient extends LaravelPassportClient
+class Client extends LaravelPassportClient
 {
     public function __construct(array $attributes = [])
     {
