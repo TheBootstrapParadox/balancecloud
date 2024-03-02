@@ -59,10 +59,10 @@ const api = {
     return request.post(
       `${protocol}//${host}/oauth/token`,
       Object.assign(parameters, {
-        client_id: process.env.MIX_DASHBOARD_CLIENT,
+        client_id: Number(process.env.MIX_DASHBOARD_CLIENT),
         client_secret: process.env.MIX_DASHBOARD_SECRET,
         grant_type: grantType,
-        scope: 'dashboard'
+        scope: ['dashboard']
       })
     );
   }

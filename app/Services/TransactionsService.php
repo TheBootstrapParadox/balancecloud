@@ -84,7 +84,7 @@ class TransactionsService
 
     public function updateTransaction(Transaction $transaction, $updated_transaction)
     {
-        if (array_key_exists('notes', $updated_transaction)) {
+        if (array_key_exists('notes', $updated_transaction) && $updated_transaction['notes']) {
             $notes = $updated_transaction['notes'];
             $notes['transaction_id'] = $updated_transaction['id'];
             unset($updated_transaction['notes']);

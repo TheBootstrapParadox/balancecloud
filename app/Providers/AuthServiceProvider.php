@@ -5,7 +5,8 @@ namespace App\Providers;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Laravel\Passport\Passport;
-use App\Models\PassportClient;
+use App\Models\Passport\Token;
+use App\Models\Passport\Client;
 use App\Observers\TokenObserver;
 
 class AuthServiceProvider extends ServiceProvider
@@ -31,14 +32,15 @@ class AuthServiceProvider extends ServiceProvider
         Passport::tokensCan([
             'me' => 'Utilize the REST API',
             'dashboard' => 'Access all Dashboard API resources',
-            'accounts' => 'Accounts access',
-            'users' => 'Users access',
-            'contact-us' => "Contact Us forms access",
-            'whats-new' => "What's New access",
-            '*' => 'Do pretty much anything, but this is a legacy scope'
+            'accounts' => 'Access all Accounts',
+            'users' => 'Access all Users',
+            'contact-us' => "Access all Contact Us form entries",
+            'whats-new' => "Read write What's New",
+            '*' => 'Do pretty much anything, but this is a legacy scope',
         ]);
 
-        Passport::useClientModel(PassportClient::class);
+        Passport::useTokenModel(Token::class);
+        Passport::useClientModel(Client::class);
         Passport::tokenModel()::observe(TokenObserver::class);
 
         Passport::routes();
