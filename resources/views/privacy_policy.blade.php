@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Privacy Policy')
 @section('content')
-  <div class="container">
+  <div class="container mt-5">
     <div class="row mb-5">
       <div class="col-sm-12">
         <h2 class="card-title">Privacy Policy</h2>

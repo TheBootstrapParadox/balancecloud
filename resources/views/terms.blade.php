@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Terms & Conditions of Use')
 @section('content')
-  <div class="container">
+  <div class="container mt-5">
       <div class="row mb-5">
         <div class="col-sm-12">
           <h2>Terms &amp; Conditions of Use</h2>

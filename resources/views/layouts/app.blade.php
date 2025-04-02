@@ -6,14 +6,14 @@
 
     {{-- <link rel="stylesheet" href="https://unpkg.com/bootstrap-material-design@4.1.1/dist/css/bootstrap-material-design.min.css" integrity="sha384-wXznGJNEXNG1NFsbm0ugrLFMQPWswR3lds2VeinahP8N0zJw9VWSopbjv2x7WCvX" crossorigin="anonymous"> --}}
     {{-- <meta name="csrf-token" content="{{ csrf_token() }}"> --}}
-    <title>@yield('title', 'Balance Your Checkbook like the old days!') | {{ config('app.name', 'Site') }}</title>
+    <title>@yield('title', 'Your Money. Your Data. Your Control.') | {{ config('app.name', 'Site') }}</title>
     <link href="{{ asset('/css/app.css') }}" rel="stylesheet">
     @stack('css')
 </head>
 <body class="{{ isset($page_class) ? $page_class : "home"}}">
     <div id="app">
         @include('layouts.navbar')
-        <main class="py-5 mb-5">
+        <main>
             @yield('content')
         </main>
     </div>
