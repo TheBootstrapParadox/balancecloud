@@ -33,7 +33,7 @@ use App\Http\Controllers\Api\Auth\ForgotPasswordController;
 |
 */
 
-Route::prefix('/v1')->middleware('api')->middleware('log_ip')->group(function () {
+Route::prefix('/v1')->middleware(['api','log_ip'])->name('api.')->group(function () {
     Route::get('/', [ApiIndexController::class, 'index']);
     Route::get('/new', [WhatsNewController::class, 'index'])->name('whatsNew');
     Route::post('register', [RegisterController::class, 'create']);

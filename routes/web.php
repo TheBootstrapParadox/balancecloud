@@ -19,8 +19,8 @@ use App\Http\Controllers\ContactUsController;
 Auth::routes();
 Route::middleware('log_ip')->group(function() {
   Route::view('/','splash');
-  Route::get('/home', 'HomeController@index')->name('home');
-  Route::get('/yourpasswordhasbeenreset', 'HomeController@yourPasswordHasBeenReset');
+  Route::get('/home', [HomeController::class, 'index'])->name('home');
+  Route::get('/yourpasswordhasbeenreset', [HomeController::class, 'yourPasswordHasBeenReset']);
 
   Route::get('/contact-us', [ContactUsController::class, 'getIndex'])->name('contact-us');
   Route::post('/contact-us', [ContactUsController::class, 'postIndex']);
