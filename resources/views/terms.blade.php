@@ -1,10 +1,10 @@
 @extends('layouts.app')
-@section('title', 'Terms & Conditions')
+@section('title', 'Terms & Conditions of Use')
 @section('content')
   <div class="container">
       <div class="row mb-5">
-        <div class="col-xs-12">
-          <h2>Terms &amp; Conditions</h2>
+        <div class="col-sm-12">
+          <h2>Terms &amp; Conditions of Use</h2>
           <p>Welcome to <span class="site-name">BalanceCloud</span>!</p>
 
           <p>These terms and conditions outline the rules and regulations for the use of the <span class="site-name">BalanceCloud</span> Website, located at <a href="https://balancecloud.app">https://balancecloud.app</a>, and the <span class="site-name">BalanceCloud</span> Web Application, located at <a href="https://app.balancecloud.app" target="_blank">https://app.balancecloud.app</a>.</p>
@@ -100,7 +100,7 @@
 
           <h5><strong>Your Privacy</strong></h5>
 
-          <p>Please read Privacy Policy</p>
+          <p>Your privacy is covered under the <a href="{{ route('privacy') }}">Privacy Policy</a>.</p>
 
           <h5><strong>Reservation of Rights</strong></h5>
 
@@ -132,6 +132,7 @@
           <p > Our Terms and Conditions were created with the help of the <a href="https://www.termsandconditionsgenerator.com">Terms And Conditions Generator</a> and the <a href="https://www.privacypolicyonline.com/terms-conditions-generator/">Free Terms &amp; Conditions Generator</a>.</p>
         </div>
       </div>
+      <div><pre>2025-04-02T124800-0400</pre></div>
   </div>
 
   <style>
