@@ -39,7 +39,7 @@
                 </div>
             </div>
             <div class="copyright">
-                <p>&copy; 2025 BalanceCloud. All rights reserved.</p>
+                <p>&copy; <?php echo date('Y'); ?> BalanceCloud. All rights reserved.</p>
             </div>
         </div>
     </footer>

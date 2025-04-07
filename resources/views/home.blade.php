@@ -1,30 +1,13 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container">
+<div class="container" style="height: 75vh;">
     <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">Dashboard</div>
-
-                <div class="card-body">
-                    @if (session('status'))
-                        <div class="alert alert-success" role="alert">
-                            {{ session('status') }}
-                        </div>
-                    @endif
-
-                    <p>
-                      You are logged in!
-                    </p>
-                    <p>
-                      If you are looking for the mobile web app, please <a href="https://app.balancecloud.app/" target="_blank">click here</a>.
-                    </p>
-                    <p>
-                      <strong>Warning</strong>: You may have to log in again.
-                    </p>
-                </div>
-            </div>
+        <div class="col-md-8 py-5">
+            <p class="flex justify-content-center">
+                <img src="{{ asset('/images/balancecloud.png') }}" alt="Logo" class="img-fluid" />
+                Click on <strong>Launch App</strong> above to launch BalanceCloud.
+            </p>
         </div>
     </div>
 </div>
