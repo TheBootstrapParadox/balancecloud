@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 
+use Cache;
 use Closure;
 use Log;
 
@@ -26,10 +27,8 @@ class LogIpAddress
      */
     public function handle(Request $request, Closure $next, $guard = null)
     {
-        if (in_array($request->ip(), ['127.0.0.1', '::1']))  {
-            return $next($request);
-        }
-
+        if (in_array($request->ip(), ['127.0.0.1', '::1'])) return $next($request);
+        if (Cache::has('ipapikeyerror')) return $next($request);
 
         $user_agent = UserAgent::firstOrCreate([
             'user_agent' => $request->header('user-agent') ?? 'null'
@@ -56,15 +55,22 @@ class LogIpAddress
         ]);
 
         if (!$loc->id) {
-            Log::debug("No Location retrieved for current IP: {$ip->ip}");
+            Log::debug("No Location exists for current IP {$ip->ip} - fetching from API");
             $env = env('IPAPI_KEY');
             $ipapi_uri = "https://api.ipapi.com/api/{$ip->ip}?access_key={$env}&hostname=1";
-            Log::debug($ipapi_uri);
+            // Log::debug($ipapi_uri);
             try {
                 $response = Http::get($ipapi_uri);
                 if ($response->ok()) {
                     $json = $response->json();
-                    Log::debug($response->body());
+                    if (!$json['success']) {
+                        Log::error("Error when parsing new IpLocation for {$ip->ip}: " . $json['error']['info']);
+                        if ($json['error']['code'] == 104) {
+                            Cache::put('ipapikeyerror', true, now()->addDays(1));
+                        }
+                        return $next($request);
+                    }
+                    // Log::debug($response->body());
                     IpGeolocation::firstOrCreate([
                         'geoname_id' => $json['location']['geoname_id'],
                         'zip' => $json['zip'],
@@ -80,7 +86,7 @@ class LogIpAddress
                 }
                 $loc->save();
             } catch (\Exception $e) {
-                Log::error('Error when parsing new IpLocation: ' . $e->getMessage());
+                Log::error("Error when parsing new IpLocation for {$ip->ip}: " . $e->getMessage());
             }
         }
         return $next($request);
