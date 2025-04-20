@@ -43,7 +43,6 @@ class AuthServiceProvider extends ServiceProvider
         Passport::useClientModel(Client::class);
         Passport::tokenModel()::observe(TokenObserver::class);
 
-        Passport::routes();
         Passport::tokensExpireIn(now()->addMinutes(config('auth.token_expirations.access_token')));
         Passport::refreshTokensExpireIn(now()->addMonths(config('auth.token_expirations.refresh_token')));
         // Passport::personalAccessTokensExpireIn(now()->addMonths(6));
