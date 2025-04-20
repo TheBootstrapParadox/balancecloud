@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Concerns\HasUuids;;
+use App\Traits\HasUuid as HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 class TransactionRepeat extends Model

@@ -16,12 +16,12 @@ class TransactionsService
     public function fetchAllTransactionsForUser($with, $search, $user_id)
     {
         $builder = WithHelper::build($with, Transaction::class)
-            // ->whereHas('account', function (Builder $query) use ($user_id) {
-            //     $query->where('owner_id', $user_id);
-            // })
+            ->whereHas('account', function (Builder $query) use ($user_id) {
+                $query->where('owner_id', $user_id);
+            })
             // Using a JOIN statement instead of whereHas for better performance:
-            ->join('accounts', 'transactions.account_id', '=', 'accounts.id')
-            ->where('accounts.owner_id', $user_id)
+            // ->join('accounts', 'transactions.account_id', '=', 'accounts.id')
+            // ->where('accounts.owner_id', $user_id)
             ->orderBy('transactions.transaction_date', 'DESC');
 
         foreach ($search as $key => $value) {
@@ -30,13 +30,16 @@ class TransactionsService
                     $builder->where('account_id', $value);
                     break;
                 case 'name':
-                    // Using a JOIN statement instead of whereHas for better performance:
-                    $builder->join('transaction_names', 'transactions.transaction_name_id', '=', 'transaction_names.id')
-                            ->where('transaction_names.name', 'like', "%{$value}%");
+                    if ($value) {
+                        $builder
+                            ->whereHas('transactionName', function ($query) use ($value) {
+                                return $query->where('name', 'like', "%{$value}%");
+                            });
+                        // Using a JOIN statement instead of whereHas for better performance:
+                        // ->join('transaction_names', 'transactions.transaction_name_id', '=', 'transaction_names.id')
+                        // ->where('transaction_names.name', 'like', "%{$value}%");
 
-                    // $builder->whereHas('transactionName', function ($query) use ($value) {
-                    //     return $query->where('name', 'like', "%{$value}%");
-                    // });
+                    }
                     break;
                 case 'cleared':
                 case 'show_cleared':
@@ -58,7 +61,6 @@ class TransactionsService
                     break;
             }
         }
-
         return $builder->get();
     }
 

@@ -60,6 +60,7 @@ class Handler extends ExceptionHandler
     {
         Log::debug("Exception of " . get_class($exception) . " thrown");
         if ($exception instanceof \Illuminate\Database\Eloquent\ModelNotFoundException) {
+            Log::debug($exception->getMessage());
             return $this->modelNotFoundException($exception);
         } else if ($exception instanceof \Illuminate\Http\Exception\HttpResponseException) {
             return $exception->getResponse();
@@ -83,7 +84,7 @@ class Handler extends ExceptionHandler
                 'error' => $exception->getMessage()
             ],
         )->setStatusCode(
-            Response::HTTP_BAD_REQUEST,
+            Response::HTTP_UNAUTHORIZED,
             "What do you think you're doing???"
         );
     }
