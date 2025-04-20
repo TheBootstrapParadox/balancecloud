@@ -11,10 +11,14 @@ const activeTab = ref(isAuthenticated.value ? route.path : 'signin');
 
 watch(() => route.path, (path) => {
   activeTab.value = path;
+}, {
+  immediate: true
 });
 
 watch(isAuthenticated, (val) => {
-  console.debug('isAuthenticated', val);
+  console.debug('isAuthenticated11', val);
+}, {
+  immediate: true
 });
 
 const doChangeView = (key) => {
@@ -45,7 +49,11 @@ const doChangeView = (key) => {
   </el-header>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
+:root {
+  --el-menu-text-color: $
+}
 .flex-grow {
   flex-grow: 1
-}</style>
+}
+</style>

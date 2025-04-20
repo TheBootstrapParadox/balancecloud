@@ -12,7 +12,9 @@ class TransactionName extends Model
   public $incrementing = false;
   protected $fillable = ['name','user_id'];
   protected $hidden = ['user_id','created_at','updated_at','deleted_at'];
-  protected $dates = ['deleted_at'];
+  protected $casts = [
+    'deleted_at' => 'datetime',
+  ];
 
   // Relationships
   public function transactions() {

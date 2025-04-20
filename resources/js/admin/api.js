@@ -65,7 +65,11 @@ const api = {
         scope: ['dashboard']
       })
     );
-  }
+  },
+
+  removeToken: (token) => request.delete(
+    `${window.location.protocol}//${window.location.host}/oauth/tokens/${token}`
+  )
 };
 
 export default api;

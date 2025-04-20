@@ -1,3 +1,11 @@
+<script setup>
+import store from '@/admin/store/index.js';
+
+import AdminHeader from './AdminHeader.vue';
+
+store.dispatch('auth/init');
+</script>
+
 <template>
   <el-container>
     <admin-header />
@@ -10,10 +18,3 @@
     </el-footer>
   </el-container>
 </template>
-
-<script setup>
-import AdminHeader from '@/admin/views/layout/AdminHeader.vue';
-import store from '@/admin/store/index.js';
-
-store.dispatch('auth/init');
-</script>

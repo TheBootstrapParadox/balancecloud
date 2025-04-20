@@ -7,8 +7,13 @@ const router = useRouter();
 
 const users = reactive([]);
 
+const formatDate = (_row, _col, value) => `${new Date(value).toLocaleDateString()} ${new Date(
+  value
+).toLocaleTimeString()}`;
+
 // created
-api.get('admin/users')
+api
+  .get('admin/users')
   .then(({ data }) => {
     users.push(...data);
   })
@@ -19,7 +24,6 @@ api.get('admin/users')
 const doOpenUser = (userId) => {
   router.push(`/users/${userId}`);
 };
-
 </script>
 
 <template>
@@ -28,7 +32,11 @@ const doOpenUser = (userId) => {
       <el-table-column prop="username" label="Username" />
       <el-table-column prop="name" label="Name" />
       <el-table-column prop="email" label="Email address" />
-      <el-table-column prop="createdAt" label="Created" />
+      <el-table-column
+        prop="createdAt"
+        :formatter="formatDate"
+        label="Created"
+      />
       <el-table-column fixed="right" label="Operations" width="120">
         <template #default="scope">
           <el-button
@@ -36,7 +44,8 @@ const doOpenUser = (userId) => {
             type="primary"
             size="small"
             @click="doOpenUser(scope.row.id)"
-          >Detail</el-button>
+          >Detail</el-button
+          >
         </template>
       </el-table-column>
     </el-table>

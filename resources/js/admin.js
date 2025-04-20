@@ -1,7 +1,8 @@
 import { createApp } from 'vue';
-import '../sass/_admin.scss';
 
+import '../sass/_admin.scss';
 import ElementPlus from 'element-plus';
+
 import 'element-plus/dist/index.css';
 
 import Admin from '@/admin/views/layout/Admin.vue';

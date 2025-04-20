@@ -1,8 +1,3 @@
-<template>
-  <h2 v-if="title" v-text="title" />
-  <canvas :id="chartName" :style="style" />
-</template>
-
 <script>
 import Chart from 'chart.js';
 import { hex } from '@/admin/common/functions.js';
@@ -116,3 +111,8 @@ export default {
 };
 
 </script>
+
+<template>
+  <h2 v-if="title" v-text="title" />
+  <canvas :id="chartName" :style="style" />
+</template>
