@@ -5,8 +5,8 @@ namespace App\Traits;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
-// This is going to replace the HasVersion4Uuids trait
-// use Illuminate\Database\Eloquent\Concerns\HasVersion4Uuids;
+// This is going to replace the HasUuids trait
+// use Illuminate\Database\Eloquent\Concerns\HasUuids;
 trait HasUuid
 {
     public static function boot(): void
