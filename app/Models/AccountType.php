@@ -10,5 +10,7 @@ class AccountType extends Model
   use Softdeletes;
   protected $fillable = ['name','withdrawal_name','deposit_name','deposit_default'];
   protected $hidden = ['created_at','updated_at','deleted_at'];
-  protected $dates = ['deleted_at'];
+    protected $casts = [
+        'deleted_at' => 'datetime',
+    ];
 }

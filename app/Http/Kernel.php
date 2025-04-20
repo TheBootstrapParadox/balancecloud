@@ -59,7 +59,7 @@ class Kernel extends HttpKernel
      *
      * @var array
      */
-    protected $routeMiddleware = [
+    protected $middlewareAliases = [
         'auth' =>           \App\Http\Middleware\Authenticate::class,
         'auth.session' =>   \Illuminate\Session\Middleware\AuthenticateSession::class,
         'role' =>           \App\Http\Middleware\CheckRole::class,

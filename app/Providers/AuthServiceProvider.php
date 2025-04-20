@@ -27,8 +27,6 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        $this->registerPolicies();
-
         Passport::tokensCan([
             'me' => 'Utilize the REST API',
             'dashboard' => 'Access all Dashboard API resources',
@@ -43,8 +41,8 @@ class AuthServiceProvider extends ServiceProvider
         Passport::useClientModel(Client::class);
         Passport::tokenModel()::observe(TokenObserver::class);
 
-        Passport::tokensExpireIn(now()->addMinutes(config('auth.token_expirations.access_token')));
-        Passport::refreshTokensExpireIn(now()->addMonths(config('auth.token_expirations.refresh_token')));
+        Passport::tokensExpireIn(now()->add('minute', (int)config('auth.token_expirations.access_token')));
+        Passport::refreshTokensExpireIn(now()->add('month', (int)config('auth.token_expirations.refresh_token')));
         // Passport::personalAccessTokensExpireIn(now()->addMonths(6));
     }
 }
