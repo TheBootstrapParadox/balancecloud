@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Traits\HasUuid;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;;
 
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
@@ -15,7 +15,7 @@ use Carbon\Carbon;
 
 class User extends Authenticatable
 {
-    use HasUuid, HasFactory, HasApiTokens, Notifiable, SoftDeletes;
+    use HasUuids, HasFactory, HasApiTokens, Notifiable, SoftDeletes;
 
     public $incrementing = false;
 

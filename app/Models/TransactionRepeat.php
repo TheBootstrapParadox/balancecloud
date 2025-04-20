@@ -2,11 +2,11 @@
 
 namespace App\Models;
 
-use App\Traits\HasUuid;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;;
 use Illuminate\Database\Eloquent\Model;
 
 class TransactionRepeat extends Model
 {
-    use HasUuid;
+    use HasUuids;
     public $incrementing = false;
 }
