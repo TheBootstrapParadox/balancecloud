@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Traits\HasUuid;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -10,7 +10,7 @@ use Carbon\Carbon;
 
 class Transaction extends Model
 {
-    use HasUuid, SoftDeletes;
+    use HasUuids, SoftDeletes;
     public $incrementing = false;
     protected $fillable = [
         'account_id',
