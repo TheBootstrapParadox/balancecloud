@@ -1,5 +1,4 @@
 <script setup>
-import { onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 import { ElLoading } from 'element-plus';
@@ -17,20 +16,14 @@ const loading = ElLoading.service({
 
 const revokeToken = async () => {
   const token = store.getters['auth/token'];
-  const { protocol, host } = window.location;
-  try {
-    await api.delete(`${protocol}//${host}/oauth/tokens/${token.accessToken}`);
-    store.dispatch('auth/setToken', null);
-    store.dispatch('auth/setUser', null);
-  } catch (error) {
-    console.error(error);
-  }
+  if (!token) return;
+  store.dispatch('auth/setToken', null);
+  store.dispatch('auth/setUser', null);
+  await api.removeToken(token.accessToken);
   loading.close();
 };
 
-onMounted(() => {
-  revokeToken().then(router.replace('/signin'));
-});
+revokeToken().finally(router.replace('/signin'));
 </script>
 
 <template>

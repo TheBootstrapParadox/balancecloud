@@ -1,3 +1,31 @@
+<script setup>
+import { ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import store from '@/admin/store/index.js';
+
+const route = useRoute();
+const router = useRouter();
+
+const isAuthenticated = ref(store.getters['auth/isAuthenticated']);
+const activeTab = ref(isAuthenticated.value ? route.path : 'signin');
+
+watch(() => route.path, (path) => {
+  activeTab.value = path;
+}, {
+  immediate: true
+});
+
+watch(isAuthenticated, (val) => {
+  console.debug('isAuthenticated11', val);
+}, {
+  immediate: true
+});
+
+const doChangeView = (key) => {
+  router.push(key);
+};
+</script>
+
 <template>
   <el-header>
     <el-row align="middle">
@@ -21,31 +49,11 @@
   </el-header>
 </template>
 
-<script setup>
-import { ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import store from '@/admin/store/index.js';
-
-const route = useRoute();
-const router = useRouter();
-
-const isAuthenticated = ref(store.getters['auth/isAuthenticated']);
-const activeTab = ref(isAuthenticated.value ? route.path : 'signin');
-
-watch(() => route.path, (path) => {
-  activeTab.value = path;
-});
-
-watch(isAuthenticated, (val) => {
-  console.debug('isAuthenticated', val);
-});
-
-const doChangeView = (key) => {
-  router.push(key);
-};
-</script>
-
-<style scoped>
+<style scoped lang="scss">
+:root {
+  --el-menu-text-color: $
+}
 .flex-grow {
   flex-grow: 1
-}</style>
+}
+</style>

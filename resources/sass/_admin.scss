@@ -1,12 +1,40 @@
-@import '_variables.scss';
+@use "variables.scss" as *;
+@use "sass:map";
 
 :root {
-    --el-primary-color    : #{$primary-color};
-    --el-secondary-color  : #{$secondary-color};
-    --el-accent-color     : #{$accent-color};
-    --el-dark-color       : #{$dark-color};
-    --el-positive-color   : #{$positive-color};
-    --el-negative-color   : #{$negative-color};
-    --el-info-color       : #{$info-color};
-    --el-warning-color    : #{$warning-color};
+    --el-primary-color: #{$primary-color};
+    --el-secondary-color: #{$secondary-color};
+    --el-accent-color: #{$accent-color};
+    --el-dark-color: #{$dark-color};
+    --el-positive-color: #{$positive-color};
+    --el-negative-color: #{$negative-color};
+    --el-info-color: #{$info-color};
+    --el-warning-color: #{$warning-color};
 }
+
+$colors: () !default;
+$colors: map.deep-merge(
+  (
+    'white': #ffffff,
+    'black': #000000,
+    'primary': (
+      'base': #{$primary-color},
+    ),
+    'success': (
+      'base': #{$positive-color},
+    ),
+    'warning': (
+      'base': #{$warning-color},
+    ),
+    'danger': (
+      'base': #{$negative-color},
+    ),
+    'error': (
+      'base': #{$negative-color},
+    ),
+    'info': (
+      'base': #{$info-color},
+    ),
+  ),
+  $colors
+)
