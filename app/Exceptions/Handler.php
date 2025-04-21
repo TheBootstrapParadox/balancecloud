@@ -2,13 +2,13 @@
 
 namespace App\Exceptions;
 
-use Exception;
-use Log;
-use Throwable;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Response;
 use Laravel\Passport\Exceptions\OAuthServerException;
 
+use Exception;
+use Log;
+use Throwable;
 
 class Handler extends ExceptionHandler
 {
@@ -52,7 +52,8 @@ class Handler extends ExceptionHandler
     public function render($request, Throwable $exception)
     {
         // https://stackoverflow.com/questions/51065170/laravel-api-how-to-properly-handle-errors //add Accept: application/json in request
-        if ($request->wantsJson()) return $this->handleApiException($request, $exception);
+        if ($request->wantsJson())
+            return $this->handleApiException($request, $exception);
         return parent::render($request, $exception);
     }
 
@@ -60,7 +61,6 @@ class Handler extends ExceptionHandler
     {
         Log::debug("Exception of " . get_class($exception) . " thrown");
         if ($exception instanceof \Illuminate\Database\Eloquent\ModelNotFoundException) {
-            Log::debug($exception->getMessage());
             return $this->modelNotFoundException($exception);
         } else if ($exception instanceof \Illuminate\Http\Exception\HttpResponseException) {
             return $exception->getResponse();
@@ -71,22 +71,49 @@ class Handler extends ExceptionHandler
         } else if ($exception instanceof OAuthServerException) {
             return $this->customOauthServerException($exception);
         } else {
+            Log::debug($exception);
             return $this->customApiResponse($exception);
         }
     }
 
     private function customOauthServerException(OAuthServerException $exception)
     {
-        return response()->json(
-            [
-                'message' => "The username/password provided did not match any active user.",
-                'status' => Response::HTTP_UNAUTHORIZED,
-                'error' => $exception->getMessage()
-            ],
-        )->setStatusCode(
-            Response::HTTP_UNAUTHORIZED,
-            "What do you think you're doing???"
-        );
+        $error_code = $exception->getCode();
+        $status = null;
+        $message = null;
+        $json = [
+            'message' => null,
+            'status' => $status,
+            'error' => null
+        ];
+        switch ($error_code) {
+            case 6:
+                $status = Response::HTTP_UNAUTHORIZED;
+                $message = $exception->getMessage();
+                $json = [
+                        'message' => "The username/password provided did not match any active user.",
+                        'status' => $status,
+                        'error' => $message
+                    ];
+                break;
+            case 3:
+                $status = Response::HTTP_EXPECTATION_FAILED;
+                $message = "{$exception->getMessage()} ({$exception->getCode()})";
+                $json = [
+                        'message' => 'Something is missing.',
+                        'status' => $status,
+                    ];
+                break;
+            default:
+                $status = Response::HTTP_BAD_REQUEST;
+                $message = "What did you do?!";
+                $json = [
+                        "message" => "No, seriously. What did you do?!?",
+                        "status" => $status
+                    ];
+                break;
+        }
+        return response()->json($json)->setStatusCode($status, $message);
     }
 
     private function modelNotFoundException($exception)
@@ -99,9 +126,9 @@ class Handler extends ExceptionHandler
                 'error' => $exception->getMessage()
             ]
         )->setStatusCode(
-            Response::HTTP_NOT_FOUND,
-            "{$exception->getModel()}"
-        );
+                Response::HTTP_NOT_FOUND,
+                "{$exception->getMessage()}"
+            );
     }
 
     private function customApiResponse($exception)
@@ -128,17 +155,19 @@ class Handler extends ExceptionHandler
                 // if (method_exists($exception, 'getMessage')) {
                 //   $response['message'] = $exception->getMessage();
                 // } else {
-                  $response['message'] = 'Whoops, looks like something terribly went wrong.';
-                  $response['error'] = $exception->getMessage();
-                  $response['status'] = $status_code;
+                $response['message'] = 'Whoops, looks like something terribly went wrong.';
+                $response['error'] = $exception->getMessage();
+                $response['status'] = $status_code;
                 // }
                 break;
         }
 
         if (config('app.debug')) {
-            if (method_exists($exception, 'getTrace')) $response['trace'] = $exception->getTrace();
-            if (method_exists($exception, 'getCode')) $response['code'] = $exception->getCode();
+            if (method_exists($exception, 'getTrace'))
+                $response['trace'] = $exception->getTrace();
         }
+        if (method_exists($exception, 'getCode'))
+            $response['code'] = $exception->getCode();
 
         $response['status'] = $status_code;
         return response()->json($response, $status_code);

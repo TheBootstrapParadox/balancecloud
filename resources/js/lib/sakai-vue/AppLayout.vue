@@ -9,22 +9,26 @@ const { layoutConfig, layoutState, isSidebarActive } = useLayout();
 
 const outsideClickListener = ref(null);
 
-watch(isSidebarActive, (newVal) => {
-  if (newVal) {
-    bindOutsideClickListener();
-  } else {
-    unbindOutsideClickListener();
-  }
-});
-
 const containerClass = computed(() => ({
   'layout-overlay': layoutConfig.menuMode === 'overlay',
   'layout-static': layoutConfig.menuMode === 'static',
-  'layout-static-inactive': layoutState.staticMenuDesktopInactive && layoutConfig.menuMode === 'static',
+  'layout-static-inactive':
+    layoutState.staticMenuDesktopInactive && layoutConfig.menuMode === 'static',
   'layout-overlay-active': layoutState.overlayMenuActive,
   'layout-mobile-active': layoutState.staticMenuMobileActive
 }));
 
+function isOutsideClicked(event) {
+  const sidebarEl = document.querySelector('.layout-sidebar');
+  const topbarEl = document.querySelector('.layout-menu-button');
+
+  return !(
+    sidebarEl.isSameNode(event.target)
+    || sidebarEl.contains(event.target)
+    || topbarEl.isSameNode(event.target)
+    || topbarEl.contains(event.target)
+  );
+}
 function bindOutsideClickListener() {
   if (!outsideClickListener.value) {
     outsideClickListener.value = (event) => {
@@ -45,25 +49,25 @@ function unbindOutsideClickListener() {
   }
 }
 
-function isOutsideClicked(event) {
-  const sidebarEl = document.querySelector('.layout-sidebar');
-  const topbarEl = document.querySelector('.layout-menu-button');
-
-  return !(sidebarEl.isSameNode(event.target) || sidebarEl.contains(event.target) || topbarEl.isSameNode(event.target) || topbarEl.contains(event.target));
-}
+watch(isSidebarActive, (newVal) => {
+  if (newVal) {
+    bindOutsideClickListener();
+  } else {
+    unbindOutsideClickListener();
+  }
+});
 </script>
 
 <template>
   <div class="layout-wrapper" :class="containerClass">
-    <app-topbar></app-topbar>
-    <app-sidebar></app-sidebar>
+    <app-topbar />
+    <app-sidebar />
     <div class="layout-main-container">
       <div class="layout-main">
-        <router-view></router-view>
+        <router-view />
       </div>
-      <app-footer></app-footer>
+      <app-footer />
     </div>
     <div class="layout-mask animate-fadein"></div>
   </div>
-  <Toast />
 </template>

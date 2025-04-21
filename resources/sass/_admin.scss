@@ -1,40 +1,23 @@
+@use 'tailwind.css';
+@use 'tailwindcss-primeui';
+@use 'primeicons/primeicons.css';
 @use "variables.scss" as *;
-@use "sass:map";
+
+@use "sakai-vue/layout.scss";
+
+@import url("https://fonts.googleapis.com/css2?family=Crete+Round:ital@0;1&family=Nunito:ital,wght@0,400;0,700;1,400;1,700&family=Ubuntu+Condensed&family=Ubuntu+Mono:ital@0;1&family=Ubuntu:ital,wght@0,400;0,700;1,400;1,700&display=swap");
 
 :root {
-    --el-primary-color: #{$primary-color};
-    --el-secondary-color: #{$secondary-color};
-    --el-accent-color: #{$accent-color};
-    --el-dark-color: #{$dark-color};
-    --el-positive-color: #{$positive-color};
-    --el-negative-color: #{$negative-color};
-    --el-info-color: #{$info-color};
-    --el-warning-color: #{$warning-color};
+    --color-primary: #{$primary-color};
+    --color-secondary: #{$secondary-color};
+    --color-accent: #{$accent-color};
+    --color-dark: #{$dark-color};
+    --color-positive: #{$positive-color};
+    --color-negative: #{$negative-color};
+    --color-info: #{$info-color};
+    --color-warning: #{$warning-color};
 }
 
-$colors: () !default;
-$colors: map.deep-merge(
-  (
-    'white': #ffffff,
-    'black': #000000,
-    'primary': (
-      'base': #{$primary-color},
-    ),
-    'success': (
-      'base': #{$positive-color},
-    ),
-    'warning': (
-      'base': #{$warning-color},
-    ),
-    'danger': (
-      'base': #{$negative-color},
-    ),
-    'error': (
-      'base': #{$negative-color},
-    ),
-    'info': (
-      'base': #{$info-color},
-    ),
-  ),
-  $colors
-)
+* {
+    font-family: "Nunito", "Segoe UI",  Ubuntu, sans-serif;
+}

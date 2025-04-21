@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@theme {
+    --color-primary: var(--color-primary);
+    --color-secondary: var(--color-secondary);
+    --color-accent: var(--color-accent);
+    --color-dark: var(--color-dark);
+    --color-positive: var(--color-positive);
+    --color-negative: var(--color-negative);
+    --color-info: var(--color-info);
+    --color-warning: var(--color-warning);
+}

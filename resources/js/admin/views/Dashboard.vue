@@ -172,7 +172,7 @@ export default {
 </script>
 
 <template>
-  <main class="my-5 mx-5">
+  <main class="m-5">
     <el-card class="mb-3">
       <template #header>
         <h1 class="text-primary">At a glance</h1>
