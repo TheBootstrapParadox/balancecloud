@@ -1,53 +1,75 @@
 <script setup>
-import { reactive } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
+import DataTable from 'primevue/datatable';
+import Column from 'primevue/column';
+import Button from 'primevue/button';
 import api from '@/admin/api.js';
 
 const router = useRouter();
 
-const users = reactive([]);
+const users = ref([]);
+const loading = ref(true);
 
-const formatDate = (_row, _col, value) => `${new Date(value).toLocaleDateString()} ${new Date(
-  value
-).toLocaleTimeString()}`;
+const formatDate = (value) => {
+  if (!value) return '';
+  const date = new Date(value);
+  return `${date.toLocaleDateString()} ${date.toLocaleTimeString()}`;
+};
 
-// created
-api
-  .get('admin/users')
-  .then(({ data }) => {
-    users.push(...data);
-  })
-  .catch((error) => {
-    console.error(error);
-  });
+const loadUsers = async () => {
+  try {
+    loading.value = true;
+    const { data } = await api.get('admin/users');
+    users.value = data;
+  } catch (error) {
+    console.error('Error loading users:', error);
+  } finally {
+    loading.value = false;
+  }
+};
 
 const doOpenUser = (userId) => {
   router.push(`/users/${userId}`);
 };
+
+onMounted(() => {
+  loadUsers();
+});
 </script>
 
 <template>
-  <article class="users">
-    <el-table :data="users">
-      <el-table-column prop="username" label="Username" />
-      <el-table-column prop="name" label="Name" />
-      <el-table-column prop="email" label="Email address" />
-      <el-table-column
-        prop="createdAt"
-        :formatter="formatDate"
-        label="Created"
-      />
-      <el-table-column fixed="right" label="Operations" width="120">
-        <template #default="scope">
-          <el-button
-            link
-            type="primary"
-            size="small"
-            @click="doOpenUser(scope.row.id)"
-          >Detail</el-button
-          >
+  <article class="users p-4">
+    <DataTable
+      :value="users"
+      :loading="loading"
+      paginator
+      :rows="10"
+      :rowsPerPageOptions="[5, 10, 20, 50]"
+      tableStyle="min-width: 50rem"
+      :globalFilterFields="['username', 'name', 'email']"
+      :sortable="true"
+    >
+      <Column field="username" header="Username" sortable></Column>
+      <Column field="name" header="Name" sortable></Column>
+      <Column field="email" header="Email address" sortable></Column>
+      <Column field="createdAt" header="Created" sortable>
+        <template #body="slotProps">
+          {{ formatDate(slotProps.data.createdAt) }}
         </template>
-      </el-table-column>
-    </el-table>
+      </Column>
+      <Column header="Operations" :exportable="false" style="min-width: 120px">
+        <template #body="slotProps">
+          <Button
+            icon="pi pi-eye"
+            text
+            rounded
+            severity="info"
+            @click="doOpenUser(slotProps.data.id)"
+            v-tooltip.top="'View Details'"
+          />
+        </template>
+      </Column>
+    </DataTable>
   </article>
 </template>

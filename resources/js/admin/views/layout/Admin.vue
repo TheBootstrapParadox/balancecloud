@@ -1,10 +1,25 @@
 <script setup lang="ts">
+import { onMounted } from 'vue';
 import { useStore } from 'vuex';
-import AppLayout from '@/lib/sakai-vue/AppLayout.vue';
+import { useToast } from 'primevue/usetoast';
+import AdminHeader from './AdminHeader.vue';
+import Toast from 'primevue/toast';
+import api from '@/admin/api.js';
+
 const store = useStore();
-store.dispatch('auth/init');
+const toast = useToast();
+
+onMounted(() => {
+  store.dispatch('auth/init');
+  // Set toast instance for API error handling
+  api.setToastInstance(toast);
+});
 </script>
 
 <template>
-  <AppLayout />
+  <AdminHeader />
+  <div class="container mx-auto">
+    <router-view />
+  </div>
+  <Toast />
 </template>

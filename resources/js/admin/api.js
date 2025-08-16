@@ -1,6 +1,27 @@
 import axios from 'axios';
-import { ElMessageBox } from 'element-plus';
 import store from '@/admin/store/index.js';
+
+// Toast instance will be created per component usage
+let toastInstance = null;
+
+// Function to set toast instance from components
+const setToastInstance = (toast) => {
+  toastInstance = toast;
+};
+
+const showErrorToast = (summary, detail) => {
+  if (toastInstance) {
+    toastInstance.add({
+      severity: 'error',
+      summary,
+      detail,
+      life: 5000
+    });
+  } else {
+    // Fallback to console error if toast not available
+    console.error(`${summary}: ${detail}`);
+  }
+};
 
 const request = axios.create({
   baseURL: '/api/v1'
@@ -28,15 +49,15 @@ request.interceptors.response.use(
       throw error;
     }
     if (error.message.startsWith('timeout')) {
-      ElMessageBox.alert(
-        'An unexpected network error has occurred.',
-        'Uh oh!'
+      showErrorToast(
+        'Network Error',
+        'An unexpected network error has occurred.'
       );
       throw new Error('An unexpected network error has occurred.');
     } else if (error.response.status === 503) {
-      ElMessageBox.alert(
-        'The BalanceCloud server is unavailable right now.',
-        'Uh oh!'
+      showErrorToast(
+        'Service Unavailable',
+        'The BalanceCloud server is unavailable right now.'
       );
       throw new Error('Uh oh. The BalanceCloud server is unavailable right now.');
     } else if (error.response.status === 401) {
@@ -48,6 +69,7 @@ request.interceptors.response.use(
 );
 
 const api = {
+  setToastInstance,
   get: (url) => request.get(url),
   post: (url, body) => request.post(url, body),
   put: (url, body) => request.put(url, body),

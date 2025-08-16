@@ -1,8 +1,9 @@
 import { createApp } from 'vue';
 import PrimeVue from 'primevue/config';
 import StyleClass from 'primevue/styleclass';
+import ToastService from 'primevue/toastservice';
 import Aura from '@primeuix/themes/aura';
-import '../sass/_admin.scss';
+import '../css/admin.css';
 
 import Admin from '@/admin/views/layout/Admin.vue';
 import router from '@/admin/router.js';
@@ -18,6 +19,7 @@ app
       preset: Aura
     }
   })
+  .use(ToastService)
   .use(router)
   .use(store)
   .mount('#app');

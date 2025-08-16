@@ -1,0 +1,25 @@
+:root {
+/* Background */
+    --body-bg: #f8fafc;
+
+/* Typography */
+    /* --font-family-sans-serif: "Ubuntu", sans-serif; */
+    --font-sans: "Nunito", "Segoe UI",  Ubuntu, sans-serif;
+    --font-family-serif: "Crete Round", serif;
+    --font-family-monospace: "Ubuntu Mono", serif;
+    --font-size-base: 0.9rem;
+    --line-height-base: 1.6;
+
+/* Colors */
+    --color-primary   : #0A7F01;
+    --color-secondary : #26A69A;
+    --color-accent    : #9C27B0;
+
+    --color-dark      : #1e1e24;
+    --color-light     : #f8f9fa;
+
+    --color-positive  : #9561e2;
+    --color-negative  : #e3342f;
+    --color-info      : #979797;
+    --color-warning   : #f6993f;
+}

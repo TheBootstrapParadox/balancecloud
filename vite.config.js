@@ -31,6 +31,7 @@ const imgSrcDir = path.resolve(__dirname, 'resources/img');
 const imgDestDir = path.resolve(__dirname, 'public/images');
 if (existsSync(imgSrcDir)) {
   copyFiles(imgSrcDir, imgDestDir);
+  console.log("Moved files as part of Vite build");
 }
 
 export default defineConfig({
@@ -38,8 +39,9 @@ export default defineConfig({
     laravel({
       input: [
         'resources/js/app.js',
-        'resources/js/admin.js',
-        'resources/sass/app.scss'
+        'resources/js/admin.ts',
+        'resources/css/app.css',
+        'resources/css/admin.css'
       ],
       refresh: true,
       // Use a minimal subdirectory as required by the plugin
@@ -47,17 +49,22 @@ export default defineConfig({
     }),
     vue(),
   ],
+  server: {
+    watch: {
+      usePolling: true,
+      interval: 1000,
+    },
+  },
   resolve: {
     alias: {
       '@sass': path.resolve(__dirname, 'resources/sass'),
-      '@scss': path.resolve(__dirname, 'resources/sass'),
       '@': path.resolve(__dirname, 'resources/js'),
     },
   },
   build: {
-    sourcemap: true,
     // Configure output directories
     outDir: 'public',
+    emptyOutDir: false,
     assetsDir: '',
     rollupOptions: {
       output: {

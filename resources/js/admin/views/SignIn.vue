@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { AxiosError } from "axios";
+
 import { ref } from "vue";
 import { useStore } from "vuex";
 import { useRouter } from "vue-router";
@@ -34,7 +36,7 @@ const form = ref<{
   rememberme: true,
 });
 
-const getMeAndGoToDashboard = async (): void => {
+const getMeAndGoToDashboard = async (): Promise<void> => {
   try {
     const { data } = await api.get("me");
     if (!data.roles.find((role) => role.name === "admin" && role.isActive)) {
@@ -48,8 +50,8 @@ const getMeAndGoToDashboard = async (): void => {
     }
     store.dispatch("auth/setUser", data);
     router.replace("/");
-  } catch (error) {
-    console.error(error);
+  } catch (exception) {
+    console.error(exception);
     error.value = {
       title: "An error occurrred",
       message: "If you keep seeing this, please contact the administrator.",
@@ -77,28 +79,32 @@ const doSignIn = async (f) => {
     const token = response.data;
     store.dispatch("auth/setToken", token);
     getMeAndGoToDashboard();
-  } catch (exception) {
-    console.error(exception.response);
+  } catch (exception: unknown) {
+    const e = exception as AxiosError<{
+        response: {
+          status: string;
+          statusText: string;
+        };
+      }>;
     error.value = {
       title: "An unexpected error occurred",
-      message: exception.response.statusText,
-      status: exception.response.status,
+      message: e.response!.statusText,
+      status: e.response!.status,
     };
     return;
   }
 };
 
 // On created
-  if (store.getters["auth/token"]) {
-    getMeAndGoToDashboard();
-  }
-
+if (store.getters["auth/token"]) {
+  getMeAndGoToDashboard();
+}
 </script>
 
 <template>
   <Panel header="Sign In">
     <Form v-slot="$form" @submit="doSignIn">
-      <div class="flex flex-row gap-4 my-4">
+      <div class="my-4 flex flex-row gap-4">
         <InputText
           v-model="form.username"
           name="username"
@@ -114,10 +120,17 @@ const doSignIn = async (f) => {
           fluid
         />
       </div>
-      <Button icon="pi pi-sign-in" icon-pos="right" label="Sign In" :loading="false" type="submit" class="w-full" />
+      <Button
+        icon="pi pi-sign-in"
+        icon-pos="right"
+        label="Sign In"
+        :loading="false"
+        type="submit"
+        class="w-full"
+      />
     </Form>
     <Panel :header="error.title" v-if="error.title" class="text-red-500">
-      <div class="flex flex-column gap-2">
+      <div class="flex-column flex gap-2">
         <p class="text-failure">{{ error.message }} ({{ error.status }})</p>
       </div>
     </Panel>

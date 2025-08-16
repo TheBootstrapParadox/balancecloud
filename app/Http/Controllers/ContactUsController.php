@@ -41,7 +41,7 @@ class ContactUsController extends Controller
       }
       return view('contact-us')->with('status', [
         'message' => 'Your message has not been sent!',
-        'type' => 'dark'
+        'type' => 'negative'
       ]);
     }
 }

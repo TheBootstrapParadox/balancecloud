@@ -1,40 +1,31 @@
-@use "@fortawesome/fontawesome-free/scss/fontawesome.scss";
-@use "@fortawesome/fontawesome-free/scss/solid.scss";
-@use "@fortawesome/fontawesome-free/scss/brands.scss";
+@import "@fortawesome/fontawesome-free/css/fontawesome.css";
+@import "@fortawesome/fontawesome-free/css/solid.css";
+@import "@fortawesome/fontawesome-free/css/brands.css";
 
-@import "sticky_footer";
+@import "./tailwind.css";
+@import "./sticky_footer";
+@import "./variables.css";
 
-// Fonts
-@import url("https://fonts.googleapis.com/css2?family=Crete+Round:ital@0;1&family=Nunito:ital,wght@0,400;0,700;1,400;1,700&family=Ubuntu+Condensed&family=Ubuntu+Mono:ital@0;1&family=Ubuntu:ital,wght@0,400;0,700;1,400;1,700&display=swap");
+/* Fonts */
+@import url("https://fonts.googleapis.com/css2?family=Crete+Round:ital@0;1&family=Nunito&family=Ubuntu+Mono:ital@0;1&family=Ubuntu:ital,wght@0,400;0,700;1,400;1,700&display=swap");
 
-
-// Pages
-
-// Global scss
 :root {
-    --primary: #4caf50;
-    --secondary: #2e7d32;
-    --accent: #e91e63;
-    --dark: #1e1e24;
-    --light: #f8f9fa;
-    --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+    --gradient: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
 }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: "Inter", "Segoe UI",  Ubuntu, sans-serif;
-}
+/* Global css */
+/* * {
+    font-family: "Nunito", "Segoe UI",  Ubuntu, sans-serif;
+} */
 
 body {
-    background-color: var(--light);
-    color: var(--dark);
+    background-color: var(--color-light);
+    color: var(--color-dark);
     line-height: 1.6;
 }
 
 header {
-    background: var(--dark);
+    background: var(--color-dark);
     padding: 1.5rem 0;
     position: sticky;
     top: 0;
@@ -64,7 +55,7 @@ header {
     }
 
     h1 {
-        color: var(--light);
+        color: var(--color-light);
         font-size: 1.5rem;
         font-weight: 700;
     }
@@ -78,14 +69,14 @@ nav {
     }
 
     a {
-        color: var(--light);
+        color: var(--color-light);
         text-decoration: none;
         font-weight: 500;
         transition: color 0.3s;
     }
 
     a:hover {
-        color: var(--primary);
+        color: var(--color-primary);
     }
 }
 
@@ -125,7 +116,7 @@ nav {
         left: 0;
         width: 100%;
         height: 20%;
-        background: var(--light);
+        background: var(--color-light);
         transform: skewY(-3deg);
     }
 }
@@ -178,7 +169,7 @@ nav {
     h3 {
         font-size: 2.5rem;
         margin-bottom: 1rem;
-        color: var(--dark);
+        color: var(--color-dark);
     }
 
     p {
@@ -211,7 +202,7 @@ nav {
 .feature-icon {
     font-size: 2.5rem;
     margin-bottom: 1.5rem;
-    color: var(--primary);
+    color: var(--color-primary);
 }
 
 .feature-card h4 {
@@ -244,7 +235,7 @@ nav {
 .privacy-text h3 {
     font-size: 2.5rem;
     margin-bottom: 1.5rem;
-    color: var(--dark);
+    color: var(--color-dark);
 }
 
 .privacy-text p {
@@ -315,7 +306,7 @@ nav {
 }
 
 footer {
-    background: var(--dark);
+    background: var(--color-dark);
     color: white;
     padding: 4rem 0 2rem;
 }
@@ -330,7 +321,7 @@ footer {
 .footer-column h4 {
     font-size: 1.2rem;
     margin-bottom: 1.5rem;
-    color: var(--light);
+    color: var(--color-light);
 }
 
 .footer-column ul {
@@ -348,7 +339,7 @@ footer {
 }
 
 .footer-column a:hover {
-    color: var(--primary);
+    color: var(--color-primary);
 }
 
 .copyright {
