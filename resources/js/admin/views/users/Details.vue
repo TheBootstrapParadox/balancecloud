@@ -1,31 +1,26 @@
 <script setup>
-import { reactive } from 'vue';
+import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import api from '@/admin/api.js';
 
 const route = useRoute();
 const router = useRouter();
 
-const userList = reactive([]);
+const user = ref(null);
 
 // created
-console.log(route.params);
-api.get('users')
+api.get(`users/${route.params.id}?with=accounts,transactions`)
   .then(({ data }) => {
-    users.push(...data);
+    user.value = data;
   })
   .catch((error) => {
     console.error(error);
   });
-
-const doOpenUser = (userId) => {
-  router.push(`/users/${userId}`);
-};
-
 </script>
 
 <template>
   <article class="users">
     User Details
+    <pre>{{ user }}</pre>
   </article>
 </template>

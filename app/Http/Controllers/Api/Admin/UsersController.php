@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Helpers\SearchHelper;
+use App\Helpers\PaginationHelper;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -17,9 +19,21 @@ class UsersController extends Controller
 
     public function index(Request $request)
     {
-        return User::orderBy('username')
-            ->get()
-            ->makeVisible('created_at');
+        // Combined search and pagination (Recommended approach)
+        $paginated = PaginationHelper::searchAndPaginate(
+            User::class,
+            $request,
+            [
+                'searchable_fields' => ['username', 'name', 'email'],
+                'filterable_fields' => ['status', 'role']
+            ],
+            ['per_page' => 15]
+        );
+
+        // Make created_at visible on results
+        $paginated->getCollection()->makeVisible('created_at');
+
+        return $paginated;
     }
 
     public function store(Request $request)

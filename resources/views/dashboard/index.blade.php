@@ -18,6 +18,6 @@
     <script data-ad-client="ca-pub-0429292532295045" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
 @endif
     {{-- <script src="{{ asset('/js/admin.js')}}"></script> --}}
-     @vite(['resources/js/admin.js', 'resources/sass/_admin.scss'])
+     @vite(['resources/js/admin.ts', 'resources/css/admin.css'])
 </body>
 </html>

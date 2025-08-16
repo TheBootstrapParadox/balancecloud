@@ -22,7 +22,7 @@ class UsersController extends Controller
   */
   public function __construct()
   {
-    $this->middleware('auth:api')->except(['store']);
+    $this->middleware('auth:api')->except(['store','destroy']);
     $this->middleware('role:admin')->only(['index','show','update','destroy']);
   }
   /**
@@ -70,7 +70,7 @@ class UsersController extends Controller
   */
   public function show(User $user)
   {
-    return $user;
+    return WithHelper::build(request()->with, User::class)->find($user->id);
   }
 
   /**
