@@ -8,7 +8,6 @@ import Column from 'primevue/column';
 import Button from 'primevue/button';
 import InputText from 'primevue/inputtext';
 import Card from 'primevue/card';
-import Dropdown from 'primevue/dropdown';
 import Toast from 'primevue/toast';
 import ConfirmDialog from 'primevue/confirmdialog';
 import api from '@/admin/api.js';
@@ -20,14 +19,8 @@ const confirm = useConfirm();
 const users = ref([]);
 const loading = ref(true);
 const globalFilterValue = ref('');
-const searchMode = ref('client'); // 'client' or 'server'
 const totalRecords = ref(0);
 const lazyParams = ref({});
-
-const searchModeOptions = [
-  { label: 'Client-side Search', value: 'client' },
-  { label: 'Server-side Search', value: 'server' }
-];
 
 const formatDate = (value) => {
   if (!value) return '';
@@ -42,27 +35,24 @@ const loadUsers = async (params = {}) => {
     let endpoint = 'admin/users';
     const queryParams = new URLSearchParams();
 
-    if (searchMode.value === 'server') {
-      // Server-side search and pagination
-      if (params.search) queryParams.append('search', params.search);
-      if (params.page) queryParams.append('page', params.page);
-      if (params.size) queryParams.append('size', params.size);
-      if (params.sortField) queryParams.append('sort', params.sortField);
-      if (params.sortOrder) queryParams.append('order', params.sortOrder === 1 ? 'asc' : 'desc');
+    // Server-side search and pagination
+    if (params.search) queryParams.append('search', params.search);
+    if (params.page) queryParams.append('page', params.page);
+    if (params.size) queryParams.append('size', params.size);
+    if (params.sortField) queryParams.append('sort', params.sortField);
+    if (params.sortOrder) queryParams.append('order', params.sortOrder === 1 ? 'asc' : 'desc');
 
-      if (queryParams.toString()) {
-        endpoint += '?' + queryParams.toString();
-      }
+    if (queryParams.toString()) {
+      endpoint += '?' + queryParams.toString();
     }
 
     const { data } = await api.get(endpoint);
 
-    if (searchMode.value === 'server' && data.data) {
-      // Server returns paginated response
+    // Handle paginated response from server
+    if (data.data) {
       users.value = data.data;
       totalRecords.value = data.total || data.data.length;
     } else {
-      // Client-side filtering
       users.value = data;
       totalRecords.value = data.length;
     }
@@ -81,43 +71,30 @@ const loadUsers = async (params = {}) => {
 
 // Server-side search with debounce
 const searchUsers = async () => {
-  if (searchMode.value === 'server') {
-    await loadUsers({
-      search: globalFilterValue.value,
-      page: 1,
-      size: lazyParams.value.rows || 10
-    });
-  }
+  await loadUsers({
+    search: globalFilterValue.value,
+    page: 1,
+    size: lazyParams.value.rows || 10
+  });
 };
 
 // Handle lazy loading for server-side operations
 const onLazyLoad = async (event) => {
   lazyParams.value = event;
 
-  if (searchMode.value === 'server') {
-    await loadUsers({
-      search: globalFilterValue.value,
-      page: Math.floor(event.first / event.rows) + 1,
-      size: event.rows,
-      sortField: event.sortField,
-      sortOrder: event.sortOrder
-    });
-  }
+  await loadUsers({
+    search: globalFilterValue.value,
+    page: Math.floor(event.first / event.rows) + 1,
+    size: event.rows,
+    sortField: event.sortField,
+  });
 };
 
-// Watch for search mode changes
-watch(searchMode, async () => {
-  globalFilterValue.value = ''; // Clear search when switching modes
-  await loadUsers();
-});
-
-// Watch for search input changes (with debounce for server mode)
+// Watch for search input changes (with debounce)
 let searchTimeout;
 watch(globalFilterValue, () => {
-  if (searchMode.value === 'server') {
-    clearTimeout(searchTimeout);
-    searchTimeout = setTimeout(searchUsers, 500); // 500ms debounce
-  }
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(searchUsers, 500); // 500ms debounce
 });
 
 const doOpenUser = (userId) => {
@@ -180,25 +157,13 @@ onMounted(() => {
       <template #title>
         <div class="flex justify-between items-center">
           <h2 class="text-2xl font-semibold text-gray-800">Users Management</h2>
-          <div class="flex items-center gap-4">
-            <div class="flex items-center gap-2">
-              <span class="text-sm text-gray-600">Mode:</span>
-              <Dropdown
-                v-model="searchMode"
-                :options="searchModeOptions"
-                optionLabel="label"
-                optionValue="value"
-                class="w-44"
-              />
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-sm text-gray-600">Search:</span>
-              <InputText
-                v-model="globalFilterValue"
-                placeholder="Search users..."
-                class="w-64"
-              />
-            </div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-gray-600">Search:</span>
+            <InputText
+              v-model="globalFilterValue"
+              placeholder="Search users..."
+              class="w-64"
+            />
           </div>
         </div>
       </template>
@@ -206,15 +171,13 @@ onMounted(() => {
         <DataTable
           :value="users"
           :loading="loading"
-          :globalFilterValue="searchMode === 'client' ? globalFilterValue : null"
-          :lazy="searchMode === 'server'"
+          :lazy="true"
           :totalRecords="totalRecords"
           @lazy-load="onLazyLoad"
           paginator
           :rows="10"
           :rowsPerPageOptions="[5, 10, 20, 50]"
           tableStyle="min-width: 50rem"
-          :globalFilterFields="['username', 'name', 'email']"
           :sortable="true"
           stripedRows
           :showGridlines="false"
