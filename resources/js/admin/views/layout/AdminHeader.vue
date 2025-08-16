@@ -68,12 +68,12 @@ console.log(key);
     <template #item="{ item }">
         <router-link v-if="item.to" v-slot="{ href, navigate }" :to="item.to" custom class="cursor-pointer">
             <a :href="href" @click="navigate">
-                <span :class="item.icon" />
+                <span :class="item.icon" class="mr-2" />
                 <span>{{ item.label }}</span>
             </a>
         </router-link>
         <a v-else :href="item.url" :target="item.target">
-            <span :class="item.icon" />
+            <span :class="item.icon" class="mr-2" />
             <span>{{ item.label }}</span>
         </a>
       </template>
