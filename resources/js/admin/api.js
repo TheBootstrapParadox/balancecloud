@@ -63,22 +63,22 @@ request.interceptors.response.use(
     } else if (error.response.status === 401) {
       // Handle token expiration/unauthorized access
       console.warn('Authentication failed - token may be expired');
-      
+
       // Clear authentication state
       store.dispatch('auth/setToken', null);
       store.dispatch('auth/setUser', null);
-      
+
       // Show error message
       showErrorToast(
         'Authentication Required',
         'Your session has expired. Please sign in again.'
       );
-      
+
       // Redirect to sign in page after a short delay
       setTimeout(() => {
         window.location.href = window.location.href.substring(0, window.location.href.indexOf('#')) + '#/signin';
       }, 1000);
-      
+
       throw new Error('Authentication required');
     } else {
       throw error;

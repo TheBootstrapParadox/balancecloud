@@ -9,21 +9,21 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Config;
 use Hash;
 
-class RestoreAndSanitizeDbCommand extends Command
+class DbSanitizeCommand extends Command
 {
     /**
      * The name and signature of the console command.
      *
      * @var string
      */
-    protected $signature = "balance:restore-and-sanitize {file? : Path to .gz SQL backup file} {--skip= : Username to skip during sanitization}";
+    protected $signature = "balance:db-sanitize {file? : Path to .gz SQL backup file} {--skip= : Username to skip during sanitization}";
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = "Extracts a .gz SQL file and repopulates the database with sanitized data.";
+    protected $description = "[DEV ONLY] Extracts a .gz SQL file and repopulates the database with sanitized data. BLOCKED in production.";
 
     /**
      * Create a new command instance.
@@ -42,6 +42,50 @@ class RestoreAndSanitizeDbCommand extends Command
      */
     public function handle()
     {
+        // Prevent execution in production environment
+        if (app()->environment('production')) {
+            $this->error('This command cannot be executed in production environment for security reasons.');
+            $this->error('Current environment: ' . app()->environment());
+            return 1;
+        }
+
+        // Additional safety check for common production indicators
+        $hostname = gethostname();
+        $productionKeywords = ['prod', 'production', 'live', 'www'];
+
+        foreach ($productionKeywords as $keyword) {
+            if (stripos($hostname, $keyword) !== false) {
+                $this->error("This command cannot be executed on a server with hostname containing '{$keyword}'.");
+                $this->error("Current hostname: {$hostname}");
+                return 1;
+            }
+        }
+
+        // Check if we're in a known development environment
+        $allowedEnvironments = ['local', 'development', 'dev', 'testing', 'qa', 'staging'];
+        if (!in_array(app()->environment(), $allowedEnvironments)) {
+            $this->warn('Warning: Running in environment: ' . app()->environment());
+            if (!$this->confirm('This environment is not explicitly marked as safe. Continue anyway?', false)) {
+                $this->info('Command aborted for safety.');
+                return 1;
+            }
+        }
+
+        $this->info('Environment check passed: ' . app()->environment());
+
+        // Additional database safety check
+        $databaseName = config('database.connections.' . config('database.default') . '.database');
+        $dangerousDatabaseNames = ['production', 'prod', 'live', 'main'];
+
+        foreach ($dangerousDatabaseNames as $dangerousName) {
+            if (stripos($databaseName, $dangerousName) !== false) {
+                $this->error("Refusing to run on database containing '{$dangerousName}' in name: {$databaseName}");
+                return 1;
+            }
+        }
+
+        $this->info("Database safety check passed: {$databaseName}");
+
         // Get the file path
         $filePath = $this->argument('file');
 

@@ -19,12 +19,12 @@ class PaginationHelperNormalizationTest extends TestCase
         $reflection = new \ReflectionClass(PaginationHelper::class);
         $method = $reflection->getMethod('getSizeFromRequest');
         $method->setAccessible(true);
-        
+
         $result = $method->invoke(null, $request, [
-            'size' => 15, 
+            'size' => 15,
             'allow_size_override' => true
         ]);
-        
+
         $this->assertEquals(20, $result);
     }
 
@@ -36,16 +36,16 @@ class PaginationHelperNormalizationTest extends TestCase
             'per_page' => 25,  // This should be ignored
             'size' => 10       // This should be used
         ]);
-        
+
         $reflection = new \ReflectionClass(PaginationHelper::class);
         $method = $reflection->getMethod('getSizeFromRequest');
         $method->setAccessible(true);
-        
+
         $result = $method->invoke(null, $request, [
-            'size' => 15, 
+            'size' => 15,
             'allow_size_override' => true
         ]);
-        
+
         $this->assertEquals(10, $result); // Should use 'size', not 'per_page'
     }
 
@@ -56,7 +56,7 @@ class PaginationHelperNormalizationTest extends TestCase
         $this->assertTrue(defined('App\Helpers\PaginationHelper::DEFAULT_SIZE'));
         $this->assertTrue(defined('App\Helpers\PaginationHelper::MAX_SIZE'));
         $this->assertTrue(defined('App\Helpers\PaginationHelper::ALLOWED_SIZES'));
-        
+
         // Verify old constants don't exist
         $this->assertFalse(defined('App\Helpers\PaginationHelper::DEFAULT_PER_PAGE'));
         $this->assertFalse(defined('App\Helpers\PaginationHelper::MAX_PER_PAGE'));
@@ -70,18 +70,18 @@ class PaginationHelperNormalizationTest extends TestCase
         $reflection = new \ReflectionClass(PaginationHelper::class);
         $method = $reflection->getMethod('getSizeFromRequest');
         $method->setAccessible(true);
-        
+
         // Test valid size
         $result = $method->invoke(null, $request, [
-            'size' => 15, 
+            'size' => 15,
             'allow_size_override' => true
         ]);
         $this->assertEquals(25, $result);
-        
+
         // Test invalid size (should fall back to default)
         $request = Request::create('/test', 'GET', ['size' => 13]); // Not in allowed list
         $result = $method->invoke(null, $request, [
-            'size' => 15, 
+            'size' => 15,
             'allow_size_override' => true
         ]);
         $this->assertEquals(15, $result); // Should use default
@@ -97,10 +97,10 @@ class PaginationHelperNormalizationTest extends TestCase
             15, // per page
             1 // current page
         );
-        
+
         $request = Request::create('/test');
         $response = PaginationHelper::buildPaginationResponse($mockPaginator, $request);
-        
+
         // Verify response contains 'size_options' instead of 'per_page_options'
         $this->assertArrayHasKey('meta', $response);
         $this->assertArrayHasKey('size_options', $response['meta']);
@@ -115,14 +115,14 @@ class PaginationHelperNormalizationTest extends TestCase
         $reflection = new \ReflectionClass(PaginationHelper::class);
         $method = $reflection->getMethod('getSizeFromRequest');
         $method->setAccessible(true);
-        
+
         // Test with size option
         $request = Request::create('/test');
         $result = $method->invoke(null, $request, [
             'size' => 30,
             'allow_size_override' => false
         ]);
-        
+
         $this->assertEquals(30, $result);
     }
 
@@ -133,12 +133,12 @@ class PaginationHelperNormalizationTest extends TestCase
         $reflection = new \ReflectionClass(PaginationHelper::class);
         $method = $reflection->getMethod('getSizeFromRequest');
         $method->setAccessible(true);
-        
+
         $result = $method->invoke(null, $request, [
             'size' => PaginationHelper::DEFAULT_SIZE,
             'allow_size_override' => true
         ]);
-        
+
         $this->assertEquals(PaginationHelper::DEFAULT_SIZE, $result);
     }
 }
