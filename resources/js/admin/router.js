@@ -7,6 +7,7 @@ import SignOut from '@/admin/views/SignOut.vue';
 import NotFound from '@/admin/views/NotFound.vue';
 import UsersList from '@/admin/views/users/List.vue';
 import UserDetails from '@/admin/views/users/Details.vue';
+import UserEdit from '@/admin/views/users/Edit.vue';
 import AccountsList from '@/admin/views/accounts/List.vue';
 import AccountDetails from '@/admin/views/accounts/Details.vue';
 import TransactionsList from '@/admin/views/transactions/List.vue';
@@ -28,6 +29,10 @@ const router = createRouter({
     {
       path: '/users/:id',
       component: UserDetails
+    },
+    {
+      path: '/users/:id/edit',
+      component: UserEdit
     },
     {
       path: '/accounts',

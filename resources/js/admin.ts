@@ -4,6 +4,7 @@ import StyleClass from 'primevue/styleclass';
 import ToastService from 'primevue/toastservice';
 import ConfirmationService from 'primevue/confirmationservice';
 import Aura from '@primeuix/themes/aura';
+import 'primeicons/primeicons.css';
 import '../css/admin.css';
 
 import Admin from '@/admin/views/layout/Admin.vue';
