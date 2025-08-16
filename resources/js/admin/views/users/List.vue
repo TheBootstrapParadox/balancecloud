@@ -21,6 +21,7 @@ const loading = ref(true);
 const globalFilterValue = ref('');
 const totalRecords = ref(0);
 const lazyParams = ref({});
+const currentPageSize = ref(10); // Track current page size
 
 const formatDate = (value) => {
   if (!value) return '';
@@ -74,20 +75,28 @@ const searchUsers = async () => {
   await loadUsers({
     search: globalFilterValue.value,
     page: 1,
-    size: lazyParams.value.rows || 10
+    size: currentPageSize.value
   });
 };
 
 // Handle lazy loading for server-side operations
 const onLazyLoad = async (event) => {
   lazyParams.value = event;
+  currentPageSize.value = event.rows; // Update current page size
 
   await loadUsers({
     search: globalFilterValue.value,
     page: Math.floor(event.first / event.rows) + 1,
     size: event.rows,
     sortField: event.sortField,
+    sortOrder: event.sortOrder
   });
+};
+
+// Handle page changes (including page size changes)
+const onPageChange = (event) => {
+  currentPageSize.value = event.rows;
+  lazyParams.value = { ...lazyParams.value, rows: event.rows };
 };
 
 // Watch for search input changes (with debounce)
@@ -147,7 +156,11 @@ const doDeleteUser = (user) => {
 };
 
 onMounted(() => {
-  loadUsers();
+  // Load initial data with default page size
+  loadUsers({
+    page: 1,
+    size: currentPageSize.value
+  });
 });
 </script>
 
@@ -174,8 +187,9 @@ onMounted(() => {
           :lazy="true"
           :totalRecords="totalRecords"
           @lazy-load="onLazyLoad"
+          @page="onPageChange"
           paginator
-          :rows="10"
+          :rows="currentPageSize"
           :rowsPerPageOptions="[5, 10, 20, 50]"
           tableStyle="min-width: 50rem"
           :sortable="true"
