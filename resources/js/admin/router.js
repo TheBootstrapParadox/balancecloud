@@ -7,6 +7,13 @@ import SignOut from '@/admin/views/SignOut.vue';
 import NotFound from '@/admin/views/NotFound.vue';
 import UsersList from '@/admin/views/users/List.vue';
 import UserDetails from '@/admin/views/users/Details.vue';
+import AccountsList from '@/admin/views/accounts/List.vue';
+import AccountDetails from '@/admin/views/accounts/Details.vue';
+import TransactionsList from '@/admin/views/transactions/List.vue';
+import TransactionDetails from '@/admin/views/transactions/Details.vue';
+import ContactsList from '@/admin/views/contacts/List.vue';
+import ContactDetails from '@/admin/views/contacts/Details.vue';
+import WhatsNew from '@/admin/views/WhatsNew.vue';
 
 const router = createRouter({
   routes: [
@@ -19,8 +26,36 @@ const router = createRouter({
       component: UsersList
     },
     {
-      path: '/users/:userId',
+      path: '/users/:id',
       component: UserDetails
+    },
+    {
+      path: '/accounts',
+      component: AccountsList
+    },
+    {
+      path: '/accounts/:id',
+      component: AccountDetails
+    },
+    {
+      path: '/transactions',
+      component: TransactionsList
+    },
+    {
+      path: '/transactions/:id',
+      component: TransactionDetails
+    },
+    {
+      path: '/contacts',
+      component: ContactsList
+    },
+    {
+      path: '/contacts/:id',
+      component: ContactDetails
+    },
+    {
+      path: '/whatsnew',
+      component: WhatsNew
     },
     {
       path: '/signin',
