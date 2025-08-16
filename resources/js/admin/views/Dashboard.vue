@@ -33,7 +33,21 @@ const fetchNewUsersByMonth = async () => {
   chartData.value.newUsersByMonth = {
     title: 'New Users by Month (12 Months)',
     type: 'line',
-    data: formatDataForLineGraph(data, 'Month', '#fca9')
+    data: formatDataForLineGraph(data, 'Month', '#fca9'),
+    options: {
+      scales: {
+        y: {
+          ticks: {
+            stepSize: 1,
+            callback: function(value) {
+              if (Number.isInteger(value)) {
+                return value;
+              }
+            }
+          }
+        }
+      }
+    }
   };
 };
 
@@ -60,7 +74,21 @@ const fetchDailyUsers = async () => {
   chartData.value.dailyUsers = {
     title: 'Daily Users (30 Days)',
     type: 'line',
-    data: formatDataForLineGraph(data, 'Day', '#aca9')
+    data: formatDataForLineGraph(data, 'Day', '#aca9'),
+    options: {
+      scales: {
+        y: {
+          ticks: {
+            stepSize: 1,
+            callback: function(value) {
+              if (Number.isInteger(value)) {
+                return value;
+              }
+            }
+          }
+        }
+      }
+    }
   };
 };
 

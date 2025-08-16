@@ -4,13 +4,14 @@ namespace Tests\Feature\Admin;
 
 use Tests\TestCase;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Foundation\Testing\WithFaker;
 use Laravel\Passport\Passport;
+use PHPUnit\Framework\Attributes\Test;
 
 class UsersControllerTest extends TestCase
 {
-    use RefreshDatabase, WithFaker;
+    use DatabaseTransactions, WithFaker;
 
     protected function setUp(): void
     {
@@ -27,7 +28,7 @@ class UsersControllerTest extends TestCase
         Passport::actingAs($adminUser, ['dashboard', 'users']);
     }
 
-    /** @test */
+    #[Test]
     public function it_can_list_users_with_default_pagination()
     {
         // Create test users
@@ -57,7 +58,7 @@ class UsersControllerTest extends TestCase
         $this->assertEquals(26, $response->json('total')); // 25 test users + 1 admin
     }
 
-    /** @test */
+    #[Test]
     public function it_can_change_page_size_with_per_page_parameter()
     {
         // Create test users
@@ -74,7 +75,7 @@ class UsersControllerTest extends TestCase
         $this->assertEquals(3, $response->json('last_page')); // 26 users / 10 per page = 3 pages
     }
 
-    /** @test */
+    #[Test]
     public function it_can_change_page_size_with_different_values()
     {
         // Create test users
@@ -99,7 +100,7 @@ class UsersControllerTest extends TestCase
         $this->assertEquals(26, count($response->json('data'))); // Only 26 users total
     }
 
-    /** @test */
+    #[Test]
     public function it_validates_per_page_parameter_with_allowed_values()
     {
         // Create test users
@@ -121,7 +122,7 @@ class UsersControllerTest extends TestCase
         $this->assertEquals(15, $response->json('per_page')); // Should use default
     }
 
-    /** @test */
+    #[Test]
     public function it_can_navigate_through_pages_with_custom_page_size()
     {
         // Create test users
@@ -146,7 +147,7 @@ class UsersControllerTest extends TestCase
         $this->assertEquals(6, count($response->json('data'))); // Only 6 users on last page
     }
 
-    /** @test */
+    #[Test]
     public function it_can_search_users_with_pagination()
     {
         // Create users with specific names for searching
@@ -164,7 +165,7 @@ class UsersControllerTest extends TestCase
         $this->assertEquals(2, count($response->json('data')));
     }
 
-    /** @test */
+    #[Test]
     public function it_returns_created_at_field_in_response()
     {
         // Create a test user
@@ -180,7 +181,7 @@ class UsersControllerTest extends TestCase
         $this->assertNotNull($users[0]['created_at']);
     }
 
-    /** @test */
+    #[Test]
     public function it_can_sort_users_with_pagination()
     {
         // Create users with specific data for sorting

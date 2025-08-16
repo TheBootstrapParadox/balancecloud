@@ -56,6 +56,10 @@ export default {
         labels: [],
         dataSets: []
       })
+    },
+    options: {
+      type: Object,
+      default: () => ({})
     }
   },
   data() {
@@ -73,6 +77,7 @@ export default {
     },
     chartOptions() {
       return {
+        ...this.options,
         // title: {
         //   text: this.title ?? '',
         //   fontFamily: '"Crete Round", "sans-serif"',

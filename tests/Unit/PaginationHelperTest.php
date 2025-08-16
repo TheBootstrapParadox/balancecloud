@@ -6,12 +6,13 @@ use Tests\TestCase;
 use App\Helpers\PaginationHelper;
 use Illuminate\Http\Request;
 use Illuminate\Foundation\Testing\WithFaker;
+use PHPUnit\Framework\Attributes\Test;
 
 class PaginationHelperTest extends TestCase
 {
     use WithFaker;
 
-    /** @test */
+    #[Test]
     public function it_extracts_size_from_request_correctly()
     {
         // Test default size
