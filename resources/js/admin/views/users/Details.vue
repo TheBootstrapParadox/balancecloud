@@ -1,26 +1,302 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useToast } from 'primevue/usetoast';
+import { useConfirm } from 'primevue/useconfirm';
+import Card from 'primevue/card';
+import Button from 'primevue/button';
+import DataTable from 'primevue/datatable';
+import Column from 'primevue/column';
+import Tag from 'primevue/tag';
+import Toast from 'primevue/toast';
+import ConfirmDialog from 'primevue/confirmdialog';
 import api from '@/admin/api.js';
 
 const route = useRoute();
 const router = useRouter();
+const toast = useToast();
+const confirm = useConfirm();
 
 const user = ref(null);
+const loading = ref(true);
 
-// created
-api.get(`users/${route.params.id}?with=accounts,transactions`)
-  .then(({ data }) => {
+const formatDate = (value) => {
+  if (!value) return '';
+  const date = new Date(value);
+  return `${date.toLocaleDateString()} ${date.toLocaleTimeString()}`;
+};
+
+const formatCurrency = (value) => {
+  if (!value && value !== 0) return '$0.00';
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD'
+  }).format(value);
+};
+
+const getAccountTypeColor = (type) => {
+  const colors = {
+    'checking': 'success',
+    'savings': 'info',
+    'credit': 'warning',
+    'investment': 'secondary'
+  };
+  return colors[type?.toLowerCase()] || 'secondary';
+};
+
+const loadUser = async () => {
+  try {
+    loading.value = true;
+    const { data } = await api.get(`admin/users/${route.params.id}?with=accounts.balance,transactions`);
     user.value = data;
-  })
-  .catch((error) => {
-    console.error(error);
+  } catch (error) {
+    console.error('Error loading user:', error);
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: 'Failed to load user details',
+      life: 3000
+    });
+  } finally {
+    loading.value = false;
+  }
+};
+
+const doEditUser = () => {
+  router.push(`/users/${user.value.id}/edit`);
+};
+
+const doDeleteUser = () => {
+  confirm.require({
+    message: `Are you sure you want to delete user "${user.value.name}" (${user.value.username})? This action cannot be undone and will also delete all associated accounts and transactions.`,
+    header: 'Confirm User Deletion',
+    icon: 'pi pi-exclamation-triangle',
+    rejectClass: 'p-button-secondary p-button-outlined',
+    rejectLabel: 'Cancel',
+    acceptLabel: 'Delete User',
+    acceptClass: 'p-button-danger',
+    accept: async () => {
+      try {
+        await api.delete(`admin/users/${user.value.id}`);
+
+        toast.add({
+          severity: 'success',
+          summary: 'Deleted',
+          detail: `User "${user.value.name}" has been deleted successfully`,
+          life: 3000
+        });
+
+        // Navigate back to users list
+        router.push('/users');
+      } catch (error) {
+        console.error('Error deleting user:', error);
+        toast.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to delete user',
+          life: 3000
+        });
+      }
+    }
   });
+};
+
+const viewAccount = (accountId) => {
+  router.push(`/accounts/${accountId}`);
+};
+
+onMounted(() => {
+  loadUser();
+});
 </script>
 
 <template>
-  <article class="users">
-    User Details
-    <pre>{{ user }}</pre>
+  <article class="user-details p-4">
+    <!-- Header with navigation and actions -->
+    <div class="flex justify-between items-center mb-6">
+      <div class="flex items-center gap-4">
+        <Button
+          icon="pi pi-arrow-left"
+          text
+          @click="router.push('/users')"
+          class="text-gray-600 hover:text-gray-800"
+          title="Back to Users"
+        />
+        <h1 class="text-3xl font-bold text-gray-800">User Details</h1>
+      </div>
+      <div class="flex-grow" />
+      <div class="flex gap-2" v-if="user">
+        <Button
+          icon="pi pi-pencil"
+          label="Edit"
+          text
+          size="small"
+          @click="doEditUser"
+          title="Edit User"
+          class="text-orange-600 hover:bg-orange-50"
+        />
+        <Button
+          icon="pi pi-trash"
+          label="Delete"
+          text
+          size="small"
+          @click="doDeleteUser"
+          title="Delete User"
+          class="text-red-600 hover:bg-red-50"
+        />
+      </div>
+    </div>
+
+    <!-- Loading state -->
+    <div v-if="loading" class="flex justify-center items-center h-64">
+      <i class="pi pi-spin pi-spinner text-4xl text-blue-500"></i>
+    </div>
+
+    <!-- User Details -->
+    <div v-else-if="user" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- User Information Card -->
+      <div class="lg:col-span-1">
+        <Card>
+          <template #title>
+            <div class="flex items-center gap-3">
+              <i class="pi pi-user text-2xl text-blue-500"></i>
+              <span>User Information</span>
+            </div>
+          </template>
+          <template #content>
+            <div class="grid grid-cols-2 gap-6">
+                <label class="text-sm font-medium text-gray-600 mb-1">User ID</label>
+                <div class="text-lg font-mono text-gray-800">{{ user.id }}</div>
+
+                <label class="text-sm font-medium text-gray-600 mb-1">Username</label>
+                <div class="text-lg text-gray-800">{{ user.username }}</div>
+
+                <label class="text-sm font-medium text-gray-600 mb-1">Full Name</label>
+                <div class="text-lg text-gray-800">{{ user.name || 'Not provided' }}</div>
+
+                <label class="text-sm font-medium text-gray-600 mb-1">Email Address</label>
+                <div class="text-lg text-gray-800">{{ user.email }}</div>
+              <template v-if="user.created_at">
+                <label class="text-sm font-medium text-gray-600 mb-1">Member Since</label>
+                <div class="text-lg text-gray-800">{{ formatDate(user.created_at) }}</div>
+              </template>
+
+              <template v-if="user.status">
+                <label class="text-sm font-medium text-gray-600 mb-1">Status</label>
+                <Tag
+                  :value="user.status"
+                  :severity="user.status === 'active' ? 'success' : 'warning'"
+                  class="text-sm"
+                />
+              </template>
+            </div>
+          </template>
+        </Card>
+      </div>
+
+      <!-- Accounts Section -->
+      <div class="lg:col-span-2">
+        <Card>
+          <template #title>
+            <div class="flex items-center gap-3">
+              <i class="pi pi-wallet text-2xl text-green-500"></i>
+              <span>User Accounts</span>
+              <Tag
+                :value="user.accounts?.length || 0"
+                severity="info"
+                class="ml-2"
+              />
+            </div>
+          </template>
+          <template #content>
+            <div v-if="!user.accounts || user.accounts.length === 0" class="text-center py-8">
+              <i class="pi pi-wallet text-4xl text-gray-400 mb-4"></i>
+              <p class="text-gray-600">No accounts found for this user.</p>
+            </div>
+
+            <DataTable
+              v-else
+              :value="user.accounts"
+              stripedRows
+              :showGridlines="false"
+              class="mt-4"
+            >
+              <Column field="id" header="Account ID" sortable>
+                <template #body="slotProps">
+                  <span class="font-mono text-sm">{{ slotProps.data.id }}</span>
+                </template>
+              </Column>
+
+              <Column field="name" header="Account Name" sortable>
+                <template #body="slotProps">
+                  <div class="font-medium">{{ slotProps.data.name }}</div>
+                  <div class="text-sm text-gray-600" v-if="slotProps.data.description">
+                    {{ slotProps.data.description }}
+                  </div>
+                </template>
+              </Column>
+
+              <Column field="type" header="Type" sortable>
+                <template #body="slotProps">
+                  <Tag
+                    :value="slotProps.data.type"
+                    :severity="getAccountTypeColor(slotProps.data.type)"
+                    class="text-sm"
+                  />
+                </template>
+              </Column>
+
+              <Column field="balance" header="Balance" sortable>
+                <template #body="slotProps">
+                  <div class="text-right font-mono">
+                    <span :class="slotProps.data.balance >= 0 ? 'text-green-600' : 'text-red-600'">
+                      {{ formatCurrency(slotProps.data.balance.amount) }}
+                    </span>
+                  </div>
+                </template>
+              </Column>
+
+              <Column field="created_at" header="Created" sortable>
+                <template #body="slotProps">
+                  <span class="text-sm">{{ formatDate(slotProps.data.created_at) }}</span>
+                </template>
+              </Column>
+
+              <Column header="Actions" :exportable="false" style="min-width: 100px">
+                <template #body="slotProps">
+                  <Button
+                    icon="pi pi-eye"
+                    label="View"
+                    text
+                    size="small"
+                    @click="viewAccount(slotProps.data.id)"
+                    title="View Account Details"
+                    class="text-blue-600 hover:bg-blue-50"
+                  />
+                </template>
+              </Column>
+            </DataTable>
+          </template>
+        </Card>
+      </div>
+    </div>
+
+    <!-- Error state -->
+    <div v-else class="text-center py-8">
+      <i class="pi pi-exclamation-triangle text-4xl text-red-500 mb-4"></i>
+      <p class="text-gray-600">Failed to load user details.</p>
+      <Button
+        icon="pi pi-refresh"
+        label="Retry"
+        text
+        size="small"
+        @click="loadUser"
+        title="Retry Loading"
+        class="mt-4 text-blue-600 hover:bg-blue-50"
+      />
+    </div>
+
+    <Toast />
+    <ConfirmDialog />
   </article>
 </template>

@@ -70,7 +70,7 @@ class UsersController extends Controller
   */
   public function show(User $user)
   {
-    return WithHelper::build(request()->with, User::class)->find($user->id);
+    return response()->json($user);
   }
 
   /**
@@ -99,7 +99,7 @@ class UsersController extends Controller
             }
             break;
     }
-    return $user;
+    return response()->json($user);
   }
 
   /**

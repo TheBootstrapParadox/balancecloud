@@ -2,23 +2,21 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Helpers\WithHelper;
 use App\Http\Controllers\Controller;
 use App\Helpers\SearchHelper;
 use App\Helpers\PaginationHelper;
 use App\Models\User;
 use Illuminate\Http\Request;
 
-class UsersController extends Controller
-{
+class UsersController extends Controller {
 
-    public function __construct()
-    {
-    // $this->middleware('auth:api');
-    // $this->middleware('role:admin')->only(['index','show','update','destroy']);
+    public function __construct() {
+        // $this->middleware('auth:api');
+        // $this->middleware('role:admin')->only(['index','show','update','destroy']);
     }
 
-    public function index(Request $request)
-    {
+    public function index(Request $request) {
         // Combined search and pagination (Recommended approach)
         $paginated = PaginationHelper::searchAndPaginate(
             User::class,
@@ -36,23 +34,19 @@ class UsersController extends Controller
         return $paginated;
     }
 
-    public function store(Request $request)
-    {
+    public function store(Request $request) {
         return User::create($request->input());
     }
 
-    public function show(User $user)
-    {
-        return $user;
+    public function show(User $user) {
+        return WithHelper::build(request()->with, User::class)->find($user->id);
     }
 
-    public function update(Request $request, User $user)
-    {
+    public function update(Request $request, User $user) {
         //
     }
 
-    public function destroy(User $user)
-    {
+    public function destroy(User $user) {
         return $user->delete();
     }
 }
