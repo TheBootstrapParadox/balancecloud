@@ -67,12 +67,12 @@ console.log(key);
   <Menubar :model="menuItems" @select="doChangeView">
     <template #item="{ item }">
         <router-link v-if="item.to" v-slot="{ href, navigate }" :to="item.to" custom class="cursor-pointer">
-            <a :href="href" @click="navigate">
+            <a :href="href" @click="navigate" class="cursor-pointer">
                 <span :class="item.icon" class="mr-2" />
                 <span>{{ item.label }}</span>
             </a>
         </router-link>
-        <a v-else :href="item.url" :target="item.target">
+        <a v-else :href="item.url" :target="item.target" class="cursor-pointer">
             <span :class="item.icon" class="mr-2" />
             <span>{{ item.label }}</span>
         </a>
