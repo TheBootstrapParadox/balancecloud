@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import vue from '@vitejs/plugin-vue';
+import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'fs';
 
@@ -36,6 +37,7 @@ if (existsSync(imgSrcDir)) {
 
 export default defineConfig({
   plugins: [
+    tailwindcss(),
     laravel({
       input: [
         'resources/js/app.js',
@@ -85,6 +87,11 @@ export default defineConfig({
           }
           // Place everything else in the assets directory
           return 'assets/[name][extname]';
+        },
+        // Code splitting configuration
+        manualChunks: {
+          'primevue': ['primevue'],
+          'vendor': ['vue', 'vue-router', 'vuex', 'axios']
         }
       }
     }

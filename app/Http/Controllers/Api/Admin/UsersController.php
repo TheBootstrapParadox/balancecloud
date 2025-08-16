@@ -43,7 +43,15 @@ class UsersController extends Controller {
     }
 
     public function update(Request $request, User $user) {
-        //
+        $request->validate([
+            'username' => 'required|string|max:255|unique:users,username,' . $user->id,
+            'name' => 'nullable|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
+        ]);
+
+        $user->update($request->only(['username', 'name', 'email']));
+
+        return $user->fresh();
     }
 
     public function destroy(User $user) {
