@@ -25,7 +25,7 @@ class UsersController extends Controller {
                 'searchable_fields' => ['username', 'name', 'email'],
                 'filterable_fields' => ['status', 'role']
             ],
-            ['per_page' => 15]
+            ['size' => 15]
         );
 
         // Make created_at visible on results

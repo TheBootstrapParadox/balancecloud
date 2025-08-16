@@ -12,9 +12,9 @@ class PaginationHelper
     /**
      * Default pagination sizes
      */
-    public const DEFAULT_PER_PAGE = 15;
-    public const MAX_PER_PAGE = 100;
-    public const ALLOWED_PER_PAGE = [5, 10, 15, 20, 25, 50, 100];
+    public const DEFAULT_SIZE = 15;
+    public const MAX_SIZE = 100;
+    public const ALLOWED_SIZES = [5, 10, 15, 20, 25, 50, 100];
 
     /**
      * Apply pagination to a query builder with request parameters
@@ -27,23 +27,23 @@ class PaginationHelper
     public static function paginate(Builder $query, Request $request, array $options = []): LengthAwarePaginator
     {
         $defaultOptions = [
-            'per_page' => self::DEFAULT_PER_PAGE,
+            'size' => self::DEFAULT_SIZE,
             'page_name' => 'page',
             'path' => $request->url(),
-            'allow_per_page_override' => true,
-            'max_per_page' => self::MAX_PER_PAGE,
+            'allow_size_override' => true,
+            'max_size' => self::MAX_SIZE,
         ];
 
         $options = array_merge($defaultOptions, $options);
 
-        // Get per_page from request with validation
-        $perPage = self::getPerPageFromRequest($request, $options);
+        // Get size from request with validation
+        $size = self::getSizeFromRequest($request, $options);
 
         // Get current page
         $page = $request->get($options['page_name'], 1);
 
         // Apply pagination
-        $paginated = $query->paginate($perPage, ['*'], $options['page_name'], $page);
+        $paginated = $query->paginate($size, ['*'], $options['page_name'], $page);
 
         // Add query parameters to pagination links
         $paginated->appends($request->query());
@@ -56,12 +56,12 @@ class PaginationHelper
      *
      * @param Builder $query
      * @param Request $request
-     * @param int $defaultPerPage
+     * @param int $defaultSize
      * @return LengthAwarePaginator
      */
-    public static function quickPaginate(Builder $query, Request $request, int $defaultPerPage = self::DEFAULT_PER_PAGE): LengthAwarePaginator
+    public static function quickPaginate(Builder $query, Request $request, int $defaultSize = self::DEFAULT_SIZE): LengthAwarePaginator
     {
-        return self::paginate($query, $request, ['per_page' => $defaultPerPage]);
+        return self::paginate($query, $request, ['size' => $defaultSize]);
     }
 
     /**
@@ -75,15 +75,15 @@ class PaginationHelper
     public static function cursorPaginate(Builder $query, Request $request, array $options = [])
     {
         $defaultOptions = [
-            'per_page' => self::DEFAULT_PER_PAGE,
+            'size' => self::DEFAULT_SIZE,
             'cursor_name' => 'cursor',
-            'allow_per_page_override' => true,
+            'allow_size_override' => true,
         ];
 
         $options = array_merge($defaultOptions, $options);
-        $perPage = self::getPerPageFromRequest($request, $options);
+        $size = self::getSizeFromRequest($request, $options);
 
-        $paginated = $query->cursorPaginate($perPage, ['*'], $options['cursor_name']);
+        $paginated = $query->cursorPaginate($size, ['*'], $options['cursor_name']);
         $paginated->appends($request->query());
 
         return $paginated;
@@ -100,45 +100,46 @@ class PaginationHelper
     public static function simplePaginate(Builder $query, Request $request, array $options = []): Paginator
     {
         $defaultOptions = [
-            'per_page' => self::DEFAULT_PER_PAGE,
+            'size' => self::DEFAULT_SIZE,
             'page_name' => 'page',
         ];
 
         $options = array_merge($defaultOptions, $options);
-        $perPage = self::getPerPageFromRequest($request, $options);
+        $size = self::getSizeFromRequest($request, $options);
 
-        $paginated = $query->simplePaginate($perPage, ['*'], $options['page_name']);
+        $paginated = $query->simplePaginate($size, ['*'], $options['page_name']);
         $paginated->appends($request->query());
 
         return $paginated;
     }
 
     /**
-     * Get validated per_page value from request
+     * Get validated size value from request
      *
      * @param Request $request
      * @param array $options
      * @return int
      */
-    private static function getPerPageFromRequest(Request $request, array $options): int
+    private static function getSizeFromRequest(Request $request, array $options): int
     {
-        if (!$options['allow_per_page_override']) {
-            return $options['per_page'];
+        // Ensure max_size is set
+        if (!isset($options['max_size'])) {
+            $options['max_size'] = self::MAX_SIZE;
         }
 
-        $requestedPerPage = (int) $request->get('per_page', $options['per_page']);
-
-        // Validate against allowed values
-        if (in_array($requestedPerPage, self::ALLOWED_PER_PAGE)) {
-            return $requestedPerPage;
+        if (!$options['allow_size_override']) {
+            return $options['size'];
         }
 
-        // Ensure within max limit
-        if ($requestedPerPage > 0 && $requestedPerPage <= $options['max_per_page']) {
-            return $requestedPerPage;
+        $requestedSize = (int) $request->get('size', $options['size']);
+
+        // Validate against allowed values first (this is stricter)
+        if (in_array($requestedSize, self::ALLOWED_SIZES)) {
+            return $requestedSize;
         }
 
-        return $options['per_page'];
+        // If not in allowed values, use default
+        return $options['size'];
     }
 
     /**
@@ -169,7 +170,7 @@ class PaginationHelper
             ],
             'meta' => [
                 'path' => $paginated->path(),
-                'per_page_options' => self::ALLOWED_PER_PAGE,
+                'size_options' => self::ALLOWED_SIZES,
                 'request_params' => $request->query(),
             ]
         ];

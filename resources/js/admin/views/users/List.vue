@@ -39,7 +39,7 @@ const loadUsers = async (params = {}) => {
     // Server-side search and pagination
     if (params.search) queryParams.append('search', params.search);
     if (params.page) queryParams.append('page', params.page);
-    if (params.size) queryParams.append('size', params.size);
+    if (params.size) queryParams.append('size', params.size); // Backend now expects 'size'
     if (params.sortField) queryParams.append('sort', params.sortField);
     if (params.sortOrder) queryParams.append('order', params.sortOrder === 1 ? 'asc' : 'desc');
 
@@ -81,6 +81,7 @@ const searchUsers = async () => {
 
 // Handle lazy loading for server-side operations
 const onLazyLoad = async (event) => {
+  console.log('Lazy load event:', event);
   lazyParams.value = event;
   currentPageSize.value = event.rows; // Update current page size
 
@@ -91,12 +92,6 @@ const onLazyLoad = async (event) => {
     sortField: event.sortField,
     sortOrder: event.sortOrder
   });
-};
-
-// Handle page changes (including page size changes)
-const onPageChange = (event) => {
-  currentPageSize.value = event.rows;
-  lazyParams.value = { ...lazyParams.value, rows: event.rows };
 };
 
 // Watch for search input changes (with debounce)
@@ -187,7 +182,6 @@ onMounted(() => {
           :lazy="true"
           :totalRecords="totalRecords"
           @lazy-load="onLazyLoad"
-          @page="onPageChange"
           paginator
           :rows="currentPageSize"
           :rowsPerPageOptions="[5, 10, 20, 50]"
