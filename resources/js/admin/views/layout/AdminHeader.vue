@@ -130,7 +130,7 @@ watch(() => route.path, (path) => {
 
 // Watch for authentication changes and redirect if needed
 watch(() => store.getters['auth/isAuthenticated'], (isAuth) => {
-  console.debug('Authentication state changed:', isAuth);
+  console.debug('Authentication state changed: is =', isAuth);
   if (!isAuth && !['/signin', '/signout'].includes(route.path)) {
     console.debug('User is not authenticated, redirecting to signin');
     router.push('/signin');

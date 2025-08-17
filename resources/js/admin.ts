@@ -24,5 +24,9 @@ app
   .use(ToastService)
   .use(ConfirmationService)
   .use(router)
-  .use(store)
-  .mount('#app');
+  .use(store);
+
+// Initialize auth state from localStorage and cookies
+store.dispatch('auth/init');
+
+app.mount('#app');

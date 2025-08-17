@@ -80,12 +80,24 @@ const router = createRouter({
 
 router.beforeEach((to) => {
   const { getters } = store;
+  console.log('Routing to', to.path, 'while authenticated is ', getters['auth/isAuthenticated']);
+  if (to.path == '/signin') {
+    if (getters['auth/isAuthenticated']) {
+      console.log('Already authenticated, redirecting to dashboard');
+      return {
+        path: '/'
+      };
+    }
+    console.log('...')
+  }
   if (!getters['auth/isAuthenticated']) {
+    console.log('....')
     if (!['/signin', '/signout'].includes(to.path)) {
       return {
         path: '/signin'
       };
     }
+    console.log('.....')
   }
   return null;
 });

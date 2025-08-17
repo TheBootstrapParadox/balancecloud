@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import type { AxiosError } from "axios";
 
-import { ref } from "vue";
+import { ref, nextTick } from "vue";
 import { useStore } from "vuex";
 import { useRouter } from "vue-router";
 
 import api from "@/admin/api.js";
-import { error } from "jquery";
 
 import { Form } from "@primevue/forms";
 import Button from "primevue/button";
@@ -48,8 +47,12 @@ const getMeAndGoToDashboard = async (): Promise<void> => {
       router.replace("/signout");
       return;
     }
-    store.dispatch("auth/setUser", data);
-    router.replace("/");
+    await store.dispatch("auth/setUser", data);
+    console.log('After setUser - isAuthenticated:', store.getters['auth/isAuthenticated']);
+    // Use nextTick to ensure the store state is fully updated before navigation
+    await nextTick();
+    console.log('Before router.replace - isAuthenticated:', store.getters['auth/isAuthenticated']);
+    await router.replace("/");
   } catch (exception) {
     console.error(exception);
     error.value = {
@@ -60,8 +63,7 @@ const getMeAndGoToDashboard = async (): Promise<void> => {
   }
 };
 
-const doSignIn = async (f) => {
-  console.log(f);
+const doSignIn = async () => {
   try {
     const response = await api.getToken("password", {
       username: form.value.username,
@@ -76,9 +78,17 @@ const doSignIn = async (f) => {
       };
       return;
     }
-    const token = response.data;
-    store.dispatch("auth/setToken", token);
-    getMeAndGoToDashboard();
+
+    // The server has set the auth cookies, wait a moment for them to be available
+    console.log('Before auth/init - isAuthenticated:', store.getters['auth/isAuthenticated']);
+    console.log('Cookies after response:', document.cookie);
+
+    // Small delay to ensure cookies are set
+    await new Promise(resolve => setTimeout(resolve, 100));
+
+    await store.dispatch("auth/init");
+    console.log('After auth/init - isAuthenticated:', store.getters['auth/isAuthenticated']);
+    await getMeAndGoToDashboard();
   } catch (exception: unknown) {
     const e = exception as AxiosError<{
         response: {
@@ -95,7 +105,6 @@ const doSignIn = async (f) => {
   }
 };
 
-// On created
 if (store.getters["auth/token"]) {
   getMeAndGoToDashboard();
 }

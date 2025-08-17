@@ -66,17 +66,16 @@ class OAuthController extends Controller
                 // Create the response
                 $apiResponse = response()->json($tokenData);
 
-                // Set the JWT token as an httpOnly cookie
                 $apiResponse->withCookie(Cookie::make(
-                    'jwt_token',                    // name
-                    $tokenResult->accessToken,      // value
-                    $expiresIn / 60,               // duration in minutes
-                    '/',                            // path
-                    null,                           // domain (null = current domain)
-                    request()->isSecure(),          // secure (HTTPS only in production)
-                    true,                           // httpOnly
-                    false,                          // raw
-                    'Strict'                        // sameSite
+                    'jwt_token',
+                    $tokenResult->accessToken,
+                    $expiresIn / 60,
+                    '/',
+                    null,
+                    request()->isSecure(),
+                    false,
+                    false,
+                    'Strict',
                 ));
 
                 return $apiResponse;
@@ -112,7 +111,7 @@ class OAuthController extends Controller
             $user->tokens()->where('id', $tokenId)->delete();
         }
 
-        // Clear the JWT cookie
+        // Clear the JWT token cookie
         $apiResponse = response()->json(['message' => 'Token revoked successfully']);
         $apiResponse->withCookie(Cookie::forget('jwt_token'));
 

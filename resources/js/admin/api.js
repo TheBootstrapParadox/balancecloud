@@ -29,8 +29,7 @@ const request = axios.create({
 });
 
 request.interceptors.request.use((config) => {
-  // JWT tokens will now be sent as cookies, not headers
-  // Remove Authorization header logic
+  // No Authorization header needed - cookies handle authentication
   config.headers.Accept = 'application/json';
   config.headers['Content-Type'] = 'application/json';
   return config;
