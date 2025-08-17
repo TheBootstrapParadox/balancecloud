@@ -33,11 +33,11 @@ class UsersControllerTest extends TestCase
     {
         // Get initial user count
         $initialCount = User::count();
-        
+
         // Create test users
         User::factory()->count(25)->create();
-        
-        $expectedTotal = $initialCount + 25 + 1; // initial + test users + admin user
+
+        $expectedTotal = $initialCount + 25; // initial + test users (admin user is already counted in initial)
 
         $response = $this->getJson('/api/v1/admin/users');
 
@@ -68,11 +68,11 @@ class UsersControllerTest extends TestCase
     {
         // Get initial user count
         $initialCount = User::count();
-        
+
         // Create test users
         User::factory()->count(25)->create();
-        
-        $expectedTotal = $initialCount + 25 + 1; // initial + test users + admin user
+
+        $expectedTotal = $initialCount + 25; // initial + test users (admin user is already counted in initial)
 
         $response = $this->getJson('/api/v1/admin/users?per_page=10');
 
@@ -82,7 +82,7 @@ class UsersControllerTest extends TestCase
         $this->assertEquals(10, $response->json('perPage'));
         $this->assertEquals(10, count($response->json('data')));
         $this->assertEquals($expectedTotal, $response->json('total'));
-        
+
         // Calculate expected last page
         $expectedLastPage = ceil($expectedTotal / 10);
         $this->assertEquals($expectedLastPage, $response->json('lastPage'));
@@ -93,11 +93,11 @@ class UsersControllerTest extends TestCase
     {
         // Get initial user count
         $initialCount = User::count();
-        
+
         // Create test users
         User::factory()->count(25)->create();
-        
-        $expectedTotal = $initialCount + 25 + 1; // initial + test users + admin user
+
+        $expectedTotal = $initialCount + 25; // initial + test users (admin user is already counted in initial)
 
         // Test with 5 per page
         $response = $this->getJson('/api/v1/admin/users?per_page=5');
@@ -115,7 +115,7 @@ class UsersControllerTest extends TestCase
         $response = $this->getJson('/api/v1/admin/users?per_page=50');
         $response->assertStatus(200);
         $this->assertEquals(50, $response->json('perPage'));
-        $this->assertEquals(50, count($response->json('data'))); // Will show 50 users from existing data
+        $this->assertEquals($expectedTotal, count($response->json('data'))); // Will show all available users (26 total)
     }
 
     #[Test]

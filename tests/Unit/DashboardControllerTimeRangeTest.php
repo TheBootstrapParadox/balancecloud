@@ -28,7 +28,7 @@ class DashboardControllerTimeRangeTest extends TestCase
     {
         // Get initial counts to account for existing data
         $initialResult = $this->controller->getNewUsersByMonth();
-        
+
         // Create a user from 6 months ago to have some test data
         $sixMonthsAgo = Carbon::now()->subMonths(6);
         User::factory()->create(['created_at' => $sixMonthsAgo]);
@@ -67,7 +67,7 @@ class DashboardControllerTimeRangeTest extends TestCase
     {
         // Get initial counts to account for existing data
         $initialResult = $this->controller->getDailyUsers();
-        
+
         $result = $this->controller->getDailyUsers();
 
         // Should return exactly 30 days
