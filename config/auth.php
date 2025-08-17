@@ -42,7 +42,7 @@ return [
         ],
 
         'api' => [
-            'driver' => 'passport',
+            'driver' => 'cookie-passport',
             'provider' => 'users',
             'hash' => !env('APP_DEBUG',FALSE),
         ],

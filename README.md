@@ -47,16 +47,18 @@ The Website and API
     ```
 
 8. Install Laravel Passport:
+
     ```bash
     php artisan passport:install
     ```
 
 9. Create Passport clients (if not already created):
+
     ```bash
     # Create personal access client (for API tokens)
     php artisan passport:client --personal
-    
-    # Create password grant client (for web authentication) 
+
+    # Create password grant client (for web authentication)
     php artisan passport:client --password
     ```
 

@@ -43,7 +43,6 @@ class LogIpAddress
 
         $log = IpLog::create([
             'path' => $request->path(),
-            'user_id' => Auth::id(),
             'ip_id' => $ip->id,
             'referer' => $request->header('referer'),
             'user_agent_id' => $user_agent->id,
