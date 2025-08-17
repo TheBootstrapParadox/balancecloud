@@ -2,37 +2,43 @@
 
 namespace App\Console\Commands;
 
-use App\Models\User;
-use App\Models\TransactionName;
+use App\Services\DatabaseSanitizationService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Config;
-use Hash;
 
-class DbSanitizeCommand extends Command
+class RestoreDbCommand extends Command
 {
     /**
      * The name and signature of the console command.
      *
      * @var string
      */
-    protected $signature = "balance:db-sanitize {file? : Path to .gz SQL backup file} {--skip= : Username to skip during sanitization}";
+    protected $signature = "balance:restore-db {file? : Path to .gz SQL backup file} {--sanitize=true : Whether to sanitize data (true|false)} {--skip= : Username to skip during sanitization}";
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = "[DEV ONLY] Extracts a .gz SQL file and repopulates the database with sanitized data. BLOCKED in production.";
+    protected $description = "[DEV ONLY] Extracts a .gz SQL file and repopulates the database. Optionally sanitizes data. BLOCKED in production.";
+
+    /**
+     * The sanitization service
+     *
+     * @var DatabaseSanitizationService
+     */
+    protected $sanitizationService;
 
     /**
      * Create a new command instance.
      *
      * @return void
      */
-    public function __construct()
+    public function __construct(DatabaseSanitizationService $sanitizationService)
     {
         parent::__construct();
+        $this->sanitizationService = $sanitizationService;
     }
 
     /**
@@ -109,7 +115,26 @@ class DbSanitizeCommand extends Command
             return 1;
         }
 
-        $this->info("Starting database restore and sanitization process...");
+        // Get sanitize option and validate it
+        $sanitizeOption = $this->option('sanitize');
+        $shouldSanitize = true; // default
+
+        if ($sanitizeOption !== null && $sanitizeOption !== 'true') {
+            if (is_string($sanitizeOption)) {
+                $sanitizeOption = strtolower($sanitizeOption);
+                if ($sanitizeOption === 'false' || $sanitizeOption === '0') {
+                    $shouldSanitize = false;
+                } elseif ($sanitizeOption !== 'true' && $sanitizeOption !== '1') {
+                    $this->error('Invalid sanitize option. Use true or false.');
+                    return 1;
+                }
+            } else {
+                $shouldSanitize = (bool) $sanitizeOption;
+            }
+        }
+
+        $actionText = $shouldSanitize ? 'database restore and sanitization' : 'database restore';
+        $this->info("Starting {$actionText} process...");
 
         try {
             // Step 1: Extract the .gz file
@@ -130,9 +155,17 @@ class DbSanitizeCommand extends Command
             $this->info('Restoring database...');
             $this->restoreDatabase($sqlFilePath);
 
-            // Step 4: Sanitize the data
-            $this->info('Sanitizing sensitive data...');
-            $this->sanitizeData();
+            // Step 4: Conditionally sanitize the data
+            if ($shouldSanitize) {
+                $this->info('Sanitizing sensitive data...');
+                $skip = $this->option('skip');
+                if (!$skip) {
+                    $skip = $this->ask('Enter a username to skip during sanitization (optional)');
+                }
+                $this->sanitizationService->sanitizeAll($this, $skip);
+            } else {
+                $this->info('Skipping data sanitization as requested.');
+            }
 
             // Step 5: Clean up extracted SQL file
             if (file_exists($sqlFilePath)) {
@@ -140,7 +173,8 @@ class DbSanitizeCommand extends Command
                 $this->info('Cleaned up temporary SQL file.');
             }
 
-            $this->info('Database restore and sanitization completed successfully!');
+            $successMessage = $shouldSanitize ? 'Database restore and sanitization completed successfully!' : 'Database restore completed successfully!';
+            $this->info($successMessage);
             return 0;
 
         } catch (\Exception $e) {
@@ -244,67 +278,5 @@ class DbSanitizeCommand extends Command
         }
 
         $this->info('Database restored successfully.');
-    }
-
-    /**
-     * Sanitize sensitive data in the database
-     *
-     * @return void
-     */
-    private function sanitizeData()
-    {
-        $skip = $this->option('skip');
-
-        if (!$skip) {
-            $skip = $this->ask('Enter a username to skip during sanitization (optional)');
-        }
-
-        // Sanitize users
-        $this->info('Sanitizing user data...');
-        $users = User::all();
-
-        if ($users->count() > 0) {
-            $this->withProgressBar($users, function($user) use ($skip) {
-                if ($skip && $user->username === $skip) {
-                    return;
-                }
-
-                // Generate unique username
-                do {
-                    $user->username = fake()->userName() . fake()->randomNumber(5);
-                } while (User::where('username', $user->username)->where('id', '!=', $user->id)->exists());
-
-                // Generate unique email
-                do {
-                    $user->email = fake()->freeEmail();
-                } while (User::where('email', $user->email)->where('id', '!=', $user->id)->exists());
-
-                // Update other sensitive fields
-                $user->name = fake()->firstName() . " " . fake()->lastName();
-                $user->password = Hash::make($user->username);
-                $user->save();
-            });
-            $this->line('');
-        }
-
-        $this->info("Users sanitized");
-
-        // Sanitize transaction names
-        $this->info('Sanitizing transaction names...');
-        $transactionNames = TransactionName::all();
-
-        if ($transactionNames->count() > 0) {
-            $this->withProgressBar($transactionNames, function($transactionName) {
-                // Generate unique transaction name
-                do {
-                    $transactionName->name = fake()->company();
-                } while (TransactionName::where('name', $transactionName->name)->where('id', '!=', $transactionName->id)->exists());
-
-                $transactionName->save();
-            });
-            $this->line('');
-        }
-
-        $this->info("Transaction names sanitized");
     }
 }

@@ -2,11 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Models\User;
-use App\Models\TransactionName;
+use App\Services\DatabaseSanitizationService;
 use Illuminate\Console\Command;
-
-use Hash;
 
 class SanitizeDbCommand extends Command
 {
@@ -22,16 +19,24 @@ class SanitizeDbCommand extends Command
      *
      * @var string
      */
-    protected $description = "Sanitizes user data and transaction names.";
+    protected $description = "[DEV ONLY] Sanitizes user data and transaction names. BLOCKED in production.";
+
+    /**
+     * The sanitization service
+     *
+     * @var DatabaseSanitizationService
+     */
+    protected $sanitizationService;
 
     /**
      * Create a new command instance.
      *
      * @return void
      */
-    public function __construct()
+    public function __construct(DatabaseSanitizationService $sanitizationService)
     {
         parent::__construct();
+        $this->sanitizationService = $sanitizationService;
     }
 
     /**
@@ -41,33 +46,42 @@ class SanitizeDbCommand extends Command
      */
     public function handle()
     {
+        // Prevent execution in production environment
+        if (app()->environment('production')) {
+            $this->error('This command cannot be executed in production environment for security reasons.');
+            $this->error('Current environment: ' . app()->environment());
+            return 1;
+        }
+
+        // Additional safety check for common production indicators
+        $hostname = gethostname();
+        $productionKeywords = ['prod', 'production', 'live', 'www'];
+
+        foreach ($productionKeywords as $keyword) {
+            if (stripos($hostname, $keyword) !== false) {
+                $this->error("This command cannot be executed on a server with hostname containing '{$keyword}'.");
+                $this->error("Current hostname: {$hostname}");
+                return 1;
+            }
+        }
+
+        // Check if we're in a known development environment
+        $allowedEnvironments = ['local', 'development', 'dev', 'testing', 'qa', 'staging'];
+        if (!in_array(app()->environment(), $allowedEnvironments)) {
+            $this->warn('Warning: Running in environment: ' . app()->environment());
+            if (!$this->confirm('This environment is not explicitly marked as safe. Continue anyway?', false)) {
+                $this->info('Command aborted for safety.');
+                return 1;
+            }
+        }
+
+        $this->info('Environment check passed: ' . app()->environment());
+
         $skip = $this->argument('skip');
         if (!$skip && $this->confirm("No username to skip. Continue?") === false) {
             return;
         }
-        $this->withProgressBar(User::all(), function($user) use ($skip) {
-            if ($skip && $user->username === $skip) return;
-            do {
-                $user->username = fake()->userName() . fake()->randomNumber(5);
-            } while (sizeof(User::where('username', $user->username)->get()) > 0);
-            do {
-                $user->email = fake()->freeEmail();
-            } while (sizeof(User::where('email', $user->email)->get()) > 0);
-            $user->name = fake()->firstName() . " " . fake()->lastName();
-            $user->password = Hash::make($user->username);
-            $user->save();
-        });
-        $this->line('');
-        $this->info("Users sanitized");
 
-        $this->withProgressBar(TransactionName::all(), function($transaction_name) {
-            do {
-                $transaction_name->name = fake()->company();
-            } while (sizeof(TransactionName::where('name', $transaction_name->name)->get()) > 0);
-            $transaction_name->save();
-        });
-
-        $this->line('');
-        $this->info("Transaction names sanitized");
+        $this->sanitizationService->sanitizeAll($this, $skip);
     }
 }

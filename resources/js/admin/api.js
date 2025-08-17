@@ -64,11 +64,11 @@ request.interceptors.response.use(
 
       // TODO: Undo changes that keep JWT_ TOKEN
       // Clear authentication state
-      // store.dispatch('auth/setToken', null);
-      // store.dispatch('auth/setUser', null);
+      store.dispatch('auth/setToken', null);
+      store.dispatch('auth/setUser', null);
 
       // Clear JWT cookie by setting it to expire
-      // document.cookie = 'jwt_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Strict';
+      document.cookie = 'jwt_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Strict';
 
       // Show error message
       showErrorToast(
