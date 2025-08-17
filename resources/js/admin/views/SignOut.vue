@@ -15,14 +15,18 @@ const isLoading = ref(true);
 const revokeToken = async () => {
   try {
     const token = store.getters['auth/token'];
-    if (!token) {
-      isLoading.value = false;
-      return;
-    }
 
+    // Clear auth state first
     store.dispatch('auth/setToken', null);
     store.dispatch('auth/setUser', null);
-    await api.removeToken(token.accessToken);
+
+    // Clear JWT cookie
+    document.cookie = 'jwt_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Strict';
+
+    // Try to revoke token on server if we have one
+    if (token?.accessToken) {
+      await api.removeToken(token.accessToken);
+    }
 
     toast.add({
       severity: 'success',

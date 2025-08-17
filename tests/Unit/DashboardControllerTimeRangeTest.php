@@ -7,13 +7,13 @@ use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Models\User;
 use App\Models\Transaction;
 use Carbon\Carbon;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 
 class DashboardControllerTimeRangeTest extends TestCase
 {
-    use DatabaseTransactions;
+    use RefreshDatabase;
 
     protected $controller;
 

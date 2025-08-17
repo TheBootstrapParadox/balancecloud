@@ -52,7 +52,7 @@ class PaginationHelperTest extends TestCase
         $this->assertEquals(15, $result); // Should ignore the request parameter
     }
 
-    /** @test */
+    #[Test]
     public function it_validates_allowed_size_values()
     {
         $allowedValues = PaginationHelper::ALLOWED_SIZES;
@@ -71,7 +71,7 @@ class PaginationHelperTest extends TestCase
         $this->assertNotContains(200, $allowedValues);
     }
 
-    /** @test */
+    #[Test]
     public function it_has_correct_default_constants()
     {
         $this->assertEquals(15, PaginationHelper::DEFAULT_SIZE);

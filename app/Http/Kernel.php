@@ -48,6 +48,7 @@ class Kernel extends HttpKernel
             'throttle:120,1',
             'bindings',
             \App\Http\Middleware\RequireHttps::class,
+            \App\Http\Middleware\JwtCookieAuthentication::class,
             \App\Http\Middleware\CamelCase::class,
             \App\Http\Middleware\With::class,
         ],

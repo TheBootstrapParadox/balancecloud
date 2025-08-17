@@ -17,6 +17,7 @@ return [
     */
 
     'paths' => [
+        'auth/*',
         'oauth/*',
         'api/*',
         'sanctum/csrf-cookie'

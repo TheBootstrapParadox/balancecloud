@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\UsersController;
 use App\Http\Controllers\AddMultipleTransactionsController;
 use App\Http\Controllers\ContactUsController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Auth\OAuthController;
 
 /*
 |--------------------------------------------------------------------------
@@ -16,6 +17,10 @@ use App\Http\Controllers\HomeController;
 | contains the "web" middleware group. Now create something great!
 |
 */
+
+// Custom OAuth routes that handle cookies (different endpoints to avoid conflicts)
+Route::post('/auth/login', [OAuthController::class, 'token']);
+Route::delete('/auth/tokens/{token}', [OAuthController::class, 'revokeToken']);
 
 Auth::routes();
 Route::middleware('log_ip')->group(function() {

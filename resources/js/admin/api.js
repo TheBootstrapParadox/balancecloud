@@ -24,14 +24,13 @@ const showErrorToast = (summary, detail) => {
 };
 
 const request = axios.create({
-  baseURL: '/api/v1'
+  baseURL: '/api/v1',
+  withCredentials: true  // Include cookies in requests
 });
 
 request.interceptors.request.use((config) => {
-  const token = store.getters['auth/token'];
-  if (token?.accessToken) {
-    config.headers.Authorization = `Bearer ${token.accessToken}`;
-  }
+  // JWT tokens will now be sent as cookies, not headers
+  // Remove Authorization header logic
   config.headers.Accept = 'application/json';
   config.headers['Content-Type'] = 'application/json';
   return config;
@@ -68,6 +67,9 @@ request.interceptors.response.use(
       store.dispatch('auth/setToken', null);
       store.dispatch('auth/setUser', null);
 
+      // Clear JWT cookie by setting it to expire
+      document.cookie = 'jwt_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Strict';
+
       // Show error message
       showErrorToast(
         'Authentication Required',
@@ -97,7 +99,7 @@ const api = {
   getToken: (grantType, parameters) => {
     const { protocol, host } = window.location;
     return request.post(
-      `${protocol}//${host}/oauth/token`,
+      `${protocol}//${host}/auth/login`,
       Object.assign(parameters, {
         client_id: Number(import.meta.env.VITE_DASHBOARD_CLIENT),
         client_secret: import.meta.env.VITE_DASHBOARD_SECRET,
@@ -108,7 +110,7 @@ const api = {
   },
 
   removeToken: (token) => request.delete(
-    `${window.location.protocol}//${window.location.host}/oauth/tokens/${token}`
+    `${window.location.protocol}//${window.location.host}/auth/tokens/${token}`
   )
 };
 

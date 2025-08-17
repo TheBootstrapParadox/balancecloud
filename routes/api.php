@@ -40,6 +40,17 @@ Route::prefix('/v1')->middleware(['api','log_ip'])->name('api.')->group(function
     Route::post('authenticate', [ApiTokenController::class, 'authenticateUser']);
     Route::post('forgotpassword', [ForgotPasswordController::class, 'create']);
 
+    // Test route to check if JwtCookieAuthentication middleware runs
+    Route::get('test-middleware', function (Request $request) {
+        return response()->json([
+            'message' => 'Middleware test',
+            'has_auth_header' => $request->hasHeader('Authorization'),
+            'auth_header' => $request->header('Authorization'),
+            'has_jwt_cookie' => $request->hasCookie('jwt_token'),
+            'jwt_cookie_preview' => $request->cookie('jwt_token') ? substr($request->cookie('jwt_token'), 0, 50) . '...' : null,
+        ]);
+    });
+
     Route::get('adcallback',[AdController::class, 'index']);
 
     Route::resource('contact-us',ContactUsController::class)->only(
@@ -74,8 +85,10 @@ Route::prefix('/v1')->middleware(['api','log_ip'])->name('api.')->group(function
         Route::post('settings/{key}',[SettingsController::class, 'store']);
     });
 
-    Route::get('me',[UsersController::class, 'me']);
-    Route::delete('me',[UsersController::class, 'deleteMe']);
-    Route::patch('me',[UsersController::class, 'updateCurrentUser']);
+    Route::middleware('auth:api')->group(function () {
+        Route::get('me',[UsersController::class, 'me']);
+        Route::delete('me',[UsersController::class, 'deleteMe']);
+        Route::patch('me',[UsersController::class, 'updateCurrentUser']);
+    });
 });
 // Route::fallback([ApiIndexController::class, 'index']);

@@ -29,7 +29,7 @@ class PaginationHelperNormalizationTest extends TestCase
         $this->assertEquals(20, $result);
     }
 
-    /** @test */
+    #[Test]
     public function it_ignores_per_page_parameter_and_uses_size()
     {
         // Test that 'per_page' parameter is ignored in favor of 'size'
@@ -50,7 +50,7 @@ class PaginationHelperNormalizationTest extends TestCase
         $this->assertEquals(10, $result); // Should use 'size', not 'per_page'
     }
 
-    /** @test */
+    #[Test]
     public function it_has_updated_constants_using_size_terminology()
     {
         // Verify all constants use 'SIZE' terminology instead of 'PER_PAGE'
@@ -64,7 +64,7 @@ class PaginationHelperNormalizationTest extends TestCase
         $this->assertFalse(defined('App\Helpers\PaginationHelper::ALLOWED_PER_PAGE'));
     }
 
-    /** @test */
+    #[Test]
     public function it_validates_size_values_correctly()
     {
         $request = Request::create('/test', 'GET', ['size' => 25]);
@@ -88,7 +88,7 @@ class PaginationHelperNormalizationTest extends TestCase
         $this->assertEquals(15, $result); // Should use default
     }
 
-    /** @test */
+    #[Test]
     public function it_provides_size_options_in_pagination_response()
     {
         // Create a mock paginator to test response structure
@@ -109,7 +109,7 @@ class PaginationHelperNormalizationTest extends TestCase
         $this->assertEquals(PaginationHelper::ALLOWED_SIZES, $response['meta']['size_options']);
     }
 
-    /** @test */
+    #[Test]
     public function it_uses_size_in_pagination_options()
     {
         // Test that pagination methods use 'size' option instead of 'per_page'
@@ -127,7 +127,7 @@ class PaginationHelperNormalizationTest extends TestCase
         $this->assertEquals(30, $result);
     }
 
-    /** @test */
+    #[Test]
     public function it_falls_back_to_default_size_when_invalid()
     {
         $request = Request::create('/test', 'GET', ['size' => 999]); // Invalid size

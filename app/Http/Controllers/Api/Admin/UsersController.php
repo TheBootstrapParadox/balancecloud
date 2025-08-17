@@ -29,7 +29,9 @@ class UsersController extends Controller {
         );
 
         // Make created_at visible on results
-        $paginated->getCollection()->makeVisible('created_at');
+        $paginated->getCollection()->transform(function ($user) {
+            return $user->makeVisible('created_at');
+        });
 
         return $paginated;
     }
