@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useToast } from "primevue/usetoast";
 import { useConfirm } from "primevue/useconfirm";
@@ -10,6 +10,7 @@ import Column from "primevue/column";
 import Tag from "primevue/tag";
 import Toast from "primevue/toast";
 import ConfirmDialog from "primevue/confirmdialog";
+import InputText from "primevue/inputtext";
 import api from "@/admin/api.js";
 
 const route = useRoute();
@@ -19,6 +20,7 @@ const confirm = useConfirm();
 
 const user = ref(null);
 const loading = ref(true);
+const transactionNamesFilter = ref('');
 
 const formatDate = (value) => {
   if (!value) return "";
@@ -44,11 +46,25 @@ const getAccountTypeColor = (type) => {
   return colors[type?.toLowerCase()] || "secondary";
 };
 
+const filteredTransactionNames = computed(() => {
+  if (!user.value?.transactionNames) return [];
+
+  if (!transactionNamesFilter.value) {
+    return user.value.transactionNames;
+  }
+
+  const filter = transactionNamesFilter.value.toLowerCase();
+  return user.value.transactionNames.filter(transactionName =>
+    transactionName.name.toLowerCase().includes(filter) ||
+    transactionName.id.toLowerCase().includes(filter)
+  );
+});
+
 const loadUser = async () => {
   try {
     loading.value = true;
     const { data } = await api.get(
-      `users/${route.params.id}?with=accounts.balance,transactionnames`,
+      `users/${route.params.id}?with=accounts.balance,transactionNames`,
     );
     user.value = data;
   } catch (error) {
@@ -309,6 +325,62 @@ onMounted(() => {
               </template>
             </Column>
           </DataTable>
+        </template>
+      </Card>
+
+      <!-- Transaction Names Section -->
+      <Card>
+        <template #title>
+          <div class="flex items-center gap-3">
+            <i class="pi pi-tags text-2xl text-purple-500"></i>
+            <span>Transaction Names</span>
+            <Tag
+              :value="user.transactionNames?.length || 0"
+              severity="info"
+              class="ml-2"
+            />
+          </div>
+        </template>
+        <template #content>
+          <div
+            v-if="!user.transactionNames || user.transactionNames.length === 0"
+            class="py-8 text-center"
+          >
+            <i class="pi pi-tags mb-4 text-4xl text-gray-400"></i>
+            <p class="text-gray-600">No transaction names found for this user.</p>
+          </div>
+
+          <div v-else>
+            <!-- Search/Filter Input -->
+            <div class="mb-4 flex items-center gap-2">
+              <span class="text-sm text-gray-600">Filter:</span>
+              <InputText
+                v-model="transactionNamesFilter"
+                placeholder="Search by name or ID..."
+                class="w-64"
+              />
+              <span class="text-xs text-gray-500">
+                Showing {{ filteredTransactionNames.length }} of {{ user.transactionNames.length }}
+              </span>
+            </div>
+
+            <DataTable
+              :value="filteredTransactionNames"
+              stripedRows
+              :showGridlines="false"
+              paginator
+              :rows="10"
+              :rowsPerPageOptions="[5, 10, 20, 50]"
+              class="mt-4"
+              sortable
+            >
+              <Column field="name" header="Name" sortable>
+                <template #body="slotProps">
+                  <div class="font-medium">{{ slotProps.data.name }}</div>
+                </template>
+              </Column>
+            </DataTable>
+          </div>
         </template>
       </Card>
     </div>
