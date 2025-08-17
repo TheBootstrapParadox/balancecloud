@@ -81,6 +81,11 @@ class User extends Authenticatable
         return 'password';
     }
 
+    public function transactionNames()
+    {
+        return $this->hasMany(TransactionName::class, 'user_id', 'id')->orderBy('transaction_names.created_at', 'desc');
+    }
+
     public function accounts()
     {
         return $this->hasMany(Account::class, 'owner_id', 'id')->orderBy('order', 'asc');

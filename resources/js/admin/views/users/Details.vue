@@ -48,7 +48,7 @@ const loadUser = async () => {
   try {
     loading.value = true;
     const { data } = await api.get(
-      `admin/users/${route.params.id}?with=accounts.balance,transactions`,
+      `users/${route.params.id}?with=accounts.balance,transactionnames`,
     );
     user.value = data;
   } catch (error) {
@@ -79,7 +79,7 @@ const doDeleteUser = () => {
     acceptClass: "p-button-danger",
     accept: async () => {
       try {
-        await api.delete(`admin/users/${user.value.id}`);
+        await api.delete(`users/${user.value.id}`);
 
         toast.add({
           severity: "success",

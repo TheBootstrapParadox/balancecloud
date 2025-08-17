@@ -33,7 +33,7 @@ const loadUsers = async (params = {}) => {
   try {
     loading.value = true;
 
-    let endpoint = 'admin/users';
+    let endpoint = '/users';
     const queryParams = new URLSearchParams();
 
     // Server-side search and pagination
