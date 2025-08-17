@@ -51,6 +51,15 @@ The Website and API
     php artisan passport:install
     ```
 
+9. Create Passport clients (if not already created):
+    ```bash
+    # Create personal access client (for API tokens)
+    php artisan passport:client --personal
+    
+    # Create password grant client (for web authentication) 
+    php artisan passport:client --password
+    ```
+
 ## Testing
 
 ### Test Database Setup
