@@ -30,7 +30,7 @@ use App\Http\Controllers\Api\Admin\WhatsNewController;
 
 Route::prefix('/v1')
     ->name('api.admin.')
-    ->middleware(['auth:api', 'scope:dashboard', 'log_ip'])
+    ->middleware(['auth:api', 'scope:dashboard', 'role:admin', 'log_ip'])
     ->group(function () {
         Route::prefix('dashboard')->group(function () {
             Route::get('counts', [DashboardController::class, 'getMainCounts']);

@@ -83,7 +83,11 @@ class CookieTokenGuard extends PassportTokenGuard implements Guard
             return null;
         }
 
-        return $this->user = $tokenModel->user;
+        // Set the token on the user so that $user->token() works
+        $user = $tokenModel->user;
+        $user->withAccessToken($tokenModel);
+
+        return $this->user = $user;
     }
 
     /**
