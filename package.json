@@ -11,6 +11,7 @@
         "preview": "node utils/copy-images.js && vite preview",
         "prod": "node utils/copy-images.js && npm run production",
         "production": "NODE_ENV=production vite build",
+        "build": "npm run prod",
         "mailjet:get-senders": "node utils/mailjet_senders.js"
     },
     "devDependencies": {
