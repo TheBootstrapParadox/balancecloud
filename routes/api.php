@@ -35,28 +35,14 @@ use App\Http\Controllers\Api\Auth\ForgotPasswordController;
 |
 */
 
-Route::prefix('/v1')->middleware(['api','log_ip'])->name('api.')->group(function () {
+Route::prefix('/v1')->middleware('log_ip')->name('api.')->group(function () {
 
     Route::middleware(['auth:api'])->group(function () {
+        // ME
         Route::get('me', [UsersController::class, 'me']);
         Route::delete('me',[UsersController::class, 'deleteMe']);
         Route::patch('me',[UsersController::class, 'updateCurrentUser']);
-    });    Route::get('/', [ApiIndexController::class, 'index']);
-    Route::get('/new', [WhatsNewController::class, 'index'])->name('whatsNew');
-    Route::post('register', [RegisterController::class, 'create']);
-    Route::post('authenticate', [ApiTokenController::class, 'authenticateUser']);
-    Route::post('forgotpassword', [ForgotPasswordController::class, 'create']);
 
-    Route::get('adcallback',[AdController::class, 'index']);
-
-    Route::resource('contact-us',ContactUsController::class)->only(
-        ['index','store']
-    );
-    // Route::resource('users','Api\UsersController')->only(
-    //     ['index','store','show','update','destroy']
-    // );
-
-    Route::middleware(['auth:api'])->group(function () {
         Route::apiResources([
             'accounts' => AccountsController::class,
             'accounttypes' => AccountTypesController::class,
@@ -73,12 +59,24 @@ Route::prefix('/v1')->middleware(['api','log_ip'])->name('api.')->group(function
         Route::resource(
             'password',
             ChangePasswordController::class,
-            ['only' => ['index','update']]
+            ['only' => ['index', 'update']]
         );
         Route::post('multiple-transactions', [MultipleTransactionsController::class, 'storeMultiple']);
-        Route::get('settings',[SettingsController::class, 'index']);
-        Route::get('settings/{key}',[SettingsController::class, 'show']);
-        Route::post('settings/{key}',[SettingsController::class, 'store']);
+        Route::get('settings', [SettingsController::class, 'index']);
+        Route::get('settings/{key}', [SettingsController::class, 'show']);
+        Route::post('settings/{key}', [SettingsController::class, 'store']);
     });
+
+    Route::apiResource('contact-us', ContactUsController::class)->only(
+        ['index', 'store']
+    );
+    Route::get('/', [ApiIndexController::class, 'index']);
+    Route::get('/new', [WhatsNewController::class, 'index'])->name('whatsNew');
+    Route::post('register', [RegisterController::class, 'create']);
+    Route::post('authenticate', [ApiTokenController::class, 'authenticateUser']);
+    Route::post('forgotpassword', [ForgotPasswordController::class, 'create']);
+
+    Route::get('adcallback',[AdController::class, 'index']);
+
 });
 // Route::fallback([ApiIndexController::class, 'index']);

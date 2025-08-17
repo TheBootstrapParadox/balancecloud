@@ -31,29 +31,28 @@ use App\Http\Controllers\Api\Admin\WhatsNewController;
 |
 */
 
-Route::prefix('/v1')
-    ->middleware('log_ip')
+Route::prefix('/v1/admin')
+    ->name('api.admin.')
+    ->middleware(['auth:api', 'scope:dashboard', 'log_ip'])
     ->group(function () {
-        Route::middleware('auth:api')->group(function () {
-            Route::name('api.admin.')
-                ->prefix('admin')
-                ->middleware(['scope:dashboard'])
-                ->group(function() {
-                    Route::prefix('dashboard')->group(function() {
-                        Route::get('counts', [DashboardController::class, 'getMainCounts'])->middleware(['scope:dashboard']);
-                        Route::get('newusersbymonth', [DashboardController::class, 'getNewUsersByMonth'])->middleware(['scope:dashboard']);
-                        Route::get('transactionsbymonth', [DashboardController::class, 'getTransactionsByMonth'])->middleware(['scope:dashboard']);
-                        Route::get('transactionsbyday', [DashboardController::class, 'getTransactionsByDay'])->middleware(['scope:dashboard']);
-                        Route::get('dailyusers', [DashboardController::class, 'getDailyUsers'])->middleware(['scope:dashboard']);
-                        Route::get('accountsperuser', [DashboardController::class, 'getAccountsPerUser'])->middleware(['scope:dashboard']);
-                        Route::get('transactionsbytype', [DashboardController::class, 'getTransactionsByType'])->middleware(['scope:dashboard']);
-                    });
-
-                    Route::resource('accounts', AccountsController::class)->middleware(['scope:dashboard']);
-                    Route::resource('contact-us', ContactUsController::class)->middleware(['scope:dashboard,contact-us']);
-                    Route::resource('transactions', TransactionsController::class)->middleware(['scope:dashboard']);
-                    Route::resource('users', UsersController::class)->middleware(['scope:dashboard,users']);
-                    Route::resource('whatsnew', WhatsNewController::class)->middleware(['scope:dashboard,whats-new']);
-                });
-            });
+        Route::prefix('dashboard')->group(function () {
+            Route::get('counts', [DashboardController::class, 'getMainCounts']);
+            Route::get('newusersbymonth', [DashboardController::class, 'getNewUsersByMonth']);
+            Route::get('transactionsbymonth', [DashboardController::class, 'getTransactionsByMonth']);
+            Route::get('transactionsbyday', [DashboardController::class, 'getTransactionsByDay']);
+            Route::get('dailyusers', [DashboardController::class, 'getDailyUsers']);
+            Route::get('accountsperuser', [DashboardController::class, 'getAccountsPerUser']);
+            Route::get('transactionsbytype', [DashboardController::class, 'getTransactionsByType']);
         });
+
+        Route::get('/', function(Request $req) {
+            // Handle the request
+            return response()->json(['message' => 'Admin API root']);
+        });
+
+        Route::resource('accounts', AccountsController::class);
+        Route::resource('contact-us', ContactUsController::class);
+        Route::resource('transactions', TransactionsController::class);
+        Route::resource('users', UsersController::class);
+        Route::resource('whatsnew', WhatsNewController::class);
+    });
