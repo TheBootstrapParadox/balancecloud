@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 
+use App\Http\Controllers\Api\UsersController as MeController;
 use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\AccountsController;
 // use App\Http\Controllers\Api\Admin\AccountTypesController;
@@ -42,10 +43,7 @@ Route::prefix('/v1')
             Route::get('transactionsbytype', [DashboardController::class, 'getTransactionsByType']);
         });
 
-        Route::get('/', function(Request $req) {
-            // Handle the request
-            return response()->json(['message' => 'Admin API root']);
-        });
+        Route::get('me', [MeController::class, 'me']);
 
         Route::resource('accounts', AccountsController::class);
         Route::resource('contact-us', ContactUsController::class);
