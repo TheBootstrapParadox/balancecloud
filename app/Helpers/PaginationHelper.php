@@ -131,7 +131,9 @@ class PaginationHelper
             return $options['size'];
         }
 
-        $requestedSize = (int) $request->get('size', $options['size']);
+        // Check for 'size' parameter first (takes precedence), then 'per_page' as fallback
+        // TODO: Deprecate and remove per_page
+        $requestedSize = (int) ($request->get('size') ?: $request->get('per_page', $options['size']));
 
         // Validate against allowed values first (this is stricter)
         if (in_array($requestedSize, self::ALLOWED_SIZES)) {

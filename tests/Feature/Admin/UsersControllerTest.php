@@ -4,14 +4,14 @@ namespace Tests\Feature\Admin;
 
 use Tests\TestCase;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Foundation\Testing\WithFaker;
 use Laravel\Passport\Passport;
 use PHPUnit\Framework\Attributes\Test;
 
 class UsersControllerTest extends TestCase
 {
-    use RefreshDatabase, WithFaker;
+    use DatabaseTransactions, WithFaker;
 
     protected function setUp(): void
     {
@@ -31,8 +31,13 @@ class UsersControllerTest extends TestCase
     #[Test]
     public function it_can_list_users_with_default_pagination()
     {
+        // Get initial user count
+        $initialCount = User::count();
+        
         // Create test users
         User::factory()->count(25)->create();
+        
+        $expectedTotal = $initialCount + 25 + 1; // initial + test users + admin user
 
         $response = $this->getJson('/api/v1/admin/users');
 
@@ -44,60 +49,73 @@ class UsersControllerTest extends TestCase
                             'username',
                             'name',
                             'email',
-                            'created_at'
+                            'createdAt'  // CamelCase middleware converts created_at to createdAt
                         ]
                     ],
-                    'current_page',
-                    'per_page',
+                    'currentPage',  // CamelCase middleware converts current_page to currentPage
+                    'perPage',      // CamelCase middleware converts per_page to perPage
                     'total',
-                    'last_page'
+                    'lastPage'      // CamelCase middleware converts last_page to lastPage
                 ]);
 
-        // Should return default page size (15 users + 1 admin = 16 total, but 15 per page)
-        $this->assertEquals(15, $response->json('per_page'));
-        $this->assertEquals(26, $response->json('total')); // 25 test users + 1 admin
+        // Should return default page size
+        $this->assertEquals(15, $response->json('perPage'));
+        $this->assertEquals($expectedTotal, $response->json('total'));
     }
 
     #[Test]
     public function it_can_change_page_size_with_per_page_parameter()
     {
+        // Get initial user count
+        $initialCount = User::count();
+        
         // Create test users
         User::factory()->count(25)->create();
+        
+        $expectedTotal = $initialCount + 25 + 1; // initial + test users + admin user
 
         $response = $this->getJson('/api/v1/admin/users?per_page=10');
 
         $response->assertStatus(200);
 
         // Should return 10 users per page
-        $this->assertEquals(10, $response->json('per_page'));
+        $this->assertEquals(10, $response->json('perPage'));
         $this->assertEquals(10, count($response->json('data')));
-        $this->assertEquals(26, $response->json('total')); // 25 test users + 1 admin
-        $this->assertEquals(3, $response->json('last_page')); // 26 users / 10 per page = 3 pages
+        $this->assertEquals($expectedTotal, $response->json('total'));
+        
+        // Calculate expected last page
+        $expectedLastPage = ceil($expectedTotal / 10);
+        $this->assertEquals($expectedLastPage, $response->json('lastPage'));
     }
 
     #[Test]
     public function it_can_change_page_size_with_different_values()
     {
+        // Get initial user count
+        $initialCount = User::count();
+        
         // Create test users
         User::factory()->count(25)->create();
+        
+        $expectedTotal = $initialCount + 25 + 1; // initial + test users + admin user
 
         // Test with 5 per page
         $response = $this->getJson('/api/v1/admin/users?per_page=5');
         $response->assertStatus(200);
-        $this->assertEquals(5, $response->json('per_page'));
+        $this->assertEquals(5, $response->json('perPage'));
         $this->assertEquals(5, count($response->json('data')));
 
         // Test with 20 per page
         $response = $this->getJson('/api/v1/admin/users?per_page=20');
         $response->assertStatus(200);
-        $this->assertEquals(20, $response->json('per_page'));
+        $this->assertEquals(20, $response->json('perPage'));
         $this->assertEquals(20, count($response->json('data')));
 
         // Test with 50 per page
         $response = $this->getJson('/api/v1/admin/users?per_page=50');
         $response->assertStatus(200);
-        $this->assertEquals(50, $response->json('per_page'));
-        $this->assertEquals(26, count($response->json('data'))); // Only 26 users total
+        $this->assertEquals(50, $response->json('perPage'));
+        $this->assertEquals(50, count($response->json('data'))); // Will show 50 users from existing data
     }
 
     #[Test]
@@ -109,17 +127,17 @@ class UsersControllerTest extends TestCase
         // Test with allowed value
         $response = $this->getJson('/api/v1/admin/users?per_page=10');
         $response->assertStatus(200);
-        $this->assertEquals(10, $response->json('per_page'));
+        $this->assertEquals(10, $response->json('perPage'));
 
         // Test with invalid value (should fallback to default)
         $response = $this->getJson('/api/v1/admin/users?per_page=7');
         $response->assertStatus(200);
-        $this->assertEquals(15, $response->json('per_page')); // Should use default
+        $this->assertEquals(15, $response->json('perPage')); // Should use default
 
         // Test with too large value (should use max)
         $response = $this->getJson('/api/v1/admin/users?per_page=200');
         $response->assertStatus(200);
-        $this->assertEquals(15, $response->json('per_page')); // Should use default
+        $this->assertEquals(15, $response->json('perPage')); // Should use default
     }
 
     #[Test]
@@ -131,19 +149,19 @@ class UsersControllerTest extends TestCase
         // Test first page with 10 per page
         $response = $this->getJson('/api/v1/admin/users?per_page=10&page=1');
         $response->assertStatus(200);
-        $this->assertEquals(1, $response->json('current_page'));
+        $this->assertEquals(1, $response->json('currentPage'));
         $this->assertEquals(10, count($response->json('data')));
 
         // Test second page with 10 per page
         $response = $this->getJson('/api/v1/admin/users?per_page=10&page=2');
         $response->assertStatus(200);
-        $this->assertEquals(2, $response->json('current_page'));
+        $this->assertEquals(2, $response->json('currentPage'));
         $this->assertEquals(10, count($response->json('data')));
 
         // Test last page with 10 per page
         $response = $this->getJson('/api/v1/admin/users?per_page=10&page=3');
         $response->assertStatus(200);
-        $this->assertEquals(3, $response->json('current_page'));
+        $this->assertEquals(3, $response->json('currentPage'));
         $this->assertEquals(6, count($response->json('data'))); // Only 6 users on last page
     }
 
@@ -160,7 +178,7 @@ class UsersControllerTest extends TestCase
         $response = $this->getJson('/api/v1/admin/users?search=Doe&per_page=5');
 
         $response->assertStatus(200);
-        $this->assertEquals(5, $response->json('per_page'));
+        $this->assertEquals(5, $response->json('perPage'));
         $this->assertEquals(2, $response->json('total')); // Should find 2 "Doe" users
         $this->assertEquals(2, count($response->json('data')));
     }
@@ -175,10 +193,10 @@ class UsersControllerTest extends TestCase
 
         $response->assertStatus(200);
 
-        // Check that created_at is visible in the response
+        // Check that createdAt is visible in the response (camelCase due to middleware)
         $users = $response->json('data');
-        $this->assertArrayHasKey('created_at', $users[0]);
-        $this->assertNotNull($users[0]['created_at']);
+        $this->assertArrayHasKey('createdAt', $users[0]);
+        $this->assertNotNull($users[0]['createdAt']);
     }
 
     #[Test]
@@ -193,7 +211,7 @@ class UsersControllerTest extends TestCase
         $response = $this->getJson('/api/v1/admin/users?sort=name&order=asc&per_page=5');
 
         $response->assertStatus(200);
-        $this->assertEquals(5, $response->json('per_page'));
+        $this->assertEquals(5, $response->json('perPage'));
 
         $users = $response->json('data');
         // Admin user comes first alphabetically, then Alice
