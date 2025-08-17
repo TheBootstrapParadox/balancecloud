@@ -52,7 +52,7 @@ const getPrioritySeverity = (priority) => {
 const loadContacts = async () => {
   try {
     loading.value = true;
-    const { data } = await api.get('admin/contacts');
+    const { data } = await api.get('/contacts');
     contacts.value = data;
   } catch (error) {
     console.error('Error loading contact requests:', error);

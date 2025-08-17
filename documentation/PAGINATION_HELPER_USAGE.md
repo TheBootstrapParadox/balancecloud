@@ -183,7 +183,7 @@ PaginationHelper::cursorPaginate($query, $request);
 ```javascript
 // Frontend pagination works automatically
 const loadUsers = async (params = {}) => {
-  const response = await api.get('/admin/users', { params });
+  const response = await api.get('/users', { params });
   users.value = response.data.data;
   totalRecords.value = response.data.total;
 };

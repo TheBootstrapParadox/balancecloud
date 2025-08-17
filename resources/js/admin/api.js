@@ -24,7 +24,7 @@ const showErrorToast = (summary, detail) => {
 };
 
 const request = axios.create({
-  baseURL: '/api/v1',
+  baseURL: '/api/admin/v1',
   withCredentials: true  // Include cookies in requests
 });
 
@@ -62,12 +62,13 @@ request.interceptors.response.use(
       // Handle token expiration/unauthorized access
       console.warn('Authentication failed - token may be expired');
 
+      // TODO: Undo changes that keep JWT_ TOKEN
       // Clear authentication state
-      store.dispatch('auth/setToken', null);
-      store.dispatch('auth/setUser', null);
+      // store.dispatch('auth/setToken', null);
+      // store.dispatch('auth/setUser', null);
 
       // Clear JWT cookie by setting it to expire
-      document.cookie = 'jwt_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Strict';
+      // document.cookie = 'jwt_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Strict';
 
       // Show error message
       showErrorToast(

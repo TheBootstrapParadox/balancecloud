@@ -47,13 +47,13 @@ Route::prefix('/v1')->middleware('log_ip')->name('api.')->group(function () {
             'accounts' => AccountsController::class,
             'accounttypes' => AccountTypesController::class,
             'accounts.transactions' => AccountTransactionsController::class,
-            // 'recurring-transactions' => RecurringTransactionsController::class,
             'transaction-names' => TransactionNamesController::class,
             'transactions' => TransactionsController::class,
-            // 'import' => ImportController::class,
             'rewards' => RewardsController::class,
             'transaction-names-merge' => TransactionNamesMergeController::class,
             'accounts.transaction-totals' => TransactionTotalsController::class,
+            // 'recurring-transactions' => RecurringTransactionsController::class,
+            // 'import' => ImportController::class,
         ]);
 
         Route::resource(

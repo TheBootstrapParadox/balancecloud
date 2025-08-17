@@ -24,12 +24,12 @@ const transactionTypeCounts = computed(() => {
 });
 
 const fetchUserCounts = async () => {
-  const { data } = await api.get('admin/dashboard/counts');
+  const { data } = await api.get('/dashboard/counts');
   counts.value = data;
 };
 
 const fetchNewUsersByMonth = async () => {
-  const { data } = await api.get('admin/dashboard/newusersbymonth');
+  const { data } = await api.get('/dashboard/newusersbymonth');
   chartData.value.newUsersByMonth = {
     title: 'New Users by Month (12 Months)',
     type: 'line',
@@ -52,7 +52,7 @@ const fetchNewUsersByMonth = async () => {
 };
 
 const fetchTransctionsByMonth = async () => {
-  const { data } = await api.get('admin/dashboard/transactionsbymonth');
+  const { data } = await api.get('/dashboard/transactionsbymonth');
   chartData.value.transactionsByMonth = {
     title: 'Transactions by Month (12 Months)',
     type: 'line',
@@ -61,7 +61,7 @@ const fetchTransctionsByMonth = async () => {
 };
 
 const fetchTransctionsPerDay = async () => {
-  const { data } = await api.get('admin/dashboard/transactionsbyday');
+  const { data } = await api.get('/dashboard/transactionsbyday');
   chartData.value.transactionsByDay = {
     title: 'Transactions Per Day (30 Days)',
     type: 'line',
@@ -70,7 +70,7 @@ const fetchTransctionsPerDay = async () => {
 };
 
 const fetchDailyUsers = async () => {
-  const { data } = await api.get('admin/dashboard/dailyusers');
+  const { data } = await api.get('/dashboard/dailyusers');
   chartData.value.dailyUsers = {
     title: 'Daily Users (30 Days)',
     type: 'line',
@@ -93,7 +93,7 @@ const fetchDailyUsers = async () => {
 };
 
 const fetchAccountsPerUser = async () => {
-  const { data } = await api.get('admin/dashboard/accountsperuser');
+  const { data } = await api.get('/dashboard/accountsperuser');
   chartData.value.accountsPerUser = {
     title: '# Accounts Per User',
     type: 'pie',
@@ -122,7 +122,7 @@ const fetchAccountsPerUser = async () => {
 };
 
 const fetchTransactionsByType = async () => {
-  const { data } = await api.get('admin/dashboard/transactionsbytype');
+  const { data } = await api.get('/dashboard/transactionsbytype');
   chartData.value.transactionsByType = {
     title: 'Transactions by Type',
     type: 'bar',

@@ -7,8 +7,6 @@ use App\Http\Controllers\Api\Admin\AccountsController;
 // use App\Http\Controllers\Api\Admin\AccountTypesController;
 // use App\Http\Controllers\Api\Admin\AccountTransactionsController;
 // use App\Http\Controllers\Api\Admin\ApiIndexController;
-// use App\Http\Controllers\Api\Admin\AdController;
-// use App\Http\Controllers\Api\Admin\ApiTokenController;
 use App\Http\Controllers\Api\Admin\ContactUsController;
 // use App\Http\Controllers\Api\Admin\ImportController;
 // use App\Http\Controllers\Api\Admin\MultipleTransactionsController;
@@ -18,7 +16,6 @@ use App\Http\Controllers\Api\Admin\TransactionsController;
 // use App\Http\Controllers\Api\Admin\TransactionNamesController;
 use App\Http\Controllers\Api\Admin\UsersController;
 use App\Http\Controllers\Api\Admin\WhatsNewController;
-// use App\Http\Controllers\Api\Admin\Auth\RegisterController;
 
 /*
 |--------------------------------------------------------------------------
@@ -31,7 +28,7 @@ use App\Http\Controllers\Api\Admin\WhatsNewController;
 |
 */
 
-Route::prefix('/v1/admin')
+Route::prefix('/v1')
     ->name('api.admin.')
     ->middleware(['auth:api', 'scope:dashboard', 'log_ip'])
     ->group(function () {

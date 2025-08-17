@@ -21,8 +21,6 @@ class DashboardController extends Controller
     */
     public function __construct()
     {
-    // $this->middleware('auth:api');
-    // $this->middleware('role:admin')->only(['index','show','update','destroy']);
     }
 
     private function groupByCreatedAtLast12Months(Collection $collection): Collection

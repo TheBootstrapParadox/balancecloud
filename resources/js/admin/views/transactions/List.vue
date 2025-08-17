@@ -50,7 +50,7 @@ const getStatusSeverity = (status) => {
 const loadTransactions = async () => {
   try {
     loading.value = true;
-    const { data } = await api.get('admin/transactions');
+    const { data } = await api.get('/transactions');
     transactions.value = data;
   } catch (error) {
     console.error('Error loading transactions:', error);

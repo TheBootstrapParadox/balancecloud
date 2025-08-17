@@ -38,7 +38,7 @@ const getStatusSeverity = (status) => {
 const loadAccounts = async () => {
   try {
     loading.value = true;
-    const { data } = await api.get('admin/accounts');
+    const { data } = await api.get('/accounts');
     accounts.value = data;
   } catch (error) {
     console.error('Error loading accounts:', error);

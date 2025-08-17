@@ -48,8 +48,14 @@ class OAuthController extends Controller
                     ], 401);
                 }
 
-                // Create access token
-                $tokenResult = $user->createToken('Personal Access Token');
+                // Get requested scopes from the request
+                $requestedScopes = $request->input('scope', []);
+                if (is_string($requestedScopes)) {
+                    $requestedScopes = explode(' ', $requestedScopes);
+                }
+
+                // Create access token with requested scopes
+                $tokenResult = $user->createToken('Personal Access Token', $requestedScopes);
                 $token = $tokenResult->token;
 
                 // Set expiration (default to 1 hour if not configured)

@@ -39,7 +39,7 @@ class UsersControllerTest extends TestCase
 
         $expectedTotal = $initialCount + 25; // initial + test users (admin user is already counted in initial)
 
-        $response = $this->getJson('/api/v1/admin/users');
+        $response = $this->getJson('/api/admin/v1/users');
 
         $response->assertStatus(200)
                 ->assertJsonStructure([
@@ -74,7 +74,7 @@ class UsersControllerTest extends TestCase
 
         $expectedTotal = $initialCount + 25; // initial + test users (admin user is already counted in initial)
 
-        $response = $this->getJson('/api/v1/admin/users?per_page=10');
+        $response = $this->getJson('/api/admin/v1/users?per_page=10');
 
         $response->assertStatus(200);
 
@@ -100,19 +100,19 @@ class UsersControllerTest extends TestCase
         $expectedTotal = $initialCount + 25; // initial + test users (admin user is already counted in initial)
 
         // Test with 5 per page
-        $response = $this->getJson('/api/v1/admin/users?per_page=5');
+        $response = $this->getJson('/api/admin/v1/users?per_page=5');
         $response->assertStatus(200);
         $this->assertEquals(5, $response->json('perPage'));
         $this->assertEquals(5, count($response->json('data')));
 
         // Test with 20 per page
-        $response = $this->getJson('/api/v1/admin/users?per_page=20');
+        $response = $this->getJson('/api/admin/v1/users?per_page=20');
         $response->assertStatus(200);
         $this->assertEquals(20, $response->json('perPage'));
         $this->assertEquals(20, count($response->json('data')));
 
         // Test with 50 per page
-        $response = $this->getJson('/api/v1/admin/users?per_page=50');
+        $response = $this->getJson('/api/admin/v1/users?per_page=50');
         $response->assertStatus(200);
         $this->assertEquals(50, $response->json('perPage'));
         $this->assertEquals($expectedTotal, count($response->json('data'))); // Will show all available users (26 total)
@@ -125,17 +125,17 @@ class UsersControllerTest extends TestCase
         User::factory()->count(25)->create();
 
         // Test with allowed value
-        $response = $this->getJson('/api/v1/admin/users?per_page=10');
+        $response = $this->getJson('/api/admin/v1/users?per_page=10');
         $response->assertStatus(200);
         $this->assertEquals(10, $response->json('perPage'));
 
         // Test with invalid value (should fallback to default)
-        $response = $this->getJson('/api/v1/admin/users?per_page=7');
+        $response = $this->getJson('/api/admin/v1/users?per_page=7');
         $response->assertStatus(200);
         $this->assertEquals(15, $response->json('perPage')); // Should use default
 
         // Test with too large value (should use max)
-        $response = $this->getJson('/api/v1/admin/users?per_page=200');
+        $response = $this->getJson('/api/admin/v1/users?per_page=200');
         $response->assertStatus(200);
         $this->assertEquals(15, $response->json('perPage')); // Should use default
     }
@@ -147,19 +147,19 @@ class UsersControllerTest extends TestCase
         User::factory()->count(25)->create();
 
         // Test first page with 10 per page
-        $response = $this->getJson('/api/v1/admin/users?per_page=10&page=1');
+        $response = $this->getJson('/api/admin/v1/users?per_page=10&page=1');
         $response->assertStatus(200);
         $this->assertEquals(1, $response->json('currentPage'));
         $this->assertEquals(10, count($response->json('data')));
 
         // Test second page with 10 per page
-        $response = $this->getJson('/api/v1/admin/users?per_page=10&page=2');
+        $response = $this->getJson('/api/admin/v1/users?per_page=10&page=2');
         $response->assertStatus(200);
         $this->assertEquals(2, $response->json('currentPage'));
         $this->assertEquals(10, count($response->json('data')));
 
         // Test last page with 10 per page
-        $response = $this->getJson('/api/v1/admin/users?per_page=10&page=3');
+        $response = $this->getJson('/api/admin/v1/users?per_page=10&page=3');
         $response->assertStatus(200);
         $this->assertEquals(3, $response->json('currentPage'));
         $this->assertEquals(6, count($response->json('data'))); // Only 6 users on last page
@@ -175,7 +175,7 @@ class UsersControllerTest extends TestCase
         User::factory()->count(10)->create(); // Additional users
 
         // Search for "Doe" with 5 per page
-        $response = $this->getJson('/api/v1/admin/users?search=Doe&per_page=5');
+        $response = $this->getJson('/api/admin/v1/users?search=Doe&per_page=5');
 
         $response->assertStatus(200);
         $this->assertEquals(5, $response->json('perPage'));
@@ -189,7 +189,7 @@ class UsersControllerTest extends TestCase
         // Create a test user
         User::factory()->create();
 
-        $response = $this->getJson('/api/v1/admin/users');
+        $response = $this->getJson('/api/admin/v1/users');
 
         $response->assertStatus(200);
 
@@ -208,7 +208,7 @@ class UsersControllerTest extends TestCase
         User::factory()->create(['name' => 'Charlie', 'created_at' => now()->subDays(1)]);
 
         // Sort by name ascending with 5 per page
-        $response = $this->getJson('/api/v1/admin/users?sort=name&order=asc&per_page=5');
+        $response = $this->getJson('/api/admin/v1/users?sort=name&order=asc&per_page=5');
 
         $response->assertStatus(200);
         $this->assertEquals(5, $response->json('perPage'));
