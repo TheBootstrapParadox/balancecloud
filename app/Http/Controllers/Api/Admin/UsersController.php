@@ -36,10 +36,6 @@ class UsersController extends Controller {
         return $paginated;
     }
 
-    public function store(Request $request) {
-        return User::create($request->input());
-    }
-
     public function show(User $user) {
         return WithHelper::build(request()->with, User::class)->find($user->id);
     }

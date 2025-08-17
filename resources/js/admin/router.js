@@ -12,6 +12,8 @@ import AccountsList from '@/admin/views/accounts/List.vue';
 import AccountDetails from '@/admin/views/accounts/Details.vue';
 import TransactionsList from '@/admin/views/transactions/List.vue';
 import TransactionDetails from '@/admin/views/transactions/Details.vue';
+import TransactionNameDetails from '@/admin/views/transaction-names/Details.vue';
+import TransactionNameEdit from '@/admin/views/transaction-names/Edit.vue';
 import ContactsList from '@/admin/views/contacts/List.vue';
 import ContactDetails from '@/admin/views/contacts/Details.vue';
 import WhatsNew from '@/admin/views/WhatsNew.vue';
@@ -49,6 +51,14 @@ const router = createRouter({
     {
       path: '/transactions/:id',
       component: TransactionDetails
+    },
+    {
+      path: '/transaction-names/:id',
+      component: TransactionNameDetails
+    },
+    {
+      path: '/transaction-names/:id/edit',
+      component: TransactionNameEdit
     },
     {
       path: '/contacts',

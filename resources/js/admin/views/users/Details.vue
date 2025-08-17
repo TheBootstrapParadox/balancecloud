@@ -123,6 +123,14 @@ const viewAccount = (accountId) => {
   router.push(`/accounts/${accountId}`);
 };
 
+const viewTransactionName = (transactionNameId) => {
+  router.push(`/transaction-names/${transactionNameId}`);
+};
+
+const editTransactionName = (transactionNameId) => {
+  router.push(`/transaction-names/${transactionNameId}/edit`);
+};
+
 onMounted(() => {
   loadUser();
 });
@@ -328,12 +336,12 @@ onMounted(() => {
         </template>
       </Card>
 
-      <!-- Transaction Names Section -->
+      <!-- Transaction Names Used Section -->
       <Card>
         <template #title>
           <div class="flex items-center gap-3">
             <i class="pi pi-tags text-2xl text-purple-500"></i>
-            <span>Transaction Names</span>
+            <span>Transaction Names Used</span>
             <Tag
               :value="user.transactionNames?.length || 0"
               severity="info"
@@ -374,9 +382,44 @@ onMounted(() => {
               class="mt-4"
               sortable
             >
+              <Column field="id" header="Transaction Name ID" sortable>
+                <template #body="slotProps">
+                  <span class="font-mono text-sm">{{ slotProps.data.id }}</span>
+                </template>
+              </Column>
+
               <Column field="name" header="Name" sortable>
                 <template #body="slotProps">
                   <div class="font-medium">{{ slotProps.data.name }}</div>
+                </template>
+              </Column>
+
+              <Column
+                header="Actions"
+                :exportable="false"
+                style="min-width: 150px"
+              >
+                <template #body="slotProps">
+                  <div class="flex gap-2">
+                    <Button
+                      icon="pi pi-eye"
+                      label="View"
+                      text
+                      size="small"
+                      @click="viewTransactionName(slotProps.data.id)"
+                      title="View Transaction Name Details"
+                      class="text-blue-600 hover:bg-blue-50"
+                    />
+                    <Button
+                      icon="pi pi-pencil"
+                      label="Edit"
+                      text
+                      size="small"
+                      @click="editTransactionName(slotProps.data.id)"
+                      title="Edit Transaction Name"
+                      class="text-orange-600 hover:bg-orange-50"
+                    />
+                  </div>
                 </template>
               </Column>
             </DataTable>

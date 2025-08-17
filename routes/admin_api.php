@@ -14,7 +14,7 @@ use App\Http\Controllers\Api\Admin\ContactUsController;
 // use App\Http\Controllers\Api\Admin\RewardsController;
 // use App\Http\Controllers\Api\Admin\SettingsController;
 use App\Http\Controllers\Api\Admin\TransactionsController;
-// use App\Http\Controllers\Api\Admin\TransactionNamesController;
+use App\Http\Controllers\Api\Admin\TransactionNamesController;
 use App\Http\Controllers\Api\Admin\UsersController;
 use App\Http\Controllers\Api\Admin\WhatsNewController;
 
@@ -48,6 +48,7 @@ Route::prefix('/v1')
         Route::resource('accounts', AccountsController::class);
         Route::resource('contact-us', ContactUsController::class);
         Route::resource('transactions', TransactionsController::class);
-        Route::resource('users', UsersController::class);
+        Route::resource('transaction-names', TransactionNamesController::class)->only(['show', 'update']);
+        Route::resource('users', UsersController::class)->except(['create', 'store']);
         Route::resource('whatsnew', WhatsNewController::class);
     });
