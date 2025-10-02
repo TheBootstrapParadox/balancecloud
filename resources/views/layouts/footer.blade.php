@@ -48,5 +48,4 @@
             e.preventDefault();
             alert("This page is coming soon!");
         }
-        document.querySelectorAll.addEventListener
     </script>

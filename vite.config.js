@@ -79,7 +79,7 @@ export default defineConfig({
           }
           // Place image files in the images directory
           if (/\.(png|jpe?g|gif|svg|webp|ico)$/.test(assetInfo.name)) {
-            return 'images/[name][extname]';  // Changed from 'images/' to 'img/'
+            return 'images/[name][extname]';
           }
           // Place font files in the fonts directory
           if (/\.(woff|woff2|eot|ttf|otf)$/.test(assetInfo.name)) {

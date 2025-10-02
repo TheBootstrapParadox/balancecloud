@@ -1,18 +1,6 @@
 import fs from 'fs';
 import path from 'path';
 
-// Ensure the target directory exists
-const targetDir = path.resolve('../public/images');
-if (!fs.existsSync(targetDir)) {
-  fs.mkdirSync(targetDir, { recursive: true });
-}
-
-// Copy files from resources/img to public/images
-const sourceDir = path.resolve('../resources/img');
-if (fs.existsSync(sourceDir)) {
-  copyFilesRecursively(sourceDir, targetDir);
-}
-
 function copyFilesRecursively(source, destination) {
   const files = fs.readdirSync(source);
 
@@ -32,6 +20,18 @@ function copyFilesRecursively(source, destination) {
       console.log(`Copied: ${sourcePath} to ${destPath}`);
     }
   });
+}
+
+// Ensure the target directory exists
+const targetDir = path.resolve('./public/images');
+if (!fs.existsSync(targetDir)) {
+  fs.mkdirSync(targetDir, { recursive: true });
+}
+
+// Copy files from resources/img to public/images
+const sourceDir = path.resolve('./resources/img');
+if (fs.existsSync(sourceDir)) {
+  copyFilesRecursively(sourceDir, targetDir);
 }
 
 console.log('Image copy complete!');

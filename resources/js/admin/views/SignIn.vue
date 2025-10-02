@@ -40,7 +40,7 @@ const getMeAndGoToDashboard = async (): Promise<void> => {
     const { data } = await api.get("me");
     if (!data.roles.find((role) => role.name === "admin" && role.isActive)) {
       error.value = {
-        title: "An error occurrred",
+        title: "An error occurred",
         message: "You are not authorized to access this application",
         status: 403,
       };
@@ -56,7 +56,7 @@ const getMeAndGoToDashboard = async (): Promise<void> => {
   } catch (exception) {
     console.error(exception);
     error.value = {
-      title: "An error occurrred",
+      title: "An error occurred",
       message: "If you keep seeing this, please contact the administrator.",
       status: 500,
     };
