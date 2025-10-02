@@ -2,12 +2,12 @@
 
 namespace App\Models;
 
-use App\Traits\HasUuid;
+use App\Traits\HasUuid as HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 class ContactUs extends Model
 {
-    use HasUuid;
+    use HasUuids;
 
     protected $table = 'contact_us';
 

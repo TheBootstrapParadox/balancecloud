@@ -30,7 +30,7 @@ class ContactUsController extends Controller
             'referer' => $request->header('referer'),
             'user_agent' => $request->header('user-agent'),
           ]);
-    
+
           ContactUs::create($contact_info);
 
           return view('contact-us')->with('status', [
@@ -41,7 +41,7 @@ class ContactUsController extends Controller
       }
       return view('contact-us')->with('status', [
         'message' => 'Your message has not been sent!',
-        'type' => 'dark'
-      ]);;
+        'type' => 'negative'
+      ]);
     }
 }

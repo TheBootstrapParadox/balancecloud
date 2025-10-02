@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+    --color-primary: var(--color-primary);
+    --color-secondary: var(--color-secondary);
+    --color-accent: var(--color-accent);
+    --color-dark: var(--color-dark);
+    --color-light: var(--color-light);
+    --color-positive: var(--color-positive);
+    --color-negative: var(--color-negative);
+    --color-info: var(--color-info);
+    --color-warning: var(--color-warning);
+    --mindless-self-indulgence: #010000;
+    --font-sans: "Nunito", "Segoe UI",  Ubuntu, sans-serif;
+}

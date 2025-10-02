@@ -25,17 +25,17 @@ class CreateRecurringTransactionsTable extends Migration
               'monthly',
               'yearly',
             ]);
-            $table->unsignedDecimal('create_prior_to_iterator', 7, 2);
+            $table->decimal('create_prior_to_iterator', 7, 2)->unsigned();
             $table->uuid('account_id');
             $table->uuid('transaction_name_id');
             $table->enum('type', ['deposit', 'withdrawal']);
-            $table->double('amount',9,2); 
+            $table->double('amount',9,2);
             $table->boolean('cleared');
             $table->timestamp('start')->useCurrent();
             $table->timestamp('end')->nullable();
             $table->timestamp('last_run')->nullable();
             $table->timestamps();
-            $table->softDeletes(); 
+            $table->softDeletes();
 
             $table->foreign('transaction_name_id')->references('id')->on('transaction_names');
             $table->foreign('account_id')->references('id')->on('accounts');

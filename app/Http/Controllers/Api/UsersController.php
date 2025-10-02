@@ -22,7 +22,7 @@ class UsersController extends Controller
   */
   public function __construct()
   {
-    $this->middleware('auth:api')->except(['store']);
+    $this->middleware('auth:api')->except(['store','destroy']);
     $this->middleware('role:admin')->only(['index','show','update','destroy']);
   }
   /**
@@ -70,7 +70,7 @@ class UsersController extends Controller
   */
   public function show(User $user)
   {
-    return $user;
+    return response()->json($user);
   }
 
   /**
@@ -99,7 +99,7 @@ class UsersController extends Controller
             }
             break;
     }
-    return $user;
+    return response()->json($user);
   }
 
   /**

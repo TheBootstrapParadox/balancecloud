@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Traits\HasUuid;
+use App\Traits\HasUuid as HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -10,7 +10,7 @@ use Carbon\Carbon;
 
 class Transaction extends Model
 {
-    use HasUuid, SoftDeletes;
+    use HasUuids, SoftDeletes;
     public $incrementing = false;
     protected $fillable = [
         'account_id',
@@ -23,8 +23,8 @@ class Transaction extends Model
         'cleared'
     ];
     protected $hidden = ['account_id', 'created_at', 'updated_at', 'deleted_at'];
-    protected $dates = ['deleted_at'];
     protected $casts = [
+        'deleted_at' => 'datetime',
         // 'transaction_date' => 'date',
         'cleared' => 'boolean'
     ];

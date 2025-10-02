@@ -1,8 +1,3 @@
-<template>
-  <h2 v-if="title" v-text="title" />
-  <canvas :id="chartName" :style="style" />
-</template>
-
 <script>
 import Chart from 'chart.js';
 import { hex } from '@/admin/common/functions.js';
@@ -61,6 +56,10 @@ export default {
         labels: [],
         dataSets: []
       })
+    },
+    options: {
+      type: Object,
+      default: () => ({})
     }
   },
   data() {
@@ -78,6 +77,7 @@ export default {
     },
     chartOptions() {
       return {
+        ...this.options,
         // title: {
         //   text: this.title ?? '',
         //   fontFamily: '"Crete Round", "sans-serif"',
@@ -116,3 +116,8 @@ export default {
 };
 
 </script>
+
+<template>
+  <h2 v-if="title" v-text="title" />
+  <canvas :id="chartName" :style="style" />
+</template>

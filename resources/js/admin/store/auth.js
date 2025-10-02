@@ -1,9 +1,43 @@
 /* eslint-disable import/no-extraneous-dependencies */
 import { decodeJwt } from 'jose';
-import api from '@/admin/api.js';
+// Helper function to get cookie value by name
+const getCookie = (name) => {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  console.log('getCookie debug:', {
+    name,
+    documentCookie: document.cookie,
+    parts: parts.length,
+    found: parts.length === 2
+  });
+  if (parts.length === 2) return parts.pop().split(';').shift();
+};
 
-const REFRESH_TOKEN_THRESHOLD = 30;
-const REFRESH_TOKEN_TIMEOUT = 10;
+// Helper function to check if JWT cookie exists and is valid
+const getJwtFromCookie = () => {
+  const jwtCookie = getCookie('jwt_token');
+  console.log('getJwtFromCookie:', { jwtCookie: jwtCookie ? 'exists' : 'missing' });
+
+  if (!jwtCookie) return null;
+
+  try {
+    const decoded = decodeJwt(jwtCookie);
+    const now = Math.floor(Date.now() / 1000);
+    console.log('JWT decoded:', { exp: decoded.exp, now, isValid: decoded.exp && decoded.exp > now });
+
+    // Check if token is not expired
+    if (decoded.exp && decoded.exp > now) {
+      return {
+        accessToken: jwtCookie,
+        expiresAt: decoded.exp
+      };
+    }
+  } catch (error) {
+    console.warn('Invalid JWT in cookie:', error);
+  }
+
+  return null;
+};
 
 export default {
   namespaced: true,
@@ -15,21 +49,31 @@ export default {
   },
   mutations: {
     SetUser(state, user) {
-      localStorage.setItem('user', JSON.stringify(user));
+      if (user) {
+        localStorage.setItem('user', JSON.stringify(user));
+      } else {
+        localStorage.removeItem('user');
+      }
       state.user = user;
     },
     SetToken(state, token) {
-      localStorage.setItem('token', JSON.stringify(token));
+      // We no longer store tokens in localStorage since they're in cookies
+      // But we still track the token state for reactivity
       state.token = token;
     }
   },
   actions: {
     init({ dispatch }) {
       const user = localStorage.getItem('user');
-      const token = localStorage.getItem('token');
+      const cookieToken = getJwtFromCookie();
+      console.log('Auth init:', {
+        hasStoredUser: !!user,
+        hasCookieToken: !!cookieToken,
+        allCookies: document.cookie
+      });
 
       if (user) dispatch('setUser', JSON.parse(user));
-      if (token) dispatch('setToken', JSON.parse(token));
+      if (cookieToken) dispatch('setToken', cookieToken);
     },
     setUser({ commit }, user) {
       commit('SetUser', user);
@@ -38,42 +82,24 @@ export default {
       commit('SetToken', token);
       if (token) dispatch('checkTokenExpiry');
     },
-    checkTokenExpiry({ getters, dispatch }, timeout) {
-      const delay = (REFRESH_TOKEN_TIMEOUT * 1000);
-      const check = () => {
-        const { accessToken, refreshToken } = getters.token;
-        const token = decodeJwt(accessToken);
-        const expiry = new Date(token.exp * 1000).valueOf();
-        const now = new Date().valueOf();
-        if (now > expiry - (REFRESH_TOKEN_THRESHOLD * 1000)) {
-          console.debug('MUST REFRESH');
-          api.getToken('refresh_token', {
-            refresh_token: refreshToken
-          }).then(({ data }) => {
-            if (!data) {
-              throw new Error('could not refresh tokin');
-            }
-            dispatch('setToken', data);
-          })
-            .catch((error) => {
-              console.error(error);
-              dispatch('setToken', null);
-              dispatch('setUser', null);
-              window.location.href = window.location.href
-                .substring(0, window.location.href.indexOf('#'));
-            });
-        } else {
-          dispatch('checkTokenExpiry', delay);
-        }
-      };
-
-      if (timeout) setTimeout(check, delay);
-      else check();
-    }
   },
   getters: {
-    isAuthenticated: (state) => (!!state.user),
+    isAuthenticated: (state) => {
+      // Check if we have a valid JWT token in cookie
+      const cookieToken = getJwtFromCookie();
+      console.log('isAuthenticated check:', {
+        hasCookieToken: !!cookieToken,
+        stateUser: !!state.user,
+        stateToken: !!state.token,
+        cookies: document.cookie
+      });
+
+      if (cookieToken) return true;
+
+      // Fallback: check state (for backwards compatibility)
+      return !!(state.user && state.token);
+    },
     user: ({ user }) => user,
-    token: ({ token }) => token
+    token: ({ token }) => token || getJwtFromCookie()
   }
 };

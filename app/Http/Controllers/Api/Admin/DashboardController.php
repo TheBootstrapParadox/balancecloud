@@ -21,26 +21,52 @@ class DashboardController extends Controller
     */
     public function __construct()
     {
-    // $this->middleware('auth:api');
-    // $this->middleware('role:admin')->only(['index','show','update','destroy']);
     }
 
     private function groupByCreatedAtLast12Months(Collection $collection): Collection
     {
-    return $collection
-    ->makeVisible(['created_at'])
-    ->sortBy('created_at')
-    ->groupBy(fn($user) => Carbon::create($user->created_at)->format('Y-m'))
-    ->take(-12);
+        // Create a complete range of the last 12 months
+        $months = collect();
+        for ($i = 11; $i >= 0; $i--) {
+            $month = Carbon::now()->subMonths($i)->format('Y-m');
+            $months->put($month, collect());
+        }
+
+        // Group the actual data by month
+        $groupedData = $collection
+            ->makeVisible(['created_at'])
+            ->sortBy('created_at')
+            ->groupBy(fn($item) => Carbon::create($item->created_at)->format('Y-m'));
+
+        // Merge the actual data into the complete range
+        $months = $months->map(function ($emptyCollection, $month) use ($groupedData) {
+            return $groupedData->get($month, collect());
+        });
+
+        return $months;
     }
 
     private function groupByCreatedAtLast30Days(Collection $collection): Collection
     {
-    return $collection
-    ->makeVisible(['created_at'])
-    ->sortBy('created_at')
-    ->groupBy(fn($user) => Carbon::create($user->created_at)->format('Y-m-d'))
-    ->take(-30);
+        // Create a complete range of the last 30 days
+        $days = collect();
+        for ($i = 29; $i >= 0; $i--) {
+            $day = Carbon::now()->subDays($i)->format('Y-m-d');
+            $days->put($day, collect());
+        }
+
+        // Group the actual data by day
+        $groupedData = $collection
+            ->makeVisible(['created_at'])
+            ->sortBy('created_at')
+            ->groupBy(fn($item) => Carbon::create($item->created_at)->format('Y-m-d'));
+
+        // Merge the actual data into the complete range
+        $days = $days->map(function ($emptyCollection, $day) use ($groupedData) {
+            return $groupedData->get($day, collect());
+        });
+
+        return $days;
     }
 
     public function getMainCounts(): Collection|array

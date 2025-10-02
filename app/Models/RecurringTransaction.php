@@ -16,7 +16,7 @@ class RecurringTransaction extends Model
       'start',                    // Start recurring then?
       'end',                      // End recurring when?
       'account_id',               // Account ID for this recurring transaction
-      'transaction_name_id',      // The name of every physical transaction made 
+      'transaction_name_id',      // The name of every physical transaction made
       'type',                     // Withdrawal or Deposit?
       'amount',                   // Amount of recurring transaction
       'cleared',                  // If the transaction will be marked as cleared at creation time.
@@ -31,15 +31,16 @@ class RecurringTransaction extends Model
       'transactionName',
       'account.owner'
     ];
-    protected $dates = [
-      'created_at',
-      'updated_at',
-      'deleted_at',
-      'start',
-      'end',
-      'last_run'
-    ];
     protected $casts = [
+      'start' => 'datetime',
+      'end' => 'datetime',
+      'last_run' => 'datetime',
+      'created_at' => 'datetime',
+      'updated_at' => 'datetime',
+      'deleted_at' => 'datetime',
+      'frequency' => 'integer',
+      'iterator' => 'integer',
+      'amount' => 'float',
       'create_prior_to_iterator' => 'float',
       'cleared' => 'boolean'
     ];
@@ -47,7 +48,7 @@ class RecurringTransaction extends Model
     public function transactionName() {
       return $this->belongsTo(TransactionName::class);
     }
-  
+
     public function account() {
       return $this->belongsTo(Account::class);
     }

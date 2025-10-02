@@ -1,16 +1,35 @@
 import axios from 'axios';
-import { ElMessageBox } from 'element-plus';
 import store from '@/admin/store/index.js';
 
+// Toast instance will be created per component usage
+let toastInstance = null;
+
+// Function to set toast instance from components
+const setToastInstance = (toast) => {
+  toastInstance = toast;
+};
+
+const showErrorToast = (summary, detail) => {
+  if (toastInstance) {
+    toastInstance.add({
+      severity: 'error',
+      summary,
+      detail,
+      life: 5000
+    });
+  } else {
+    // Fallback to console error if toast not available
+    console.error(`${summary}: ${detail}`);
+  }
+};
+
 const request = axios.create({
-  baseURL: '/api/v1'
+  baseURL: '/api/admin/v1',
+  withCredentials: true  // Include cookies in requests
 });
 
 request.interceptors.request.use((config) => {
-  const token = store.getters['auth/token'];
-  if (token?.accessToken) {
-    config.headers.Authorization = `Bearer ${token.accessToken}`;
-  }
+  // No Authorization header needed - cookies handle authentication
   config.headers.Accept = 'application/json';
   config.headers['Content-Type'] = 'application/json';
   return config;
@@ -28,19 +47,41 @@ request.interceptors.response.use(
       throw error;
     }
     if (error.message.startsWith('timeout')) {
-      ElMessageBox.alert(
-        'An unexpected network error has occurred.',
-        'Uh oh!'
+      showErrorToast(
+        'Network Error',
+        'An unexpected network error has occurred.'
       );
       throw new Error('An unexpected network error has occurred.');
     } else if (error.response.status === 503) {
-      ElMessageBox.alert(
-        'The BalanceCloud server is unavailable right now.',
-        'Uh oh!'
+      showErrorToast(
+        'Service Unavailable',
+        'The BalanceCloud server is unavailable right now.'
       );
       throw new Error('Uh oh. The BalanceCloud server is unavailable right now.');
     } else if (error.response.status === 401) {
-      // TODO
+      // Handle token expiration/unauthorized access
+      console.warn('Authentication failed - token may be expired');
+
+      // TODO: Undo changes that keep JWT_ TOKEN
+      // Clear authentication state
+      store.dispatch('auth/setToken', null);
+      store.dispatch('auth/setUser', null);
+
+      // Clear JWT cookie by setting it to expire
+      document.cookie = 'jwt_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Strict';
+
+      // Show error message
+      showErrorToast(
+        'Authentication Required',
+        'Your session has expired. Please sign in again.'
+      );
+
+      // Redirect to sign in page after a short delay
+      setTimeout(() => {
+        window.location.href = window.location.href.substring(0, window.location.href.indexOf('#')) + '#/signin';
+      }, 1000);
+
+      throw new Error('Authentication required');
     } else {
       throw error;
     }
@@ -48,6 +89,7 @@ request.interceptors.response.use(
 );
 
 const api = {
+  setToastInstance,
   get: (url) => request.get(url),
   post: (url, body) => request.post(url, body),
   put: (url, body) => request.put(url, body),
@@ -57,15 +99,19 @@ const api = {
   getToken: (grantType, parameters) => {
     const { protocol, host } = window.location;
     return request.post(
-      `${protocol}//${host}/oauth/token`,
+      `${protocol}//${host}/auth/login`,
       Object.assign(parameters, {
-        client_id: process.env.MIX_DASHBOARD_CLIENT,
-        client_secret: process.env.MIX_DASHBOARD_SECRET,
+        client_id: Number(import.meta.env.VITE_DASHBOARD_CLIENT),
+        client_secret: import.meta.env.VITE_DASHBOARD_SECRET,
         grant_type: grantType,
-        scope: 'dashboard'
+        scope: ['dashboard']
       })
     );
-  }
+  },
+
+  removeToken: (token) => request.delete(
+    `${window.location.protocol}//${window.location.host}/auth/tokens/${token}`
+  )
 };
 
 export default api;

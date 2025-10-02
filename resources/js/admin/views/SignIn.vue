@@ -1,98 +1,150 @@
-<template>
-  <el-card shadow="never">
-    <template #header>
-      Sign-in Required
-    </template>
-    <el-row :gutter="40">
-      <el-col
-        :xs="{ span: 24, offset: 0 }"
-        :sm="{ span: 18, offset: 3 }"
-        :md="{ span: 12, offset: 6 }"
-        :lg="{ span: 6, offset: 9 }"
-      >
-        <el-form @onsubmit.prevent="doSignIn">
-          <el-form-item>
-            <el-input
-              v-model="form.username"
-              name="username"
-              placeholder="Username"
-              type="text"
-              @keyup.enter="doSignIn"
-            />
-          </el-form-item>
-          <el-form-item>
-            <el-input
-              v-model="form.password"
-              name="password"
-              placeholder="Password"
-              type="password"
-              @keyup.enter="doSignIn"
-            />
-          </el-form-item>
-          <el-form-item>
-            <el-button class="sign-in-button" type="primary" @click="doSignIn">
-              <span>Sign In</span>
-              <i class="fa-solid fa-angle-right" />
-            </el-button>
-          </el-form-item>
-        </el-form>
-      </el-col>
-    </el-row>
-  </el-card>
-</template>
+<script setup lang="ts">
+import type { AxiosError } from "axios";
 
-<script>
-import api from '@/admin/api.js';
+import { ref, nextTick } from "vue";
+import { useStore } from "vuex";
+import { useRouter } from "vue-router";
 
-export default {
-  data() {
-    return {
-      form: {
-        username: null,
-        password: null,
-        rememberme: true
-      }
+import api from "@/admin/api.js";
+
+import { Form } from "@primevue/forms";
+import Button from "primevue/button";
+import Panel from "primevue/panel";
+import InputText from "primevue/inputtext";
+
+const store = useStore();
+const router = useRouter();
+
+const error = ref<{
+  title: string | null;
+  message: string | null;
+  status: number | null;
+}>({
+  title: null,
+  message: null,
+  status: null,
+});
+
+const form = ref<{
+  username: string | null;
+  password: string | null;
+  rememberme: boolean;
+}>({
+  username: null,
+  password: null,
+  rememberme: true,
+});
+
+const getMeAndGoToDashboard = async (): Promise<void> => {
+  try {
+    const { data } = await api.get("me");
+    if (!data.roles.find((role) => role.name === "admin" && role.isActive)) {
+      error.value = {
+        title: "An error occurred",
+        message: "You are not authorized to access this application",
+        status: 403,
+      };
+      router.replace("/signout");
+      return;
+    }
+    await store.dispatch("auth/setUser", data);
+    console.log('After setUser - isAuthenticated:', store.getters['auth/isAuthenticated']);
+    // Use nextTick to ensure the store state is fully updated before navigation
+    await nextTick();
+    console.log('Before router.replace - isAuthenticated:', store.getters['auth/isAuthenticated']);
+    await router.replace("/");
+  } catch (exception) {
+    console.error(exception);
+    error.value = {
+      title: "An error occurred",
+      message: "If you keep seeing this, please contact the administrator.",
+      status: 500,
     };
-  },
-  created() {
-    if (this.$store.getters['auth/token']) {
-      this.getMeAndGoToDashboard();
-    }
-  },
-  methods: {
-    async getMeAndGoToDashboard() {
-      const { data } = await api.get('me');
-      if (!data.roles.find((role) => role.name === 'admin' && role.isActive)) {
-        this.$alert('An error has occurred!', 'Uh oh!', {
-          type: 'error'
-        });
-        this.$router.replace('/signout');
-        return;
-      }
-      this.$store.dispatch('auth/setUser', data);
-      this.$router.replace('/');
-    },
-    doSignIn() {
-      api.getToken('password', {
-        username: this.form.username,
-        password: this.form.password
-      })
-        .then((response) => {
-          const token = response.data;
-          this.$store.dispatch('auth/setToken', token);
-          this.getMeAndGoToDashboard();
-        })
-        .catch((error) => {
-          console.error(error);
-          this.$alert('An error has occurred!', 'Uh oh!', {
-            type: 'error'
-          });
-        });
-    }
   }
 };
 
+const doSignIn = async () => {
+  try {
+    const response = await api.getToken("password", {
+      username: form.value.username,
+      password: form.value.password,
+    });
+
+    if (!response || response.status !== 200) {
+      error.value = {
+        title: "Cannot sign in",
+        message: "Invalid username or password.",
+        status: 401,
+      };
+      return;
+    }
+
+    // The server has set the auth cookies, wait a moment for them to be available
+    console.log('Before auth/init - isAuthenticated:', store.getters['auth/isAuthenticated']);
+    console.log('Cookies after response:', document.cookie);
+
+    // Small delay to ensure cookies are set
+    await new Promise(resolve => setTimeout(resolve, 100));
+
+    await store.dispatch("auth/init");
+    console.log('After auth/init - isAuthenticated:', store.getters['auth/isAuthenticated']);
+    await getMeAndGoToDashboard();
+  } catch (exception: unknown) {
+    const e = exception as AxiosError<{
+        response: {
+          status: string;
+          statusText: string;
+        };
+      }>;
+    error.value = {
+      title: "An unexpected error occurred",
+      message: e.response!.statusText,
+      status: e.response!.status,
+    };
+    return;
+  }
+};
+
+if (store.getters["auth/token"]) {
+  getMeAndGoToDashboard();
+}
 </script>
+
+<template>
+  <Panel header="Sign In">
+    <Form v-slot="$form" @submit="doSignIn">
+      <div class="my-4 flex flex-row gap-4">
+        <InputText
+          v-model="form.username"
+          name="username"
+          placeholder="Username"
+          fluid
+          type="text"
+        />
+        <InputText
+          v-model="form.password"
+          name="password"
+          placeholder="Password"
+          type="password"
+          fluid
+        />
+      </div>
+      <Button
+        icon="pi pi-sign-in"
+        icon-pos="right"
+        label="Sign In"
+        :loading="false"
+        type="submit"
+        class="w-full"
+      />
+    </Form>
+    <Panel :header="error.title" v-if="error.title" class="text-red-500">
+      <div class="flex-column flex gap-2">
+        <p class="text-failure">{{ error.message }} ({{ error.status }})</p>
+      </div>
+    </Panel>
+  </Panel>
+</template>
 
 <style lang="scss">
 .sign-in-button {

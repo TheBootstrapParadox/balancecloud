@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
-use App\Traits\HasUuid;
+use App\Traits\HasUuid as HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 
 class CurrentBalance extends Model
 {
-    use HasUuid;
+    use HasUuids;
 
     public $incrementing = false;
     protected $fillable = ['account_id', 'amount', 'future_amount'];
