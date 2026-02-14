@@ -65,8 +65,8 @@ export default defineConfig({
   },
   build: {
     // Configure output directories
-    outDir: 'public',
-    emptyOutDir: false,
+    outDir: 'public/build',
+    emptyOutDir: true,
     assetsDir: '',
     rollupOptions: {
       output: {
