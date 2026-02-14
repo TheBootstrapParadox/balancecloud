@@ -1,16 +1,14 @@
+@import url("https://fonts.googleapis.com/css2?family=Crete+Round:ital@0;1&family=Nunito&family=Ubuntu+Mono:ital@0;1&family=Ubuntu:ital,wght@0,400;0,700;1,400;1,700&display=swap");
+
 @import "@fortawesome/fontawesome-free/css/fontawesome.css";
 @import "@fortawesome/fontawesome-free/css/solid.css";
 @import "@fortawesome/fontawesome-free/css/brands.css";
-
 @import "./tailwind.css";
 @import "./sticky_footer";
 @import "./variables.css";
 
-/* Fonts */
-@import url("https://fonts.googleapis.com/css2?family=Crete+Round:ital@0;1&family=Nunito&family=Ubuntu+Mono:ital@0;1&family=Ubuntu:ital,wght@0,400;0,700;1,400;1,700&display=swap");
-
 :root {
-    --gradient: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+    --gradient: linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 50%, transparent), var(--color-primary));
 }
 
 /* Global css */
@@ -19,358 +17,252 @@
 } */
 
 body {
-    background-color: var(--color-light);
-    color: var(--color-dark);
-    line-height: 1.6;
+    @apply bg-[var(--color-light)] text-[var(--color-dark)] leading-[1.6];
 }
 
 header {
-    background: var(--color-dark);
-    padding: 1.5rem 0;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    @apply bg-[var(--color-dark)] py-6 sticky top-0 z-[100] shadow-[0_2px_10px_rgba(0,0,0,0.1)];
 }
 
 .container {
-    width: 90%;
-    max-width: 1200px;
-    margin: 0 auto;
+    @apply w-[90%] max-w-[1200px] mx-auto;
 }
 
 .header-content {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    @apply flex justify-between items-center;
 }
 
 .logo {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
+    @apply flex items-center gap-[0.8rem];
+
     img {
-        height: 40px;
-        width: auto;
+        @apply h-10 w-auto;
     }
 
     h1 {
-        color: var(--color-light);
-        font-size: 1.5rem;
-        font-weight: 700;
+        @apply text-[var(--color-light)] text-[1.5rem] font-bold;
     }
 }
 
 nav {
     ul {
-        display: flex;
-        gap: 2rem;
-        list-style: none;
+        @apply flex gap-8 list-none;
     }
 
     a {
-        color: var(--color-light);
-        text-decoration: none;
-        font-weight: 500;
-        transition: color 0.3s;
+        @apply text-[var(--color-light)] no-underline font-medium transition-colors duration-300;
     }
 
     a:hover {
-        color: var(--color-primary);
+        @apply text-[var(--color-primary)];
     }
 }
 
 .cta-button {
     background: var(--gradient);
-    color: white;
-    border: none;
-    padding: 0.8rem 1.5rem;
-    border-radius: 5px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: transform 0.3s, box-shadow 0.3s;
-    text-decoration: none;
+    @apply text-white border-0 py-[0.8rem] px-[1.5rem] rounded-[5px] font-semibold cursor-pointer transition-[transform,box-shadow] duration-300 no-underline;
 
     &:hover {
-        color: white;
-        transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        @apply text-white -translate-y-0.5 shadow-[0_5px_15px_rgba(0,0,0,0.1)];
     }
 }
 
 .cta-button:hover {
-    color: white;
+    @apply text-white;
 }
 
 .hero {
-    padding: 6rem 0;
     background: var(--gradient);
-    color: white;
-    position: relative;
-    overflow: hidden;
+    @apply py-24 text-white relative overflow-hidden;
 
     &::after {
         content: "";
-        position: absolute;
         bottom: -10%;
-        left: 0;
-        width: 100%;
-        height: 20%;
-        background: var(--color-light);
-        transform: skewY(-3deg);
+        @apply absolute left-0 w-full h-[20%] bg-[var(--color-light)] skew-y-[-3deg];
     }
 }
 
 .hero-content {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 3rem;
-    align-items: center;
-    position: relative;
-    z-index: 1;
+    @apply grid grid-cols-2 gap-12 items-center relative z-10;
 }
 
 .hero-text {
     h2 {
-        font-size: 3rem;
-        font-weight: 800;
-        line-height: 1.2;
-        margin-bottom: 1.5rem;
+        @apply text-5xl font-extrabold leading-[1.2] mb-6;
     }
 
     p {
-        font-size: 1.2rem;
-        margin-bottom: 2rem;
-        opacity: 0.9;
+        @apply text-[1.2rem] mb-8 opacity-90;
     }
 }
 
 .hero-image {
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    @apply flex justify-center items-center;
 
     img {
-        max-width: 100%;
-        border-radius: 10px;
-        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
         transform: perspective(1000px) rotateY(-10deg);
+        @apply max-w-full rounded-[10px] shadow-[0_15px_30px_rgba(0,0,0,0.2)];
     }
 }
 
 .features {
-    padding: 6rem 0;
+    @apply py-24;
 }
 
 .section-header {
-    text-align: center;
-    margin-bottom: 4rem;
+    @apply text-center mb-16;
 
     h3 {
-        font-size: 2.5rem;
-        margin-bottom: 1rem;
-        color: var(--color-dark);
+        @apply text-[2.5rem] mb-4 text-[var(--color-dark)];
     }
 
     p {
-        font-size: 1.2rem;
-        color: #666;
-        max-width: 800px;
-        margin: 0 auto;
+        @apply text-[1.2rem] text-[#666] max-w-[800px] mx-auto;
     }
 }
 
 .features-grid {
-    display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 2rem;
+    @apply grid gap-8;
 }
 
 .feature-card {
-    background: white;
-    padding: 2rem;
-    border-radius: 10px;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-    transition: transform 0.3s, box-shadow 0.3s;
+    @apply bg-white p-8 rounded-[10px] shadow-[0_5px_15px_rgba(0,0,0,0.05)] transition-[transform,box-shadow] duration-300;
 }
 
 .feature-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    @apply -translate-y-[5px] shadow-[0_10px_25px_rgba(0,0,0,0.1)];
 }
 
 .feature-icon {
-    font-size: 2.5rem;
-    margin-bottom: 1.5rem;
-    color: var(--color-primary);
+    @apply text-[2.5rem] mb-6 text-[var(--color-primary)] text-center;
 }
 
 .feature-card h4 {
-    font-size: 1.5rem;
-    margin-bottom: 1rem;
+    @apply text-center text-[1.5rem] mb-4;
 }
 
 .privacy-section {
-    padding: 6rem 0;
-    background-color: #f1f5f9;
+    @apply py-24 bg-[#f1f5f9];
 }
 
 .privacy-content {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 3rem;
-    align-items: center;
+    @apply grid grid-cols-2 gap-12 items-center;
 }
 
 .privacy-image {
-    text-align: center;
+    @apply text-center;
 }
 
 .privacy-image img {
-    max-width: 80%;
-    border-radius: 10px;
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    @apply max-w-[80%] rounded-[10px] shadow-[0_10px_20px_rgba(0,0,0,0.1)];
 }
 
 .privacy-text h3 {
-    font-size: 2.5rem;
-    margin-bottom: 1.5rem;
-    color: var(--color-dark);
+    @apply text-[2.5rem] mb-6 text-[var(--color-dark)];
 }
 
 .privacy-text p {
-    font-size: 1.1rem;
-    margin-bottom: 1.5rem;
-    color: #555;
+    @apply text-[1.1rem] mb-6 text-[#555];
 }
 
 .testimonials {
-    padding: 6rem 0;
+    @apply py-24;
 }
 
 .testimonial-cards {
-    display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 2rem;
-    margin-top: 2rem;
+    @apply grid gap-8 mt-8;
 }
 
 .testimonial-card {
-    background: white;
-    padding: 2rem;
-    border-radius: 10px;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    @apply bg-white p-8 rounded-[10px] shadow-[0_5px_15px_rgba(0,0,0,0.05)];
 }
 
 .testimonial-text {
-    font-style: italic;
-    margin-bottom: 1.5rem;
-    color: #555;
+    @apply italic mb-6 text-[#555];
 }
 
 .testimonial-author {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
+    @apply flex items-center gap-4;
 }
 
 .author-image {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    background-color: #ddd;
+    @apply w-[50px] h-[50px] rounded-full bg-[#ddd];
 }
 
 .author-name {
-    font-weight: 600;
+    @apply font-semibold;
 }
 
 .cta-section {
-    padding: 6rem 0;
     background: var(--gradient);
-    color: white;
-    text-align: center;
+    @apply py-24 text-white text-center;
 }
 
 .cta-content h3 {
-    font-size: 2.5rem;
-    margin-bottom: 1.5rem;
+    @apply text-[2.5rem] mb-6;
 }
 
 .cta-content p {
-    font-size: 1.2rem;
-    margin-bottom: 2rem;
-    max-width: 800px;
-    margin-left: auto;
-    margin-right: auto;
+    @apply text-[1.2rem] mb-8 max-w-[800px] mx-auto;
 }
 
 footer {
-    background: var(--color-dark);
-    color: white;
-    padding: 4rem 0 2rem;
+    @apply bg-[var(--color-dark)] text-white pt-16 pb-8;
 }
 
 .footer-content {
-    display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 3rem;
-    margin-bottom: 3rem;
+    @apply grid gap-12 mb-12;
 }
 
 .footer-column h4 {
-    font-size: 1.2rem;
-    margin-bottom: 1.5rem;
-    color: var(--color-light);
+    @apply text-[1.2rem] mb-6 text-[var(--color-light)];
 }
 
 .footer-column ul {
-    list-style: none;
+    @apply list-none;
 }
 
 .footer-column li {
-    margin-bottom: 0.7rem;
+    @apply mb-[0.7rem];
 }
 
 .footer-column a {
-    color: #aaa;
-    text-decoration: none;
-    transition: color 0.3s;
+    @apply text-[#aaa] no-underline transition-colors duration-300;
 }
 
 .footer-column a:hover {
-    color: var(--color-primary);
+    @apply text-[var(--color-primary)];
 }
 
 .copyright {
-    border-top: 1px solid #444;
-    padding-top: 1.5rem;
-    text-align: center;
-    color: #aaa;
+    @apply border-t border-[#444] pt-6 text-center text-[#aaa];
 }
 
 @media (max-width: 768px) {
     .hero-content,
     .privacy-content {
-        grid-template-columns: 1fr;
+        @apply grid-cols-1;
     }
 
     .hero-image,
     .privacy-image {
-        order: -1;
+        @apply order-first;
     }
 
     .hero-text h2 {
-        font-size: 2.5rem;
+        @apply text-[2.5rem];
     }
 
     nav ul {
-        display: none;
+        @apply hidden;
     }
 }
 
 html {
     .full-screen {
-        height: 100%;
+        @apply h-full;
     }
 }

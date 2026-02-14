@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Your Money. Your Data. Your Control.') | {{ config('app.name', 'Site') }}</title>
-    <link href="{{ asset('/css/app.css') }}" rel="stylesheet">
+    @vite(['resources/js/app.js', 'resources/css/app.css'])
     @stack('css')
 </head>
 <body class="{{ isset($page_class) ? $page_class : "home"}}">
@@ -22,7 +22,6 @@
     <script>var firebaseConfig = {apiKey: "AIzaSyDuyj6yp6Tq5ng50P1VApogO_ZCNKC-yxQ",authDomain: "balance-your-checkbook.firebaseapp.com",databaseURL: "https://balance-your-checkbook.firebaseio.com",projectId: "balance-your-checkbook",storageBucket: "balance-your-checkbook.appspot.com",messagingSenderId: "650692486659",appId: "1:650692486659:web:98aa60a31ba09d59371036",measurementId: "G-N6VH4TLNFC"};firebase.initializeApp(firebaseConfig);firebase.analytics();</script>
     <script data-ad-client="ca-pub-0429292532295045" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
 @endif --}}
-    <script src="{{ asset('/js/app.js') }}"></script>
     @stack('js')
 </body>
 </html>
