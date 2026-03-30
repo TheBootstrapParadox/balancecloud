@@ -12,7 +12,8 @@
         "laravel/tinker": "^2.11.1",
         "laravel/ui": "^4.6.1",
         "parsedown/laravel": "^1.2.1",
-        "pusher/pusher-php-server": "^7.2.7"
+        "pusher/pusher-php-server": "^7.2.7",
+        "spatie/laravel-activitylog": "^5.0"
     },
     "require-dev": {
         "beyondcode/laravel-dump-server": "^2.1",

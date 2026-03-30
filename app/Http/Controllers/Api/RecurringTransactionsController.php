@@ -12,7 +12,7 @@ class RecurringTransactionsController extends Controller
 {
 
     private function isAccountOwner($user_id, $account_id) {
-        return Account::where('id', $account_id)->first()->owner_id == $user_id;
+        return Account::where('id', $account_id)->where('owner_id', $user_id)->exists();
     }
 
     /**
