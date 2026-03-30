@@ -28,11 +28,9 @@ class RecurringTransactionsService implements IRecurringTransactionsService
             ->orderBy('start', 'DESC');
 
         return $builder->get();
-
-        $transaction_builder->get();
     }
 
-    public function fetchRecurringTransactionForUser(int $recurring_transaction_id, string $user_id): RecurringTransaction
+    public function fetchRecurringTransactionForUser(string $recurring_transaction_id, string $user_id): RecurringTransaction
     {
         return RecurringTransaction::where('id', $recurring_transaction_id)
             ->whereHas('account', function (Builder $query) use ($user_id) {
@@ -61,8 +59,8 @@ class RecurringTransactionsService implements IRecurringTransactionsService
 
     public function updateRecurringTransaction(RecurringTransaction $recurring_transaction, $updated_recurring_transaction): RecurringTransaction
     {
-        $this->deleteRecurringTransaction($recurring_transaction);
-        return $this->addRecurringTransaction(new RecurringTransaction($updated_recurring_transaction));
+        $recurring_transaction->update($updated_recurring_transaction);
+        return $recurring_transaction;
     }
 
     public function deleteRecurringTransaction(RecurringTransaction $recurring_transaction): bool

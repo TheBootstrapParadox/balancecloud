@@ -14,12 +14,11 @@ class CreateRecurringTransactionsTable extends Migration
     public function up()
     {
         Schema::create('recurring_transactions', function (Blueprint $table) {
-            $table->bigIncrements('id');
+            $table->uuid('id')->primary();
             $table->string('name', 128);
             $table->text('description');
             $table->unsignedTinyInteger('frequency');
             $table->enum('iterator', [
-              'hourly',
               'daily',
               'weekly',
               'monthly',
