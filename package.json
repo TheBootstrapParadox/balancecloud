@@ -4,7 +4,7 @@
     "scripts": {
         "serve": "concurrently 'php artisan serve' 'npm run dev'",
         "dev": "npm run development",
-        "development": "NODE_ENV=development node utils/copy-images.js && vite",
+        "development": "NODE_ENV=development node utils/copy-images.js && vite --port 8082",
         "copy-images": "utils/copy-images.js",
         "preview": "node utils/copy-images.js && vite preview",
         "prod": "node utils/copy-images.js && npm run production",

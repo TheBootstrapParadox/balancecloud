@@ -16,7 +16,7 @@ class CreateRecurringTransactionsTable extends Migration
         Schema::create('recurring_transactions', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('name', 128);
-            $table->text('description');
+            $table->text('description')->nullable();
             $table->unsignedTinyInteger('frequency');
             $table->enum('iterator', [
               'daily',
