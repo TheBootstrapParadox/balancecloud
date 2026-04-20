@@ -7,9 +7,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\LogOptions;
 
+use App\Traits\HasUuid as HasUuids;
+
 class RecurringTransaction extends Model
 {
-    use LogsActivity, SoftDeletes;
+    use HasUuids, LogsActivity, SoftDeletes;
     protected $fillable = [
       'name',                     // Title of recurring transaction
       'description',              // Description of recurring transaction

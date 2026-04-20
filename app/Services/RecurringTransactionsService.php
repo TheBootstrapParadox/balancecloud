@@ -7,7 +7,6 @@ use App\Models\Transaction;
 use App\Models\TransactionName;
 
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
 use Carbon\Carbon;
@@ -41,6 +40,14 @@ class RecurringTransactionsService implements IRecurringTransactionsService
 
     public function addRecurringTransaction(RecurringTransaction $recurring_transaction): RecurringTransaction
     {
+        if (!$recurring_transaction->transaction_name_id) {
+            $transaction_name = TransactionName::firstOrCreate([
+                'name' => $recurring_transaction->transaction_name,
+                'user_id' => $recurring_transaction->account()->first()->owner_id
+            ]);
+            $transaction_name->touch();
+            $recurring_transaction->transaction_name_id = $transaction_name->id;
+        }
         $recurring_transaction->save();
         return $recurring_transaction;
     }
@@ -59,6 +66,14 @@ class RecurringTransactionsService implements IRecurringTransactionsService
 
     public function updateRecurringTransaction(RecurringTransaction $recurring_transaction, $updated_recurring_transaction): RecurringTransaction
     {
+        if (array_key_exists('transaction_name', $updated_recurring_transaction)) {
+            $transaction_name = TransactionName::firstOrCreate([
+                'name' => $updated_recurring_transaction['transaction_name'],
+                'user_id' => $recurring_transaction->account()->first()->owner_id
+            ]);
+            $transaction_name->touch();
+            $updated_recurring_transaction['transaction_name_id'] = $transaction_name->id;
+        }
         $recurring_transaction->update($updated_recurring_transaction);
         return $recurring_transaction;
     }
