@@ -4,9 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\LogOptions;
+
+use App\Traits\HasUuid as HasUuids;
 
 class RecurringTransaction extends Model
 {
+    use HasUuids, LogsActivity, SoftDeletes;
     protected $fillable = [
       'name',                     // Title of recurring transaction
       'description',              // Description of recurring transaction
@@ -51,5 +56,11 @@ class RecurringTransaction extends Model
 
     public function account() {
       return $this->belongsTo(Account::class);
+    }
+
+    public function getActivitylogOptions(): LogOptions {
+        return LogOptions::defaults()
+            ->logOnly(['name', 'description', 'frequency', 'iterator', 'create_prior_to_iterator', 'start', 'end', 'type', 'amount', 'cleared'])
+            ->logOnlyDirty();
     }
 }

@@ -14,7 +14,7 @@ class AddRecurringTransactionIdToTransactions extends Migration
     public function up()
     {
         Schema::table('transactions', function (Blueprint $table) {
-            $table->unsignedBigInteger('recurring_transaction_id')->after('id')->nullable();
+            $table->uuid('recurring_transaction_id')->after('id')->nullable();
 
             $table->foreign('recurring_transaction_id')->references('id')->on('recurring_transactions')->onDelete('set null');
         });

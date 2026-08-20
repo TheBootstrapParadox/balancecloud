@@ -2,41 +2,48 @@
 
 namespace App\Observers;
 
+use App\Jobs\UpdateSingleAccountBalanceJob;
 use App\Models\Transaction;
-use App\Services\BalanceService;
 
 class TransactionObserver
 {
-
-    private $service;
-
-    public function __construct(BalanceService $service)
-    {
-        $this->service = $service;
-    }
-
     public function created(Transaction $transaction)
     {
-        $this->service->updateBalanceWithTransaction($transaction);
+        $this->dispatchBalanceRefresh($transaction->getAttribute('account_id'));
     }
 
     public function updated(Transaction $transaction)
     {
-        $this->service->updateBalanceWithTransaction($transaction, $transaction->getOriginal());
+        $originalAccountId = $transaction->getOriginal('account_id');
+
+        if ($originalAccountId && $originalAccountId !== $transaction->getAttribute('account_id')) {
+            $this->dispatchBalanceRefresh($originalAccountId);
+        }
+
+        $this->dispatchBalanceRefresh($transaction->getAttribute('account_id'));
     }
 
     public function deleted(Transaction $transaction)
     {
-        $this->service->updateBalanceForAccount($transaction->account_id);
+        $this->dispatchBalanceRefresh($transaction->getAttribute('account_id'));
     }
 
     public function restored(Transaction $transaction)
     {
-        $this->service->updateBalanceForAccount($transaction->account_id);
+        $this->dispatchBalanceRefresh($transaction->getAttribute('account_id'));
     }
 
     public function forceDeleted(Transaction $transaction)
     {
-        $this->service->updateBalanceForAccount($transaction->account_id);
+        $this->dispatchBalanceRefresh($transaction->getAttribute('account_id'));
+    }
+
+    protected function dispatchBalanceRefresh($accountId)
+    {
+        if (empty($accountId)) {
+            return;
+        }
+
+        UpdateSingleAccountBalanceJob::dispatch($accountId);
     }
 }

@@ -6,7 +6,7 @@
 
     {{-- <meta name="csrf-token" content="{{ csrf_token() }}"> --}}
     <title>Administration | {{ config('app.name', 'Site') }}</title>
-    <link href="{{ asset('/css/app.css') }}" rel="stylesheet">
+    @vite(['resources/js/admin.ts', 'resources/css/admin.css', 'resources/css/app.css'])
     @stack('css')
 </head>
 <body class="{{ isset($page_class) ? $page_class : "home"}}">
@@ -19,6 +19,6 @@
     <script data-ad-client="ca-pub-0429292532295045" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
 @endif --}}
     {{-- <script src="{{ asset('/js/admin.js')}}"></script> --}}
-     @vite(['resources/js/admin.ts', 'resources/css/admin.css'])
+
 </body>
 </html>

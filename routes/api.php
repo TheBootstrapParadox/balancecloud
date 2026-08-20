@@ -18,7 +18,7 @@ use App\Http\Controllers\Api\TransactionNamesController;
 use App\Http\Controllers\Api\TransactionTotalsController;
 use App\Http\Controllers\Api\UsersController;
 use App\Http\Controllers\Api\WhatsNewController;
-// use App\Http\Controllers\Api\RecurringTransactionsController;
+use App\Http\Controllers\Api\RecurringTransactionsController;
 use App\Http\Controllers\Api\TransactionNamesMergeController;
 use App\Http\Controllers\Api\Auth\RegisterController;
 use App\Http\Controllers\Api\Auth\ChangePasswordController;
@@ -52,7 +52,7 @@ Route::prefix('/v1')->middleware('log_ip')->name('api.')->group(function () {
             'rewards' => RewardsController::class,
             'transaction-names-merge' => TransactionNamesMergeController::class,
             'accounts.transaction-totals' => TransactionTotalsController::class,
-            // 'recurring-transactions' => RecurringTransactionsController::class,
+            'recurring-transactions' => RecurringTransactionsController::class,
             // 'import' => ImportController::class,
         ]);
 

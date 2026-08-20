@@ -7,7 +7,6 @@ use App\Models\Transaction;
 use App\Models\TransactionName;
 
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
 use Carbon\Carbon;
@@ -28,11 +27,9 @@ class RecurringTransactionsService implements IRecurringTransactionsService
             ->orderBy('start', 'DESC');
 
         return $builder->get();
-
-        $transaction_builder->get();
     }
 
-    public function fetchRecurringTransactionForUser(int $recurring_transaction_id, string $user_id): RecurringTransaction
+    public function fetchRecurringTransactionForUser(string $recurring_transaction_id, string $user_id): RecurringTransaction
     {
         return RecurringTransaction::where('id', $recurring_transaction_id)
             ->whereHas('account', function (Builder $query) use ($user_id) {
@@ -43,6 +40,14 @@ class RecurringTransactionsService implements IRecurringTransactionsService
 
     public function addRecurringTransaction(RecurringTransaction $recurring_transaction): RecurringTransaction
     {
+        if (!$recurring_transaction->transaction_name_id) {
+            $transaction_name = TransactionName::firstOrCreate([
+                'name' => $recurring_transaction->transaction_name,
+                'user_id' => $recurring_transaction->account()->first()->owner_id
+            ]);
+            $transaction_name->touch();
+            $recurring_transaction->transaction_name_id = $transaction_name->id;
+        }
         $recurring_transaction->save();
         return $recurring_transaction;
     }
@@ -61,8 +66,16 @@ class RecurringTransactionsService implements IRecurringTransactionsService
 
     public function updateRecurringTransaction(RecurringTransaction $recurring_transaction, $updated_recurring_transaction): RecurringTransaction
     {
-        $this->deleteRecurringTransaction($recurring_transaction);
-        return $this->addRecurringTransaction(new RecurringTransaction($updated_recurring_transaction));
+        if (array_key_exists('transaction_name', $updated_recurring_transaction)) {
+            $transaction_name = TransactionName::firstOrCreate([
+                'name' => $updated_recurring_transaction['transaction_name'],
+                'user_id' => $recurring_transaction->account()->first()->owner_id
+            ]);
+            $transaction_name->touch();
+            $updated_recurring_transaction['transaction_name_id'] = $transaction_name->id;
+        }
+        $recurring_transaction->update($updated_recurring_transaction);
+        return $recurring_transaction;
     }
 
     public function deleteRecurringTransaction(RecurringTransaction $recurring_transaction): bool

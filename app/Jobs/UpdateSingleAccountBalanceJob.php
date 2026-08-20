@@ -26,9 +26,9 @@ class UpdateSingleAccountBalanceJob implements ShouldQueue
      *
      * @return void
      */
-    public function __construct(Account $account)
+    public function __construct($account)
     {
-        $this->account = $account;
+        $this->account = $account instanceof Account ? $account : Account::find($account);
         $this->service = new BalanceService;
     }
 
@@ -39,6 +39,10 @@ class UpdateSingleAccountBalanceJob implements ShouldQueue
      */
     public function handle()
     {
+      if (! $this->account) {
+        return;
+      }
+
       $single_start = microtime(true);
       $this->service->updateBalanceForAccount($this->account->id);
       $single_end = microtime(true);

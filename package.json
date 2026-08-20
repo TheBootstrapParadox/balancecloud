@@ -4,9 +4,7 @@
     "scripts": {
         "serve": "concurrently 'php artisan serve' 'npm run dev'",
         "dev": "npm run development",
-        "development": "NODE_ENV=development node utils/copy-images.js && vite",
-        "watch": "NODE_ENV=development node utils/copy-images.js && node_modules/webpack/bin/webpack.js --progress --config=node_modules/laravel-mix/setup/webpack.config.js --watch",
-        "hot": "NODE_ENV=development node utils/copy-images.js && node_modules/webpack-dev-server/bin/webpack-dev-server.js --progress --config=node_modules/laravel-mix/setup/webpack.config.js",
+        "development": "NODE_ENV=development node utils/copy-images.js && vite --port 8082",
         "copy-images": "utils/copy-images.js",
         "preview": "node utils/copy-images.js && vite preview",
         "prod": "node utils/copy-images.js && npm run production",
