@@ -36,6 +36,7 @@ return [
         'http://localhost:8080',
         'http://localhost:8081',
         'https://app.balancecloud.app',
+        'https://app.balancecloud.local',
         'http://b.test',
         'http://balance.test',
         'ionic://balancecloud',

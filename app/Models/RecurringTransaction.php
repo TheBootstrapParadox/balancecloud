@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
-use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Support\LogOptions;
 
 use App\Traits\HasUuid as HasUuids;
 
@@ -44,7 +44,7 @@ class RecurringTransaction extends Model
       'updated_at' => 'datetime',
       'deleted_at' => 'datetime',
       'frequency' => 'integer',
-      'iterator' => 'integer',
+      'iterator' => 'string',
       'amount' => 'float',
       'create_prior_to_iterator' => 'float',
       'cleared' => 'boolean'

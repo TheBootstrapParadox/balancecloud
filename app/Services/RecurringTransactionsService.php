@@ -42,7 +42,7 @@ class RecurringTransactionsService implements IRecurringTransactionsService
     {
         if (!$recurring_transaction->transaction_name_id) {
             $transaction_name = TransactionName::firstOrCreate([
-                'name' => $recurring_transaction->transaction_name,
+                'name' => $recurring_transaction->name,
                 'user_id' => $recurring_transaction->account()->first()->owner_id
             ]);
             $transaction_name->touch();
@@ -59,16 +59,16 @@ class RecurringTransactionsService implements IRecurringTransactionsService
         $transaction->transaction_date = $transaction_date;
         $transaction->recurring_transaction_id = $recurring_transaction->id;
         $transaction = $transcations_service->addTransaction($transaction);
-        $recurring_transaction->last_run = Carbon::now()->timestamp;
+        $recurring_transaction->last_run = $transaction_date;
         $recurring_transaction->save();
         return $transaction;
     }
 
     public function updateRecurringTransaction(RecurringTransaction $recurring_transaction, $updated_recurring_transaction): RecurringTransaction
     {
-        if (array_key_exists('transaction_name', $updated_recurring_transaction)) {
+        if (array_key_exists('name', $updated_recurring_transaction)) {
             $transaction_name = TransactionName::firstOrCreate([
-                'name' => $updated_recurring_transaction['transaction_name'],
+                'name' => $updated_recurring_transaction['name'],
                 'user_id' => $recurring_transaction->account()->first()->owner_id
             ]);
             $transaction_name->touch();

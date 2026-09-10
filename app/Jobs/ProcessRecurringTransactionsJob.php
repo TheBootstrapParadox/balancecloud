@@ -40,29 +40,34 @@ class ProcessRecurringTransactionsJob implements ShouldQueue
             $min_datetime = $this->getTransactionDate((float)$rc->create_prior_to_iterator, $rc->frequency, $rc->iterator, $rc->last_run ?? $rc->start);
             $now = Carbon::now();
             if ($now->greaterThanOrEqualTo($min_datetime)) {
+                if ($rc->end && $min_datetime->greaterThan($rc->end)) {
+                    return;
+                }
                 CreateTransactionFromRecurringTransactionJob::dispatch($rc, $min_datetime);
             }
         });
     }
 
-    private function getTransactionDate(float $create_prior_to, int $frequency, string $iterator, $latest): Carbon
+    public function getTransactionDate(float $create_prior_to, int $frequency, string $iterator, $latest): Carbon
     {
         switch ($iterator) {
-            case 'hourly':
-                $min_datetime = $latest->addHours($frequency)->subHours($create_prior_to);
-                break;
             case 'daily':
-                $min_datetime = $latest->addDays($frequency)->subDays($create_prior_to);
+                $min_datetime = $latest->addDays($frequency);
                 break;
             case 'weekly':
-                $min_datetime = $latest->addWeeks($frequency)->subWeeks($create_prior_to);
+                $min_datetime = $latest->addWeeks($frequency);
                 break;
             case 'monthly':
-                $min_datetime = $latest->addMonths($frequency)->subMonths($create_prior_to);
+                $min_datetime = $latest->addMonths($frequency);
+                break;
+            case 'yearly':
+                $min_datetime = $latest->addYears($frequency);
                 break;
             default:
-                $min_datetime = $latest;
+                throw new \InvalidArgumentException("Unsupported recurring transaction iterator: {$iterator}");
         }
-        return $min_datetime;
+        // create_prior_to_iterator is always in days, regardless of iterator, so a
+        // transaction never sits days/weeks/months/years ahead of its due date.
+        return $min_datetime->subDays($create_prior_to);
     }
 }

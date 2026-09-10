@@ -30,9 +30,6 @@ class Kernel extends ConsoleKernel
         $schedule->job(new ProcessRecurringTransactionsJob, 'default')
                  ->everyFiveMinutes()
                  ->withoutOverlapping();
-        $schedule->command('recurring-transactions:process')
-                 ->everyFiveMinutes()
-                 ->withoutOverlapping();
     }
 
     /**
