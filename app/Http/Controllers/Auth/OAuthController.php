@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Auth\LoginThrottle;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
@@ -26,6 +27,10 @@ class OAuthController extends Controller
                 'client_id' => 'required', // Allow string or integer
                 'client_secret' => 'nullable|string',
             ]);
+
+            if ($response = LoginThrottle::enforce($request)) {
+                return $response;
+            }
 
             // Verify the client. A public client (no stored secret) needs none, as in Passport.
             $client = Client::where('id', $request->client_id)->first();
