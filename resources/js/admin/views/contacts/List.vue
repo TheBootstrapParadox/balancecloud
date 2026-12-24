@@ -6,7 +6,7 @@ import Column from 'primevue/column';
 import Button from 'primevue/button';
 import Badge from 'primevue/badge';
 import InputText from 'primevue/inputtext';
-import Dropdown from 'primevue/dropdown';
+import Select from 'primevue/select';
 import api from '@/admin/api.js';
 
 const router = useRouter();
@@ -92,7 +92,7 @@ onMounted(() => {
             <i class="pi pi-search" />
             <InputText v-model="globalFilter" placeholder="Search contacts..." />
           </div>
-          <Dropdown
+          <Select
             v-model="statusFilter"
             :options="statusOptions"
             optionLabel="label"

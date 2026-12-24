@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import Card from 'primevue/card';
 import Badge from 'primevue/badge';
 import Button from 'primevue/button';
-import Dropdown from 'primevue/dropdown';
+import Select from 'primevue/select';
 import Textarea from 'primevue/textarea';
 import Divider from 'primevue/divider';
 import { useToast } from 'primevue/usetoast';
@@ -201,7 +201,7 @@ onMounted(() => {
             <div class="space-y-4">
               <div>
                 <label class="block font-medium mb-2">Status:</label>
-                <Dropdown
+                <Select
                   v-model="contact.status"
                   :options="statusOptions"
                   optionLabel="label"
@@ -212,7 +212,7 @@ onMounted(() => {
 
               <div>
                 <label class="block font-medium mb-2">Priority:</label>
-                <Dropdown
+                <Select
                   v-model="contact.priority"
                   :options="priorityOptions"
                   optionLabel="label"

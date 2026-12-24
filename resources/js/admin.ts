@@ -18,6 +18,8 @@ app.directive('styleclass', StyleClass);
 
 app
   .use(PrimeVue, {
+    // A missing or invalid key shows a notice; production builds require it.
+    license: import.meta.env.VITE_PRIMEUI_LICENSE,
     theme: {
       preset: Aura
     }
