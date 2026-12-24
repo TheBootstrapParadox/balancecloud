@@ -1,0 +1,180 @@
+name: Deploy API
+
+# Started by hand from the Actions tab. Only master can be deployed.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-api-production
+  cancel-in-progress: false
+
+env:
+  DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+  DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+  DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+  DEPLOY_GROUP: ${{ secrets.DEPLOY_GROUP }}
+  DEPLOY_QUEUE_WORKER: ${{ secrets.DEPLOY_QUEUE_WORKER }}
+  DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+  DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+
+jobs:
+  test:
+    name: Test
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: laravel_balance_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      # Throwaway MySQL service that only lives for this job; no password.
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: laravel_balance_test
+      DB_USERNAME: root
+      DB_PASSWORD: ""
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: mbstring, pdo_mysql, intl, bcmath, zip
+          tools: composer:v2
+
+      - name: Set up Node 24.24.0
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.24.0"
+          cache: npm
+
+      - name: Prepare environment file
+        run: cp .env.example .env
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Generate application key
+        run: php artisan key:generate
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Build assets for Vite
+        run: npm run prod
+
+      - name: Run tests
+        run: php artisan test
+
+  deploy:
+    name: Deploy to production
+    needs: test
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    steps:
+      - name: Check required secrets
+        run: |
+          missing=0
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_PATH DEPLOY_GROUP DEPLOY_QUEUE_WORKER DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+            if [ -z "${!name}" ]; then
+              echo "Missing GitHub secret: $name"
+              missing=1
+            fi
+          done
+          exit $missing
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 24.24.0
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.24.0"
+          cache: npm
+
+      - name: Set up SSH
+        run: |
+          set -euo pipefail
+          key_file="$RUNNER_TEMP/deploy_key"
+          known_hosts_file="$RUNNER_TEMP/known_hosts"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$key_file"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$known_hosts_file"
+          chmod 600 "$key_file" "$known_hosts_file"
+          echo "DEPLOY_SSH_OPTS=-i $key_file -o UserKnownHostsFile=$known_hosts_file -o StrictHostKeyChecking=yes -o BatchMode=yes" >> "$GITHUB_ENV"
+
+      - name: Install dependencies and build
+        run: |
+          npm ci
+          npm run prod
+          rm -f public/hot
+
+      - name: Enter maintenance mode
+        run: |
+          ssh $DEPLOY_SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" bash -s -- "$DEPLOY_PATH" "$DEPLOY_USER" "$DEPLOY_GROUP" <<'REMOTE'
+          set -euo pipefail
+          cd "$1"
+          php artisan down
+          sudo chown -R "$2:$3" "$1"
+          REMOTE
+
+      - name: Copy files to server
+        run: |
+          rsync -avr --delete-after \
+            -e "ssh $DEPLOY_SSH_OPTS" \
+            --exclude='node_modules' \
+            --exclude='/vendor' \
+            --exclude='.git' \
+            --exclude='.env*' \
+            --exclude='/public/hot' \
+            --exclude='/storage/logs/*' \
+            --exclude='/storage/framework/cache/*' \
+            --exclude='/storage/framework/sessions/*' \
+            --exclude='/storage/framework/views/*' \
+            --exclude='.vscode' \
+            --exclude='.idea' \
+            --exclude='.cert' \
+            --exclude='*.sh' \
+            --exclude='.gitignore' \
+            ./ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH"
+
+      - name: Run remote commands and bring the site back up
+        run: |
+          ssh $DEPLOY_SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" bash -s -- "$DEPLOY_PATH" "$DEPLOY_GROUP" "$DEPLOY_QUEUE_WORKER" <<'REMOTE'
+          set -euo pipefail
+          cd "$1"
+          composer install --optimize-autoloader --no-dev --no-interaction
+          npm ci --omit=dev
+          php artisan migrate --force
+          php artisan optimize:clear
+          php artisan config:cache
+          php artisan route:cache
+          php artisan view:cache
+          sudo chgrp -R "$2" "$1"
+          sudo chmod -R g+w "$1/storage" "$1/bootstrap/cache"
+          php artisan queue:restart
+          sudo supervisorctl restart "$3:*"
+          php artisan up
+          REMOTE
+
+      - name: Report a failed deploy
+        if: failure()
+        run: |
+          echo "The deploy stopped partway. If the site is still in maintenance mode, run 'php artisan up' on the server."
