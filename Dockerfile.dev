@@ -22,4 +22,5 @@ RUN chmod +x /usr/local/bin/entrypoint.dev.sh
 EXPOSE 8000
 
 ENTRYPOINT ["entrypoint.dev.sh"]
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+# --no-reload keeps the environment docker-compose.yml sets (DB_HOST and the rest).
+CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000", "--no-reload"]
