@@ -27,7 +27,7 @@ const formData = ref({
 const loadUser = async () => {
   try {
     loading.value = true;
-    const { data } = await api.get(`admin/users/${route.params.id}`);
+    const { data } = await api.get(`users/${route.params.id}`);
     user.value = data;
 
     // Populate form data
@@ -86,7 +86,7 @@ const saveUser = async () => {
       return;
     }
 
-    await api.put(`admin/users/${route.params.id}`, formData.value);
+    await api.put(`users/${route.params.id}`, formData.value);
 
     toast.add({
       severity: 'success',

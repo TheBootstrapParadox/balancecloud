@@ -62,4 +62,15 @@ class AccountsController extends Controller
     {
         //
     }
+
+    /**
+     * List the transactions of one account, newest first.
+     *
+     * @param  \App\Models\Account  $account
+     * @return \Illuminate\Support\Collection
+     */
+    public function transactions(Account $account)
+    {
+        return $account->transactions;
+    }
 }

@@ -120,7 +120,7 @@ const doDeleteUser = (user) => {
     acceptClass: 'p-button-danger',
     accept: async () => {
       try {
-        await api.delete(`admin/users/${user.id}`);
+        await api.delete(`users/${user.id}`);
 
         // Remove user from local array
         const index = users.value.findIndex(u => u.id === user.id);

@@ -59,7 +59,7 @@ const getPrioritySeverity = (priority) => {
 const loadContact = async () => {
   try {
     loading.value = true;
-    const { data } = await api.get(`admin/contacts/${route.params.id}`);
+    const { data } = await api.get(`contact-us/${route.params.id}`);
     contact.value = data;
   } catch (error) {
     console.error('Error loading contact request:', error);
@@ -72,7 +72,7 @@ const loadContact = async () => {
 const updateContactStatus = async () => {
   try {
     updating.value = true;
-    await api.patch(`admin/contacts/${contact.value.id}`, {
+    await api.patch(`contact-us/${contact.value.id}`, {
       status: contact.value.status,
       priority: contact.value.priority
     });

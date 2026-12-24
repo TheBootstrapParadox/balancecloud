@@ -46,6 +46,7 @@ Route::prefix('/v1')
         Route::get('me', [MeController::class, 'me']);
 
         Route::resource('accounts', AccountsController::class);
+        Route::get('accounts/{account}/transactions', [AccountsController::class, 'transactions']);
         Route::resource('contact-us', ContactUsController::class);
         Route::resource('transactions', TransactionsController::class);
         Route::resource('transaction-names', TransactionNamesController::class)->only(['show', 'update']);

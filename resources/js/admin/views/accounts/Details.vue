@@ -51,7 +51,7 @@ const getTransactionSeverity = (type) => {
 const loadAccount = async () => {
   try {
     loading.value = true;
-    const { data } = await api.get(`admin/accounts/${route.params.id}`);
+    const { data } = await api.get(`accounts/${route.params.id}`);
     account.value = data;
   } catch (error) {
     console.error('Error loading account:', error);
@@ -64,7 +64,7 @@ const loadAccount = async () => {
 const loadTransactions = async () => {
   try {
     transactionsLoading.value = true;
-    const { data } = await api.get(`admin/accounts/${route.params.id}/transactions`);
+    const { data } = await api.get(`accounts/${route.params.id}/transactions`);
     transactions.value = data;
   } catch (error) {
     console.error('Error loading transactions:', error);

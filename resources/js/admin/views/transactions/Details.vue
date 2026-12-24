@@ -49,7 +49,7 @@ const getStatusSeverity = (status) => {
 const loadTransaction = async () => {
   try {
     loading.value = true;
-    const { data } = await api.get(`admin/transactions/${route.params.id}`);
+    const { data } = await api.get(`transactions/${route.params.id}`);
     transaction.value = data;
   } catch (error) {
     console.error('Error loading transaction:', error);
