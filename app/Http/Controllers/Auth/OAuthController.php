@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
-use Laravel\Passport\Client;
+use App\Models\Passport\Client;
 use Laravel\Passport\Passport;
 
 class OAuthController extends Controller
@@ -29,7 +29,8 @@ class OAuthController extends Controller
 
             // Verify client credentials
             $client = Client::where('id', $request->client_id)->first();
-            if (!$client || !$client->secret || !Hash::check($request->client_secret, $client->secret)) {
+            if (!$client || $client->revoked || !$client->password_client
+                || !$client->secret || !Hash::check($request->client_secret, $client->secret)) {
                 return response()->json([
                     'error' => 'invalid_client',
                     'error_description' => 'Client authentication failed'
@@ -53,6 +54,20 @@ class OAuthController extends Controller
                 $requestedScopes = $request->input('scope', []);
                 if (is_string($requestedScopes)) {
                     $requestedScopes = explode(' ', $requestedScopes);
+                }
+                $requestedScopes = array_values(array_filter($requestedScopes));
+
+                // A scope must exist, and when the client lists its allowed scopes it must be one of them.
+                $knownScopes = collect(Passport::scopes())->pluck('id')->all();
+                $allowedScopes = $client->getAllowedScopes();
+                foreach ($requestedScopes as $scope) {
+                    if (! in_array($scope, $knownScopes, true)
+                        || ($allowedScopes && ! in_array($scope, $allowedScopes, true))) {
+                        return response()->json([
+                            'error' => 'invalid_scope',
+                            'error_description' => 'The requested scope is not allowed for this client.'
+                        ], 400);
+                    }
                 }
 
                 // Create access token with requested scopes
@@ -100,9 +115,11 @@ class OAuthController extends Controller
                 'error_description' => 'The request is missing required parameters'
             ], 400);
         } catch (\Exception $exception) {
+            report($exception);
+
             return response()->json([
                 'error' => 'server_error',
-                'error_description' => 'An unexpected error occurred: ' . $exception->getMessage()
+                'error_description' => 'An unexpected error occurred.'
             ], 500);
         }
     }
