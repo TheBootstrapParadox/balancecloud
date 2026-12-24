@@ -10,6 +10,10 @@ use App\Models\Passport\Token;
 use App\Models\Passport\Client;
 use App\Observers\TokenObserver;
 use App\Guards\CookieTokenGuard;
+use Laravel\Passport\ClientRepository;
+use Laravel\Passport\Guards\TokenGuard;
+use Laravel\Passport\PassportUserProvider;
+use League\OAuth2\Server\ResourceServer;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -31,9 +35,18 @@ class AuthServiceProvider extends ServiceProvider
     {
         // Register custom guard
         Auth::extend('cookie-passport', function ($app, $name, array $config) {
+            $provider = Auth::createUserProvider($config['provider']);
+
             return new CookieTokenGuard(
-                Auth::createUserProvider($config['provider']),
-                $app->make('request')
+                $provider,
+                $app->make('request'),
+                new TokenGuard(
+                    $app->make(ResourceServer::class),
+                    new PassportUserProvider($provider, $config['provider']),
+                    $app->make(ClientRepository::class),
+                    $app->make('encrypter'),
+                    $app->make('request'),
+                ),
             );
         });
 

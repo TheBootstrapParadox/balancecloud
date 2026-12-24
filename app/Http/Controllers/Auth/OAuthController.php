@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
 use Laravel\Passport\Client;
+use Laravel\Passport\Passport;
 
 class OAuthController extends Controller
 {
@@ -107,17 +108,27 @@ class OAuthController extends Controller
     }
 
     /**
-     * Handle token revocation and clear cookies
+     * Sign out: revoke the token that made this request, with its refresh token,
+     * and clear the JWT cookie.
+     *
+     * The token is taken from the Bearer header or the jwt_token cookie, never from
+     * the path. The {token} segment is kept so the existing clients keep working, but
+     * it does not choose which token is revoked.
      */
     public function revokeToken(Request $request, $tokenId)
     {
-        // Get the user's token and revoke it
-        $user = $request->user();
-        if ($user) {
-            $user->tokens()->where('id', $tokenId)->delete();
+        $user = Auth::guard('api')->user();
+        $current = $user?->token();
+
+        if (! $current || ! $current->oauth_access_token_id) {
+            return response()->json(['message' => 'Unauthenticated.'], 401);
         }
 
-        // Clear the JWT token cookie
+        $current->revoke();
+        Passport::refreshToken()->newQuery()
+            ->where('access_token_id', $current->oauth_access_token_id)
+            ->update(['revoked' => true]);
+
         $apiResponse = response()->json(['message' => 'Token revoked successfully']);
         $apiResponse->withCookie(Cookie::forget('jwt_token'));
 

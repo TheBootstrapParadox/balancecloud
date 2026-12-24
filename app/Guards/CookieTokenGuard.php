@@ -6,30 +6,25 @@ use Illuminate\Auth\GuardHelpers;
 use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Contracts\Auth\UserProvider;
 use Illuminate\Http\Request;
-use Laravel\Passport\Passport;
+use Laravel\Passport\Guards\TokenGuard;
 
+/**
+ * Authenticates the "api" guard from a Bearer header or the jwt_token cookie.
+ *
+ * Both places are checked by Passport's own TokenGuard, so a token must carry a
+ * valid signature, be unexpired and not revoked. The cookie holds a plain access
+ * token, so it is passed on as a Bearer header for that check only.
+ */
 class CookieTokenGuard implements Guard
 {
     use GuardHelpers;
 
-    /**
-     * The request instance.
-     *
-     * @var \Illuminate\Http\Request
-     */
-    protected $request;
-
-    /**
-     * Create a new authentication guard.
-     *
-     * @param  \Illuminate\Contracts\Auth\UserProvider  $provider
-     * @param  \Illuminate\Http\Request  $request
-     * @return void
-     */
-    public function __construct(UserProvider $provider, Request $request)
-    {
+    public function __construct(
+        UserProvider $provider,
+        protected Request $request,
+        protected TokenGuard $passport,
+    ) {
         $this->provider = $provider;
-        $this->request = $request;
     }
 
     /**
@@ -43,41 +38,18 @@ class CookieTokenGuard implements Guard
             return $this->user;
         }
 
-        // First try to get token from Authorization header (for mobile app compatibility)
-        $token = $this->getTokenFromHeader();
+        // A Bearer header (mobile app, CLI, web app) takes precedence over the cookie.
+        if (! $this->getTokenFromHeader()) {
+            $cookieToken = $this->getTokenFromCookie();
 
-        // If no header token, try to get from cookie (for web app)
-        if (! $token) {
-            $token = $this->getTokenFromCookie();
+            if (! $cookieToken) {
+                return null;
+            }
+
+            $this->request->headers->set('Authorization', 'Bearer '.$cookieToken);
         }
 
-        if (! $token) {
-            return null;
-        }
-
-        // For JWT tokens, we need to extract the JTI to find the token record
-        $tokenId = $this->getTokenIdFromJwt($token);
-
-        if (! $tokenId) {
-            return null;
-        }
-
-        $tokenModel = Passport::token()->newQuery()->find($tokenId);
-
-        if (! $tokenModel || ! $tokenModel->user) {
-            return null;
-        }
-
-        // Check if token is expired
-        if ($tokenModel->expires_at && $tokenModel->expires_at->isPast()) {
-            return null;
-        }
-
-        // Set the token on the user so that $user->token() works
-        $user = $tokenModel->user;
-        $user->withAccessToken($tokenModel);
-
-        return $this->user = $user;
+        return $this->user = $this->passport->user();
     }
 
     /**
@@ -104,32 +76,6 @@ class CookieTokenGuard implements Guard
     protected function getTokenFromCookie()
     {
         return $this->request->cookie('jwt_token');
-    }
-
-    /**
-     * Extract the JTI (JWT ID) from a JWT token.
-     *
-     * @param  string  $jwt
-     * @return string|null
-     */
-    protected function getTokenIdFromJwt($jwt)
-    {
-        try {
-            // JWT tokens have 3 parts separated by dots
-            $parts = explode('.', $jwt);
-            if (count($parts) !== 3) {
-                return null;
-            }
-
-            // Decode the payload (second part)
-            $payload = base64_decode(str_replace(['-', '_'], ['+', '/'], $parts[1]));
-            $data = json_decode($payload, true);
-
-            // Return the JTI (JWT ID) which is used as the token ID in the database
-            return $data['jti'] ?? null;
-        } catch (\Exception $e) {
-            return null;
-        }
     }
 
     /**
