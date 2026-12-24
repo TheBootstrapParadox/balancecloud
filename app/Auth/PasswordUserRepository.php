@@ -2,7 +2,6 @@
 
 namespace App\Auth;
 
-use Illuminate\Support\Facades\RateLimiter;
 use League\OAuth2\Server\Entities\ClientEntityInterface;
 use League\OAuth2\Server\Entities\UserEntityInterface;
 use Laravel\Passport\Bridge\UserRepository;
@@ -21,16 +20,15 @@ class PasswordUserRepository extends UserRepository
         string $grantType,
         ClientEntityInterface $clientEntity
     ): ?UserEntityInterface {
-        $request = request();
-
-        if (($retry = LoginThrottle::retryAfter($request, $username)) !== null) {
-            throw new TooManyRequestsHttpException($retry, 'Too many sign-in attempts. Try again later.');
+        $attempt = LoginThrottle::start(request(), $username);
+        if ($attempt->refused()) {
+            throw new TooManyRequestsHttpException($attempt->retryAfter(), 'Too many sign-in attempts. Try again later.');
         }
 
         $user = parent::getUserEntityByUserCredentials($username, $password, $grantType, $clientEntity);
 
-        if ($user === null) {
-            LoginThrottle::recordFailure($request, $username);
+        if ($user !== null) {
+            $attempt->succeeded();
         }
 
         return $user;

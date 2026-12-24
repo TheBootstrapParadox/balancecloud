@@ -44,18 +44,19 @@ class OAuthController extends Controller
                            ->orWhere('email', $request->username)
                            ->first();
 
-                if (($retry = LoginThrottle::retryAfter($request, $request->username)) !== null) {
-                    return LoginThrottle::tooManyResponse($retry);
+                $attempt = LoginThrottle::start($request, $request->username);
+                if ($attempt->refused()) {
+                    return LoginThrottle::tooManyResponse($attempt->retryAfter());
                 }
 
                 if (!$user || !Hash::check($request->password, $user->password)) {
-                    LoginThrottle::recordFailure($request, $request->username);
-
                     return response()->json([
                         'error' => 'invalid_credentials',
                         'error_description' => 'The user credentials were incorrect.'
                     ], 401);
                 }
+
+                $attempt->succeeded();
 
                 // Get requested scopes from the request
                 $requestedScopes = $request->input('scope', []);

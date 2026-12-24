@@ -6,6 +6,9 @@ use App\Models\Passport\Client;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use App\Auth\LoginThrottle;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -239,5 +242,69 @@ class LoginRateLimitTest extends TestCase
         }
 
         $this->oauthAttempt('limituser', 'password')->assertOk();
+    }
+
+    private function reservedFrom(string $ip)
+    {
+        $request = Request::create('/auth/login', 'POST', ['username' => 'limituser']);
+        $request->server->set('REMOTE_ADDR', $ip);
+
+        return LoginThrottle::start($request, 'limituser');
+    }
+
+    #[Test]
+    public function attempts_still_in_flight_count_against_the_limit()
+    {
+        // Ten attempts from one IP that have started but not finished (no password result yet).
+        for ($i = 0; $i < 10; $i++) {
+            $this->reservedFrom('198.51.100.1');
+        }
+
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.1'])
+            ->loginAttempt('limituser', 'password')
+            ->assertStatus(429);
+    }
+
+    #[Test]
+    public function in_flight_attempts_from_many_ips_count_against_the_account_limit()
+    {
+        for ($i = 0; $i < 20; $i++) {
+            $this->reservedFrom('198.51.100.'.($i % 10 + 1));
+        }
+
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
+            ->loginAttempt('limituser', 'password')
+            ->assertStatus(429);
+    }
+
+    #[Test]
+    public function refused_attempts_do_not_extend_the_lock()
+    {
+        $account = LoginThrottle::accountKey('limituser');
+        for ($i = 0; $i < 10; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.7'])
+                ->loginAttempt('limituser', 'wrong-password');
+        }
+        for ($i = 0; $i < 5; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.7'])
+                ->loginAttempt('limituser', 'wrong-password')
+                ->assertStatus(429);
+        }
+
+        $this->assertSame(10, RateLimiter::attempts('auth-login-pair|198.51.100.7|'.$account));
+        $this->assertSame(10, RateLimiter::attempts('auth-login-ip|198.51.100.7'));
+        $this->assertSame(10, RateLimiter::attempts('auth-login-account|'.$account));
+    }
+
+    #[Test]
+    public function a_successful_sign_in_gives_back_its_reservation()
+    {
+        $account = LoginThrottle::accountKey('limituser');
+        for ($i = 0; $i < 3; $i++) {
+            $this->loginAttempt('limituser', 'password')->assertOk();
+        }
+
+        $this->assertSame(0, RateLimiter::attempts('auth-login-account|'.$account));
+        $this->assertSame(0, RateLimiter::attempts('auth-login-ip|127.0.0.1'));
     }
 }
