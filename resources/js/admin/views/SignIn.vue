@@ -81,7 +81,6 @@ const doSignIn = async () => {
 
     // The server has set the auth cookies, wait a moment for them to be available
     console.log('Before auth/init - isAuthenticated:', authStore.isAuthenticated);
-    console.log('Cookies after response:', document.cookie);
 
     // Small delay to ensure cookies are set
     await new Promise(resolve => setTimeout(resolve, 100));

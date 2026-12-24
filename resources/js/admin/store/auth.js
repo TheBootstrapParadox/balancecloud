@@ -5,26 +5,18 @@ import { defineStore } from 'pinia';
 const getCookie = (name) => {
   const value = `; ${document.cookie}`;
   const parts = value.split(`; ${name}=`);
-  console.log('getCookie debug:', {
-    name,
-    documentCookie: document.cookie,
-    parts: parts.length,
-    found: parts.length === 2
-  });
   if (parts.length === 2) return parts.pop().split(';').shift();
 };
 
 // Helper function to check if JWT cookie exists and is valid
 const getJwtFromCookie = () => {
   const jwtCookie = getCookie('jwt_token');
-  console.log('getJwtFromCookie:', { jwtCookie: jwtCookie ? 'exists' : 'missing' });
 
   if (!jwtCookie) return null;
 
   try {
     const decoded = decodeJwt(jwtCookie);
     const now = Math.floor(Date.now() / 1000);
-    console.log('JWT decoded:', { exp: decoded.exp, now, isValid: decoded.exp && decoded.exp > now });
 
     // Check if token is not expired
     if (decoded.exp && decoded.exp > now) {
@@ -34,7 +26,7 @@ const getJwtFromCookie = () => {
       };
     }
   } catch (error) {
-    console.warn('Invalid JWT in cookie:', error);
+    console.warn('Stored sign-in session could not be read.');
   }
 
   return null;
@@ -49,12 +41,6 @@ export const useAuthStore = defineStore('auth', {
     isAuthenticated: (state) => {
       // Check if we have a valid JWT token in cookie
       const cookieToken = getJwtFromCookie();
-      console.log('isAuthenticated check:', {
-        hasCookieToken: !!cookieToken,
-        stateUser: !!state.user,
-        stateToken: !!state.token,
-        cookies: document.cookie
-      });
 
       if (cookieToken) return true;
 
@@ -68,11 +54,6 @@ export const useAuthStore = defineStore('auth', {
     init() {
       const user = localStorage.getItem('user');
       const cookieToken = getJwtFromCookie();
-      console.log('Auth init:', {
-        hasStoredUser: !!user,
-        hasCookieToken: !!cookieToken,
-        allCookies: document.cookie
-      });
 
       if (user) this.setUser(JSON.parse(user));
       if (cookieToken) this.setToken(cookieToken);
