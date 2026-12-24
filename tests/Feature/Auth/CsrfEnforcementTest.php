@@ -132,4 +132,14 @@ class CsrfEnforcementTest extends TestCase
             ->assertOk()
             ->assertSee('name="csrf-token"', false);
     }
+
+    /** A web page can post these across sites without asking first, so sign-in refuses them. */
+    #[\PHPUnit\Framework\Attributes\Test]
+    public function login_refuses_the_content_types_a_cross_site_form_can_send()
+    {
+        foreach (['application/x-www-form-urlencoded', 'multipart/form-data; boundary=x', 'text/plain', 'text/plain; a=/json'] as $type) {
+            $this->call('POST', '/auth/login', [], [], [], ['CONTENT_TYPE' => $type, 'HTTP_ACCEPT' => 'application/json'], '{}')
+                ->assertStatus(415);
+        }
+    }
 }

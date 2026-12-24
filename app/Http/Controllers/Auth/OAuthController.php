@@ -19,6 +19,16 @@ class OAuthController extends Controller
      */
     public function token(Request $request)
     {
+        // This route has no forgery token (BAL-48). A cross-site page cannot send JSON without
+        // a CORS preflight, so anything a plain form could post is refused (login CSRF).
+        $mediaType = strtolower(trim(explode(';', (string) $request->header('Content-Type'))[0]));
+        if ($mediaType !== 'application/json') {
+            return response()->json([
+                'error' => 'unsupported_media_type',
+                'error_description' => 'Send the sign-in request as application/json.',
+            ], 415);
+        }
+
         try {
             $request->validate([
                 'username' => 'required|string',
