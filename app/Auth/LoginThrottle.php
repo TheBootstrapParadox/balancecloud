@@ -35,30 +35,29 @@ final class LoginThrottle
     {
         $limits = self::limits($request, $username);
 
-        // Turn away what is already over a limit without taking a lock, so a flood stays cheap.
-        foreach ($limits as $key => $max) {
-            if (RateLimiter::tooManyAttempts($key, $max)) {
-                return new self([], RateLimiter::availableIn($key));
-            }
-        }
-
         $reserved = [];
         foreach ($limits as $key => $max) {
             try {
-                $count = self::locked($key, fn () => RateLimiter::hit($key, self::WINDOW_SECONDS));
+                // Check and count under one lock: the check can itself reset an expired counter.
+                $retry = self::locked($key, function () use ($key, $max) {
+                    if (RateLimiter::tooManyAttempts($key, $max)) {
+                        return RateLimiter::availableIn($key);
+                    }
+                    RateLimiter::hit($key, self::WINDOW_SECONDS);
+
+                    return null;
+                });
             } catch (LockTimeoutException) {
                 // Fail closed: if the counter cannot be changed safely, refuse for a moment.
-                self::giveBack($reserved);
-
-                return new self([], 1);
+                $retry = 1;
             }
 
+            if ($retry !== null) {
+                self::giveBack($reserved);
+
+                return new self([], $retry);
+            }
             $reserved[] = $key;
-            if ($count > $max) {
-                self::giveBack($reserved);
-
-                return new self([], RateLimiter::availableIn($key));
-            }
         }
 
         return new self($reserved, null);
