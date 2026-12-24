@@ -52,6 +52,10 @@ request.interceptors.response.use(
       console.error(error);
       throw error;
     }
+    // Sign-out reads the status itself, so it keeps the response and skips the generic 401 redirect.
+    if (error.config?.skipAuthRedirect) {
+      throw error;
+    }
     if (error.message.startsWith('timeout')) {
       showErrorToast(
         'Network Error',
@@ -113,7 +117,8 @@ const api = {
 
   // Revokes the token in the cookie. No token goes in the URL (BAL-44).
   removeToken: () => request.delete(
-    `${window.location.protocol}//${window.location.host}/auth/tokens`
+    `${window.location.protocol}//${window.location.host}/auth/tokens`,
+    { skipAuthRedirect: true }
   )
 };
 

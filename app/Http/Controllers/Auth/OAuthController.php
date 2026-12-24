@@ -156,7 +156,9 @@ class OAuthController extends Controller
         $current = $user?->token();
 
         if (! $current || ! $current->oauth_access_token_id) {
-            return response()->json(['message' => 'Unauthenticated.'], 401);
+            // The cookie's token is already invalid. Expire the cookie anyway so the browser stops sending it.
+            return response()->json(['message' => 'Unauthenticated.'], 401)
+                ->withCookie(Cookie::forget('jwt_token'));
         }
 
         $current->revoke();
