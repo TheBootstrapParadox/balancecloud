@@ -109,6 +109,7 @@ jobs:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
           PRIMEUI_LICENSE_KEY: ${{ secrets.PRIMEUI_LICENSE_KEY }}
+          DASHBOARD_CLIENT_ID: ${{ vars.DASHBOARD_CLIENT_ID }}
         run: |
           missing=0
           for name in DEPLOY_HOST DEPLOY_USER DEPLOY_PATH DEPLOY_GROUP DEPLOY_QUEUE_WORKER DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS PRIMEUI_LICENSE_KEY; do
@@ -117,6 +118,11 @@ jobs:
               missing=1
             fi
           done
+          # Not a secret: the admin page sends it from the browser.
+          if [[ ! "$DASHBOARD_CLIENT_ID" =~ ^[0-9]+$ ]]; then
+            echo "Set the GitHub variable DASHBOARD_CLIENT_ID to the id of the Dashboard Client."
+            missing=1
+          fi
           exit $missing
 
       - name: Checkout
@@ -133,6 +139,7 @@ jobs:
       - name: Install dependencies and build
         env:
           VITE_PRIMEUI_LICENSE: ${{ secrets.PRIMEUI_LICENSE_KEY }}
+          VITE_DASHBOARD_CLIENT: ${{ vars.DASHBOARD_CLIENT_ID }}
         run: |
           npm ci
           npm run prod
