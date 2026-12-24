@@ -32,8 +32,11 @@ trait HasUuid
     {
         return false;
     }
-    // public function getKeyType(): string
-    // {
-    //     return 'string';
-    // }
+
+    // Keys are UUID strings. An integer key type makes Eloquent read them with
+    // whereIntegerInRaw, which casts them to numbers before the query runs.
+    public function getKeyType(): string
+    {
+        return 'string';
+    }
 }
