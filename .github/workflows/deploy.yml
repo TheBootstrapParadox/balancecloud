@@ -77,11 +77,19 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
 
+      # The build refuses to run without a key. Nothing from this job is deployed,
+      # so a placeholder is enough.
       - name: Build assets for Vite
+        env:
+          VITE_PRIMEUI_LICENSE: ci-placeholder
         run: npm run prod
 
+      # Throwaway token signing keys for this job only.
+      - name: Generate Passport keys
+        run: php artisan passport:keys
+
       - name: Run tests
-        run: php artisan test
+        run: vendor/bin/phpunit
 
   deploy:
     name: Deploy to production
@@ -100,9 +108,10 @@ jobs:
           DEPLOY_QUEUE_WORKER: ${{ secrets.DEPLOY_QUEUE_WORKER }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          PRIMEUI_LICENSE_KEY: ${{ secrets.PRIMEUI_LICENSE_KEY }}
         run: |
           missing=0
-          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_PATH DEPLOY_GROUP DEPLOY_QUEUE_WORKER DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_PATH DEPLOY_GROUP DEPLOY_QUEUE_WORKER DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS PRIMEUI_LICENSE_KEY; do
             if [ -z "${!name}" ]; then
               echo "Missing GitHub secret: $name"
               missing=1
@@ -122,6 +131,8 @@ jobs:
           cache: npm
 
       - name: Install dependencies and build
+        env:
+          VITE_PRIMEUI_LICENSE: ${{ secrets.PRIMEUI_LICENSE_KEY }}
         run: |
           npm ci
           npm run prod
@@ -210,6 +221,8 @@ jobs:
           php artisan view:cache
           sudo chgrp -R "$2" "$1"
           sudo chmod -R g+w "$1/storage" "$1/bootstrap/cache"
+          # Passport refuses group-writable-only modes such as 620.
+          sudo find "$1/storage" -maxdepth 1 -name 'oauth-*.key' -exec chmod 660 {} +
           php artisan queue:restart
           sudo supervisorctl restart "$3:*"
           php artisan up
