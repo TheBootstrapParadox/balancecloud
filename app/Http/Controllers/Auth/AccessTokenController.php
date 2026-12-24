@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Auth\LoginThrottle;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Laravel\Passport\Exceptions\OAuthServerException;
 use Laravel\Passport\Http\Controllers\AccessTokenController as PassportAccessTokenController;
@@ -18,11 +17,6 @@ class AccessTokenController extends PassportAccessTokenController
 {
     public function issueToken(ServerRequestInterface $psrRequest, ResponseInterface $psrResponse): Response
     {
-        // BAL-41: password sign-in on /oauth/token shares the /auth/login limit. Refresh and other grants are not limited.
-        if (request()->input('grant_type') === 'password' && $response = LoginThrottle::enforce(request())) {
-            return $response;
-        }
-
         try {
             return parent::issueToken($psrRequest, $psrResponse);
         } catch (OAuthServerException $exception) {

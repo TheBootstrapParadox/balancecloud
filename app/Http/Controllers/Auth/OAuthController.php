@@ -28,10 +28,6 @@ class OAuthController extends Controller
                 'client_secret' => 'nullable|string',
             ]);
 
-            if ($response = LoginThrottle::enforce($request)) {
-                return $response;
-            }
-
             // Verify the client. A public client (no stored secret) needs none, as in Passport.
             $client = Client::where('id', $request->client_id)->first();
             if (!$client || $client->revoked || !$client->password_client || $client->personal_access_client
@@ -48,7 +44,13 @@ class OAuthController extends Controller
                            ->orWhere('email', $request->username)
                            ->first();
 
+                if (($retry = LoginThrottle::retryAfter($request, $request->username)) !== null) {
+                    return LoginThrottle::tooManyResponse($retry);
+                }
+
                 if (!$user || !Hash::check($request->password, $user->password)) {
+                    LoginThrottle::recordFailure($request, $request->username);
+
                     return response()->json([
                         'error' => 'invalid_credentials',
                         'error_description' => 'The user credentials were incorrect.'

@@ -48,6 +48,7 @@ class AppServiceProvider extends ServiceProvider
     public function register()
     {
         $this->app->bind(PassportAccessTokenController::class, AccessTokenController::class);
+        $this->app->bind(\Laravel\Passport\Bridge\UserRepository::class, \App\Auth\PasswordUserRepository::class);
         $this->app->singleton(AccountsService::class, AccountsService::class);
         $this->app->singleton(BalanceService::class, BalanceService::class);
         // $this->app->singleton(RecurringTransactionsService::class, RecurringTransactionsService::class);

@@ -6,6 +6,7 @@ use App\Models\Passport\Client;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -152,5 +153,91 @@ class LoginRateLimitTest extends TestCase
         ]);
 
         $this->assertNotSame(429, $response->getStatusCode());
+    }
+
+    private function rawOAuth(string $contentType, array $fields)
+    {
+        $server = ['CONTENT_TYPE' => $contentType, 'HTTP_ACCEPT' => 'application/json'];
+
+        if (str_contains($contentType, 'form-urlencoded')) {
+            return $this->call('POST', '/oauth/token', $fields, [], [], $server, '');
+        }
+
+        return $this->call('POST', '/oauth/token', [], [], [], $server, json_encode($fields));
+    }
+
+    /** Body types and whether the token endpoint reads the password from them (400 when it does not). */
+    public static function bodyTypes(): array
+    {
+        return [
+            'json' => ['application/json', 401],
+            'json with charset' => ['application/json; charset=utf-8', 401],
+            'x-json' => ['application/x-json', 401],
+            'form' => ['application/x-www-form-urlencoded', 401],
+            'vendor json' => ['application/vnd.api+json', 401],
+            'plain text' => ['text/plain', 400],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('bodyTypes')]
+    public function password_attempts_are_counted_whatever_the_body_type(string $contentType, int $refusedAs)
+    {
+        for ($i = 0; $i < 10; $i++) {
+            $this->rawOAuth($contentType, [
+                'grant_type' => 'password', 'username' => 'limituser', 'password' => 'wrong-password',
+                'client_id' => $this->web->id, 'scope' => 'me',
+            ])->assertStatus($refusedAs);
+        }
+
+        if ($refusedAs === 401) {
+            // The password was checked each time, so each failure counts.
+            $this->oauthAttempt('limituser', 'password')->assertStatus(429);
+        } else {
+            // The password was never read, so nothing was checked or counted.
+            $this->oauthAttempt('limituser', 'password')->assertOk();
+        }
+    }
+
+    #[Test]
+    public function the_counted_account_is_the_one_whose_password_is_checked()
+    {
+        // The query string names another account; the grant checks the body's username.
+        for ($i = 0; $i < 10; $i++) {
+            $this->postJson('/oauth/token?username=nobody-here', [
+                'grant_type' => 'password', 'username' => 'limituser', 'password' => 'wrong-password',
+                'client_id' => $this->web->id, 'scope' => 'me',
+            ])->assertStatus(401);
+        }
+
+        $this->postJson('/oauth/token?username=nobody-here', [
+            'grant_type' => 'password', 'username' => 'limituser', 'password' => 'password',
+            'client_id' => $this->web->id, 'scope' => 'me',
+        ])->assertStatus(429);
+    }
+
+    #[Test]
+    public function successful_sign_ins_are_not_counted()
+    {
+        for ($i = 0; $i < 25; $i++) {
+            $this->oauthAttempt('limituser', 'password')->assertOk();
+        }
+
+        $this->loginAttempt('limituser', 'password')->assertOk();
+    }
+
+    #[Test]
+    public function a_request_with_a_bad_client_is_not_counted()
+    {
+        $confidential = Client::factory()->password()->create(['secret' => 'confidential-secret-for-test']);
+
+        for ($i = 0; $i < 15; $i++) {
+            $this->postJson('/oauth/token', [
+                'grant_type' => 'password', 'username' => 'limituser', 'password' => 'password',
+                'client_id' => $confidential->id, 'client_secret' => 'wrong-secret', 'scope' => 'me',
+            ])->assertStatus(400);
+        }
+
+        $this->oauthAttempt('limituser', 'password')->assertOk();
     }
 }

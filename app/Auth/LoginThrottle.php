@@ -9,47 +9,60 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
 /**
- * BAL-41: limits password sign-in attempts. /auth/login and the password grant of
- * /oauth/token share these counters, so one route cannot be used to bypass the other.
+ * BAL-41: limits failed password sign-ins. /auth/login and the password grant of /oauth/token
+ * share these counters. Only failures count, and only after the client has been verified.
  */
 class LoginThrottle
 {
     private const WINDOW_SECONDS = 60;
 
     /**
-     * Returns a 429 response when a limit is reached. Otherwise counts the attempt and returns null.
-     * Every password attempt is counted, whether or not the password is right.
+     * Seconds until the sign-in may be tried again, or null when no limit is reached.
+     * Does not count anything. A locked account is refused even with the right password.
      */
-    public static function enforce(Request $request): ?JsonResponse
+    public static function retryAfter(Request $request, mixed $username): ?int
     {
-        $ip = (string) $request->ip();
-        $account = self::accountKey($request->input('username'));
-
-        $limits = [
-            'auth-login-ip|'.$ip => 60,                      // one IP, any account
-            'auth-login-pair|'.$ip.'|'.$account => 10,       // one IP, one account
-            'auth-login-account|'.$account => 20,            // one account, any IP
-        ];
-
-        foreach ($limits as $key => $max) {
+        foreach (self::limits($request, $username) as $key => $max) {
             if (RateLimiter::tooManyAttempts($key, $max)) {
-                return response()->json([
-                    'error' => 'too_many_attempts',
-                    'error_description' => 'Too many sign-in attempts. Try again later.',
-                ], 429)->header('Retry-After', (string) RateLimiter::availableIn($key));
+                return RateLimiter::availableIn($key);
             }
-        }
-
-        foreach (array_keys($limits) as $key) {
-            RateLimiter::hit($key, self::WINDOW_SECONDS);
         }
 
         return null;
     }
 
+    /** Counts one failed password check against every limit. */
+    public static function recordFailure(Request $request, mixed $username): void
+    {
+        foreach (array_keys(self::limits($request, $username)) as $key) {
+            RateLimiter::hit($key, self::WINDOW_SECONDS);
+        }
+    }
+
+    public static function tooManyResponse(int $retryAfter): JsonResponse
+    {
+        return response()->json([
+            'error' => 'too_many_attempts',
+            'error_description' => 'Too many sign-in attempts. Try again later.',
+        ], 429)->header('Retry-After', (string) $retryAfter);
+    }
+
+    /** @return array<string, int> counter key => maximum failures per window */
+    private static function limits(Request $request, mixed $username): array
+    {
+        $ip = (string) $request->ip();
+        $account = self::accountKey($username);
+
+        return [
+            'auth-login-ip|'.$ip => 60,                 // one IP, any account
+            'auth-login-pair|'.$ip.'|'.$account => 10,  // one IP, one account
+            'auth-login-account|'.$account => 20,       // one account, any IP
+        ];
+    }
+
     /**
-     * Keys on the account the sign-in resolves to, so spellings, e-mail and username share
-     * one bucket. An unknown name gets a normalised key, which is the same for every spelling.
+     * The account the name resolves to, so case, accents, e-mail and username share one
+     * counter. An unknown name gets a normalised key, the same for every spelling.
      */
     public static function accountKey(mixed $username): string
     {
