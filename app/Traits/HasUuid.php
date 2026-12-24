@@ -13,8 +13,11 @@ trait HasUuid
     {
         parent::boot();
         static::creating(function ($instance) {
-            $uuid = Str::uuid();
-            $instance->id = $uuid->toString();
+            // Keep a valid UUID the caller set, such as the id a client made offline (BAL-52).
+            // Anything else is replaced with a new one.
+            if (!Str::isUuid((string) $instance->id)) {
+                $instance->id = Str::uuid()->toString();
+            }
         });
 
         static::saving(function ($instance) {

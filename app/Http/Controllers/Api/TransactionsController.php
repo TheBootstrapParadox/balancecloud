@@ -20,12 +20,14 @@ class TransactionsController extends Controller
         $this->service = $transactions_service;
     }
 
-    private function isAccountOwner($user_id, $account_id)
+    // A record the user does not own answers exactly like a missing one (BAL-52).
+    private function ownedTransactionOr404(Request $request, Transaction $transaction): void
     {
-        try {
-            return Account::where('id', $account_id)->first()->owner_id === $user_id;
-        } catch (Exception $e) {
-            throw new AccountNotFoundException($account_id, true);
+        $owns = Account::where('id', $transaction->account_id)
+            ->where('owner_id', $request->user()->id)
+            ->exists();
+        if (!$owns) {
+            abort(404, 'Transaction not found.');
         }
     }
 
@@ -54,13 +56,13 @@ class TransactionsController extends Controller
      */
     public function store(Request $request)
     {
-        $account_id = $request->account_id;
-        if (!$this->isAccountOwner($request->user()->id, $account_id)) {
-            abort(403, 'User does not have access to this transaction.');
-        }
+        [$transaction, $created] = $this->service->storeForUser(
+            (string) $request->user()->id,
+            (string) $request->input('account_id'),
+            $request->input()
+        );
 
-        return app('App\Http\Controllers\Api\AccountTransactionsController')
-            ->store($request, $account_id, new Transaction($request->input()), $this->service);
+        return response()->json($transaction, $created ? 201 : 200);
     }
 
     /**
@@ -71,9 +73,7 @@ class TransactionsController extends Controller
      */
     public function show(Request $request, Transaction $transaction)
     {
-        if (!$this->isAccountOwner($request->user()->id, $transaction->account_id)) {
-            abort(403, 'User does not have access to this transaction.');
-        }
+        $this->ownedTransactionOr404($request, $transaction);
 
         return $this->service->fetchTransactionForUser($request, $request->user()->id, $transaction->id);
     }
@@ -87,9 +87,7 @@ class TransactionsController extends Controller
      */
     public function update(Request $request, Transaction $transaction)
     {
-        if (!$this->isAccountOwner($request->user()->id, $transaction->account_id)) {
-            abort(403, 'User does not have access to this transaction.');
-        }
+        $this->ownedTransactionOr404($request, $transaction);
 
         return app('App\Http\Controllers\Api\AccountTransactionsController')
             ->update($request, $transaction->account_id, $transaction);
@@ -103,9 +101,7 @@ class TransactionsController extends Controller
      */
     public function destroy(Request $request, Transaction $transaction)
     {
-        if (!$this->isAccountOwner($request->user()->id, $transaction->account_id)) {
-            abort(403, 'User does not have access to this transaction.');
-        }
+        $this->ownedTransactionOr404($request, $transaction);
 
         $result = $this->service->deleteTransaction($transaction);
         if ($result) {

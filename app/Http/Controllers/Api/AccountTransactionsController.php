@@ -8,6 +8,7 @@ use App\Models\Transaction;
 use App\Models\TransactionNote;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 
 use TransactionsService;
 
@@ -45,18 +46,15 @@ class AccountTransactionsController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request, string $account_id, Transaction $transaction)
+    public function store(Request $request, string $account_id)
     {
-        $account = Account::where('owner_id', $request->user()->id)->findOrFail($account_id);
-        if (!$transaction) {
-            $transaction = new Transaction($request->input());
-        }
-        if ($request->notes) {
-            $notes = new TransactionNote($request->notes);
-        } else {
-            $notes = new TransactionNote;
-        }
-        return $this->transactionsService->addTransaction($transaction, $notes);
+        [$transaction, $created] = $this->transactionsService->storeForUser(
+            (string) $request->user()->id,
+            $account_id,
+            $request->input()
+        );
+
+        return response()->json($transaction, $created ? 201 : 200);
     }
 
     /**
@@ -85,12 +83,24 @@ class AccountTransactionsController extends Controller
      */
     public function update(Request $request, string $account_id, Transaction $transaction)
     {
-        if (Account::where('id', $transaction->account_id)->first()->owner_id == $request->user()->id) {
-            return $this->transactionsService->updateTransaction($transaction, $request->input(), $request->notes);
-        } else {
-            abort(403, 'User does not have access to this transaction.');
+        $user_id = (string) $request->user()->id;
+        // A record the user does not own answers like a missing one (BAL-52).
+        $account = Account::where('owner_id', $user_id)->whereKey($transaction->account_id)->first();
+        if (!$account) {
+            abort(404, 'Transaction not found.');
         }
 
+        $input = Arr::only($request->input(), array_merge(TransactionsService::CLIENT_FIELDS, ['notes']));
+        if (array_key_exists('account_id', $input) && (string) $input['account_id'] !== $account->id) {
+            // A move is allowed only into another account of the same user.
+            $owns_target = Account::where('owner_id', $user_id)->whereKey($input['account_id'])->exists();
+            if (!$owns_target) {
+                abort(404, 'Account not found.');
+            }
+        }
+        $input['id'] = $transaction->id;
+
+        return $this->transactionsService->updateTransaction($transaction, $input);
     }
 
     /**
