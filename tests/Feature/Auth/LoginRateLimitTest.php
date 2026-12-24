@@ -307,4 +307,42 @@ class LoginRateLimitTest extends TestCase
         $this->assertSame(0, RateLimiter::attempts('auth-login-account|'.$account));
         $this->assertSame(0, RateLimiter::attempts('auth-login-ip|127.0.0.1'));
     }
+
+    private function throttleRequest(): Request
+    {
+        return Request::create('/auth/login', 'POST', server: ['REMOTE_ADDR' => '203.0.113.7']);
+    }
+
+    #[Test]
+    public function a_busy_counter_lock_refuses_the_attempt_and_keeps_no_places()
+    {
+        $account = LoginThrottle::accountKey('limituser');
+        $lock = \Illuminate\Support\Facades\Cache::lock('lock:auth-login-account|'.$account, 30);
+        $this->assertTrue($lock->get());
+
+        try {
+            $attempt = LoginThrottle::start($this->throttleRequest(), 'limituser');
+        } finally {
+            $lock->release();
+        }
+
+        $this->assertTrue($attempt->refused());
+        $this->assertSame(0, (int) RateLimiter::attempts('auth-login-ip|203.0.113.7'));
+    }
+
+    #[Test]
+    public function a_busy_counter_lock_after_a_right_password_does_not_fail_the_sign_in()
+    {
+        $attempt = LoginThrottle::start($this->throttleRequest(), 'limituser');
+        $lock = \Illuminate\Support\Facades\Cache::lock('lock:auth-login-ip|203.0.113.7', 30);
+        $this->assertTrue($lock->get());
+
+        try {
+            $attempt->succeeded();
+        } finally {
+            $lock->release();
+        }
+
+        $this->assertSame(1, (int) RateLimiter::attempts('auth-login-ip|203.0.113.7'));
+    }
 }

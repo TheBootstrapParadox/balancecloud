@@ -3,7 +3,7 @@
 namespace App\Auth;
 
 use App\Models\User;
-use Illuminate\Cache\RateLimiting\LockTimeoutException;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -16,14 +16,14 @@ use Illuminate\Support\Str;
  * successful sign-in gives back its place, so only failures stay counted. /auth/login and the
  * password grant of /oauth/token share these counters.
  *
- * The counters are changed under a cache lock. The file store increments without a lock, so
- * the lock is what keeps concurrent attempts from losing counts on that store.
+ * Each counter is changed under its own cache lock. The file store increments without a lock,
+ * so the lock is what keeps concurrent attempts from losing counts on that store.
  */
 final class LoginThrottle
 {
     private const WINDOW_SECONDS = 60;
 
-    private const LOCK_NAME = 'auth-login-counters';
+    private const LOCK_WAIT_SECONDS = 1;
 
     /** @param list<string> $reserved counter keys this attempt holds a place in */
     private function __construct(private readonly array $reserved, private readonly ?int $retryAfter)
@@ -35,24 +35,33 @@ final class LoginThrottle
     {
         $limits = self::limits($request, $username);
 
-        try {
-            return Cache::lock(self::LOCK_NAME, 5)->block(3, function () use ($limits) {
-                $reserved = [];
-                foreach ($limits as $key => $max) {
-                    $reserved[] = $key;
-                    if (RateLimiter::hit($key, self::WINDOW_SECONDS) > $max) {
-                        self::giveBack($reserved);
-
-                        return new self([], RateLimiter::availableIn($key));
-                    }
-                }
-
-                return new self(array_keys($limits), null);
-            });
-        } catch (LockTimeoutException) {
-            // Fail closed: if the counters cannot be read safely, refuse for a moment.
-            return new self([], 1);
+        // Turn away what is already over a limit without taking a lock, so a flood stays cheap.
+        foreach ($limits as $key => $max) {
+            if (RateLimiter::tooManyAttempts($key, $max)) {
+                return new self([], RateLimiter::availableIn($key));
+            }
         }
+
+        $reserved = [];
+        foreach ($limits as $key => $max) {
+            try {
+                $count = self::locked($key, fn () => RateLimiter::hit($key, self::WINDOW_SECONDS));
+            } catch (LockTimeoutException) {
+                // Fail closed: if the counter cannot be changed safely, refuse for a moment.
+                self::giveBack($reserved);
+
+                return new self([], 1);
+            }
+
+            $reserved[] = $key;
+            if ($count > $max) {
+                self::giveBack($reserved);
+
+                return new self([], RateLimiter::availableIn($key));
+            }
+        }
+
+        return new self($reserved, null);
     }
 
     public function refused(): bool
@@ -68,15 +77,7 @@ final class LoginThrottle
     /** The password was right: give back this attempt's place, so only failures count. */
     public function succeeded(): void
     {
-        if ($this->reserved === []) {
-            return;
-        }
-
-        try {
-            Cache::lock(self::LOCK_NAME, 5)->block(3, fn () => self::giveBack($this->reserved));
-        } catch (LockTimeoutException) {
-            // Keep the place: the attempt then counts as a failure, which is the safe side.
-        }
+        self::giveBack($this->reserved);
     }
 
     public static function tooManyResponse(int $retryAfter): JsonResponse
@@ -87,15 +88,27 @@ final class LoginThrottle
         ], 429)->header('Retry-After', (string) $retryAfter);
     }
 
-    /** Must run under the lock. Never takes the lock itself. */
+    /** A place that cannot be given back stays counted, which is the safe side. */
     private static function giveBack(array $keys): void
     {
         foreach ($keys as $key) {
-            // Laravel stores a limiter's count under the cleaned key. Only decrement a live count.
-            if (RateLimiter::attempts($key) > 0) {
-                Cache::decrement(RateLimiter::cleanRateLimiterKey($key));
+            try {
+                self::locked($key, function () use ($key) {
+                    // Laravel stores a limiter's count under the cleaned key. Only decrement a live count.
+                    if (RateLimiter::attempts($key) > 0) {
+                        Cache::decrement(RateLimiter::cleanRateLimiterKey($key));
+                    }
+                });
+            } catch (LockTimeoutException) {
+                continue;
             }
         }
+    }
+
+    /** One lock per counter, held only for that change, so one account never waits on another. */
+    private static function locked(string $key, \Closure $change): mixed
+    {
+        return Cache::lock('lock:'.$key, 5)->block(self::LOCK_WAIT_SECONDS, $change);
     }
 
     /** @return array<string, int> counter key => maximum failures per window */
