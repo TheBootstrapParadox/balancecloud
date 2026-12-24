@@ -260,6 +260,33 @@ class TokenValidationTest extends TestCase
     }
 
     #[Test]
+    public function signing_out_with_a_cookie_needs_no_token_in_the_url()
+    {
+        [, $cookie] = $this->issueToken();
+
+        $this->fresh();
+        $this->withCredentials()
+            ->withUnencryptedCookies(['jwt_token' => $cookie])
+            ->deleteJson('/auth/tokens')
+            ->assertOk();
+
+        $this->meWithCookie($cookie)->assertUnauthorized();
+    }
+
+    #[Test]
+    public function signing_out_with_a_bearer_needs_no_token_in_the_url()
+    {
+        [$token] = $this->issueToken();
+
+        $this->fresh();
+        $this->withHeaders(['Authorization' => 'Bearer '.$token])
+            ->deleteJson('/auth/tokens')
+            ->assertOk();
+
+        $this->meWithBearer($token)->assertUnauthorized();
+    }
+
+    #[Test]
     public function an_unauthenticated_sign_out_revokes_nothing_and_is_refused()
     {
         [$token] = $this->issueToken();

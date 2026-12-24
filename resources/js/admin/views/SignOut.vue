@@ -14,19 +14,9 @@ const isLoading = ref(true);
 
 const revokeToken = async () => {
   try {
-    const token = authStore.currentToken;
-
-    // Clear auth state first
-    authStore.setToken(null);
-    authStore.setUser(null);
-
-    // Clear JWT cookie
-    document.cookie = 'jwt_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Strict';
-
-    // Try to revoke token on server if we have one
-    if (token?.accessToken) {
-      await api.removeToken(token.accessToken);
-    }
+    // Clear the local session first. The server revokes the cookie's token and clears the cookie.
+    authStore.clearSession();
+    await api.removeToken();
 
     toast.add({
       severity: 'success',

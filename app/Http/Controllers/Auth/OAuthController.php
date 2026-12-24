@@ -101,7 +101,7 @@ class OAuthController extends Controller
                     '/',
                     null,
                     request()->isSecure(),
-                    false,
+                    true,
                     false,
                     'Strict',
                 ));
@@ -150,7 +150,7 @@ class OAuthController extends Controller
      * the path. The {token} segment is kept so the existing clients keep working, but
      * it does not choose which token is revoked.
      */
-    public function revokeToken(Request $request, $tokenId)
+    public function revokeToken(Request $request, $tokenId = null)
     {
         $user = Auth::guard('api')->user();
         $current = $user?->token();

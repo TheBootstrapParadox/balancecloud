@@ -16,7 +16,6 @@ const authStore = useAuthStore();
 // Use computed properties for reactive authentication state
 const isAuthenticated = computed(() => authStore.isAuthenticated);
 const currentUser = computed(() => authStore.currentUser);
-const currentToken = computed(() => authStore.currentToken);
 
 const activeTab = ref(isAuthenticated.value ? route.path : 'signin');
 const menu = ref();
@@ -86,37 +85,12 @@ const toggleUserMenu = (event) => {
   menu.value.toggle(event);
 };
 
-// Method to check if user is still authenticated
+// Method to check if user is still authenticated. The session end time is known to the
+// store; an expired or revoked cookie is rejected by the server with a 401.
 const checkAuthenticationStatus = () => {
-  const token = authStore.currentToken;
-  const user = authStore.currentUser;
-
-  // If we have no token or user, we're not authenticated
-  if (!token || !user) {
-    console.debug('No token or user found, clearing auth state');
-    authStore.setToken(null);
-    authStore.setUser(null);
-    return false;
-  }
-
-  // Check if token is expired (basic check)
-  try {
-    if (token.accessToken) {
-      const payload = JSON.parse(atob(token.accessToken.split('.')[1]));
-      const currentTime = Date.now() / 1000;
-
-      if (payload.exp && payload.exp < currentTime) {
-        console.debug('Token is expired, clearing auth state');
-        authStore.setToken(null);
-        authStore.setUser(null);
-        return false;
-      }
-    }
-  } catch (error) {
-    console.error('Error checking token expiration:', error);
-    // If we can't parse the token, assume it's invalid
-    authStore.setToken(null);
-    authStore.setUser(null);
+  if (!authStore.isAuthenticated) {
+    console.debug('No active session, clearing auth state');
+    authStore.clearSession();
     return false;
   }
 
@@ -136,13 +110,6 @@ watch(() => authStore.isAuthenticated, (isAuth) => {
     console.debug('User is not authenticated, redirecting to signin');
     router.push('/signin');
   }
-}, {
-  immediate: true
-});
-
-// Watch for token changes to detect expiration
-watch(() => authStore.currentToken, (token) => {
-  console.debug('Token changed:', token ? 'Present' : 'Null');
 }, {
   immediate: true
 });

@@ -62,14 +62,10 @@ request.interceptors.response.use(
       // Handle token expiration/unauthorized access
       console.warn('Authentication failed - token may be expired');
 
-      // TODO: Undo changes that keep JWT_ TOKEN
-      // Clear authentication state
+      // Clear the local session. The HttpOnly jwt_token cookie cannot be cleared from script;
+      // it expires with its token and the server rejects it.
       const authStore = useAuthStore();
-      authStore.setToken(null);
-      authStore.setUser(null);
-
-      // Clear JWT cookie by setting it to expire
-      document.cookie = 'jwt_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Strict';
+      authStore.clearSession();
 
       // Show error message
       showErrorToast(
@@ -109,8 +105,9 @@ const api = {
     );
   },
 
-  removeToken: (token) => request.delete(
-    `${window.location.protocol}//${window.location.host}/auth/tokens/${token}`
+  // Revokes the token in the cookie. No token goes in the URL (BAL-44).
+  removeToken: () => request.delete(
+    `${window.location.protocol}//${window.location.host}/auth/tokens`
   )
 };
 

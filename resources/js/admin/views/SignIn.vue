@@ -79,7 +79,8 @@ const doSignIn = async () => {
       return;
     }
 
-    // The server has set the auth cookies, wait a moment for them to be available
+    // The server has set the HttpOnly auth cookie; keep only the session end time (BAL-44).
+    authStore.setSession(response.data.expires_in);
     console.log('Before auth/init - isAuthenticated:', authStore.isAuthenticated);
 
     // Small delay to ensure cookies are set
@@ -104,7 +105,7 @@ const doSignIn = async () => {
   }
 };
 
-if (authStore.currentToken) {
+if (authStore.isAuthenticated) {
   getMeAndGoToDashboard();
 }
 </script>

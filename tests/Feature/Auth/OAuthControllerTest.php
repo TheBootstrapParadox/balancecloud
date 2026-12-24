@@ -125,6 +125,40 @@ class OAuthControllerTest extends TestCase
     }
 
     #[Test]
+    public function the_jwt_cookie_is_http_only_strict_and_secure_only_over_https()
+    {
+        $payload = [
+            'grant_type' => 'password',
+            'username' => 'testuser',
+            'password' => 'testpassword',
+            'client_id' => $this->passwordClient->id,
+            'client_secret' => $this->passwordSecret,
+        ];
+
+        // Plain HTTP is refused outside debug mode (RequireHttps), so the non-Secure case runs in debug.
+        config(['app.debug' => true]);
+        $overHttp = $this->postJson('http://localhost/auth/login', $payload)->assertOk();
+        $cookie = $this->jwtCookieFrom($overHttp);
+
+        $this->assertTrue($cookie->isHttpOnly(), 'jwt_token must not be readable from document.cookie');
+        $this->assertSame('strict', strtolower((string) $cookie->getSameSite()));
+        $this->assertFalse($cookie->isSecure());
+
+        config(['app.debug' => false]);
+        $overHttps = $this->postJson('https://localhost/auth/login', $payload)->assertOk();
+        $cookie = $this->jwtCookieFrom($overHttps);
+
+        $this->assertTrue($cookie->isHttpOnly());
+        $this->assertTrue($cookie->isSecure());
+    }
+
+    private function jwtCookieFrom($response)
+    {
+        return collect($response->headers->getCookies())
+            ->first(fn($cookie) => $cookie->getName() === 'jwt_token');
+    }
+
+    #[Test]
     public function comprehensive_dual_authentication_test()
     {
         // 1. Authenticate to get tokens
