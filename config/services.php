@@ -43,6 +43,11 @@ return [
     'mailjet' => [
         'key' => env('MAILJET_APIKEY'),
         'secret' => env('MAILJET_APISECRET'),
-    ]
+    ],
+
+    // The admin dashboard's OAuth client, seeded by DashboardClientSeeder.
+    'dashboard_client' => [
+        'secret' => env('DASHBOARD_CLIENT_SECRET'),
+    ],
 
 ];

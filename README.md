@@ -62,6 +62,12 @@ The Website and API
     php artisan passport:client --password
     ```
 
+    The web app's client is public (no secret): clear its secret with `UPDATE oauth_clients SET secret = NULL WHERE id = <id>`. Create the command-line tool's client as public too, so it needs no secret:
+
+    ```bash
+    php artisan passport:client --password --public --name="BalanceCloud CLI"
+    ```
+
 ## Testing
 
 ### Test Database Setup

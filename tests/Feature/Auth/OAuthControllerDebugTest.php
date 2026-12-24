@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\Passport\Client;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 
 class OAuthControllerDebugTest extends TestCase
@@ -23,10 +24,12 @@ class OAuthControllerDebugTest extends TestCase
             'password' => Hash::make('debugpassword'),
         ]);
 
+        $passwordSecret = Str::random(40);
+
         // Create OAuth clients
         $passwordClient = Client::factory()->create([
             'name' => 'Debug Password Grant Client',
-            'secret' => 'debug-password-secret',
+            'secret' => $passwordSecret,
             'provider' => 'users',
             'redirect' => 'http://localhost',
             'personal_access_client' => false,
@@ -36,7 +39,7 @@ class OAuthControllerDebugTest extends TestCase
 
         $personalAccessClient = Client::factory()->create([
             'name' => 'Debug Personal Access Client',
-            'secret' => 'debug-personal-secret',
+            'secret' => Str::random(40),
             'provider' => null,
             'redirect' => 'http://localhost',
             'personal_access_client' => true,
@@ -50,12 +53,11 @@ class OAuthControllerDebugTest extends TestCase
             'username' => 'debuguser',
             'password' => 'debugpassword',
             'client_id' => $passwordClient->id,
-            'client_secret' => 'debug-password-secret',
+            'client_secret' => $passwordSecret,
         ]);
 
-        // Debug output
+        // Debug output (the body is not printed: it holds access tokens)
         echo "\nResponse Status: " . $response->getStatusCode();
-        echo "\nResponse Content: " . $response->getContent();
         echo "\nPasswordClient ID: " . $passwordClient->id;
         echo "\nPersonalAccessClient ID: " . $personalAccessClient->id;
 

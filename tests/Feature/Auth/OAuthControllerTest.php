@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\Passport\Client;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Laravel\Passport\Passport;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -18,14 +19,18 @@ class OAuthControllerTest extends TestCase
     protected Client $passwordClient;
     protected Client $personalAccessClient;
 
+    protected string $passwordSecret;
+
     protected function setUp(): void
     {
         parent::setUp();
 
+        $this->passwordSecret = Str::random(40);
+
         // Create OAuth clients with unique IDs
         $this->passwordClient = Client::factory()->create([
             'name' => 'Test Password Grant Client',
-            'secret' => 'test-password-secret',
+            'secret' => $this->passwordSecret,
             'provider' => 'users',
             'redirect' => 'http://localhost',
             'personal_access_client' => false,
@@ -35,7 +40,7 @@ class OAuthControllerTest extends TestCase
 
         $this->personalAccessClient = Client::factory()->create([
             'name' => 'Test Personal Access Client',
-            'secret' => 'test-personal-secret',
+            'secret' => Str::random(40),
             'provider' => null,
             'redirect' => 'http://localhost',
             'personal_access_client' => true,
@@ -61,7 +66,7 @@ class OAuthControllerTest extends TestCase
             'username' => 'testuser',
             'password' => 'testpassword',
             'client_id' => $this->passwordClient->id,
-            'client_secret' => 'test-password-secret',
+            'client_secret' => $this->passwordSecret,
         ]);
 
         $response->assertStatus(200)
@@ -94,7 +99,7 @@ class OAuthControllerTest extends TestCase
             'username' => 'testuser',
             'password' => 'testpassword',
             'client_id' => $this->passwordClient->id,
-            'client_secret' => 'test-password-secret',
+            'client_secret' => $this->passwordSecret,
         ]);
 
         $authResponse->assertStatus(200);
@@ -128,7 +133,7 @@ class OAuthControllerTest extends TestCase
             'username' => 'testuser',
             'password' => 'testpassword',
             'client_id' => $this->passwordClient->id,
-            'client_secret' => 'test-password-secret',
+            'client_secret' => $this->passwordSecret,
         ]);
 
         $authResponse->assertStatus(200);
@@ -181,7 +186,7 @@ class OAuthControllerTest extends TestCase
             'username' => 'testuser',
             'password' => 'testpassword',
             'client_id' => $this->passwordClient->id,
-            'client_secret' => 'test-password-secret',
+            'client_secret' => $this->passwordSecret,
         ]);
 
         $firstToken = $firstAuthResponse->json('accessToken');
@@ -201,7 +206,7 @@ class OAuthControllerTest extends TestCase
             'username' => 'testuser2',
             'password' => 'testpassword',
             'client_id' => $this->passwordClient->id,
-            'client_secret' => 'test-password-secret',
+            'client_secret' => $this->passwordSecret,
         ]);
 
         $secondToken = $secondAuthResponse->json('accessToken');
@@ -220,6 +225,22 @@ class OAuthControllerTest extends TestCase
         // Should return second user data (from Bearer token, not cookie)
         $this->assertEquals($secondUser->id, $responseData['id']);
         $this->assertEquals($secondUser->username, $responseData['username']);
+    }
+
+    #[Test]
+    public function the_dashboard_sign_in_refuses_a_public_client()
+    {
+        // Public clients have no secret stored, so /auth/login must not accept them.
+        $publicClient = Client::factory()->password()->create(['secret' => null]);
+
+        $this->postJson('/auth/login', [
+            'grant_type' => 'password',
+            'username' => 'testuser',
+            'password' => 'testpassword',
+            'client_id' => $publicClient->id,
+            'client_secret' => Str::random(40),
+        ])->assertStatus(401)
+            ->assertJson(['error' => 'invalid_client']);
     }
 
     #[Test]
