@@ -68,6 +68,8 @@ The Website and API
     php artisan passport:client --password --public --name="BalanceCloud CLI"
     ```
 
+    The admin dashboard's client is public too, and it is the only client that may take the `dashboard` scope. On a fresh database, `php artisan db:seed --class=DashboardClientSeeder` creates it. On an existing one, run `UPDATE oauth_clients SET secret = NULL, allowed_scopes = '["dashboard"]' WHERE name = 'Dashboard Client';`. The dashboard needs no client secret; sign-in still needs a username, a password and the admin role.
+
 ## Testing
 
 ### Test Database Setup

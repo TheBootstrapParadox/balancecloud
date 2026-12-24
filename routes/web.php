@@ -18,7 +18,7 @@ use App\Http\Controllers\Auth\OAuthController;
 */
 
 // Custom OAuth routes that handle cookies (different endpoints to avoid conflicts)
-Route::post('/auth/login', [OAuthController::class, 'token']);
+Route::post('/auth/login', [OAuthController::class, 'token'])->middleware('throttle:auth-login');
 Route::delete('/auth/tokens/{token}', [OAuthController::class, 'revokeToken']);
 
 Auth::routes();

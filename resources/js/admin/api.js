@@ -103,7 +103,6 @@ const api = {
       `${protocol}//${host}/auth/login`,
       Object.assign(parameters, {
         client_id: Number(import.meta.env.VITE_DASHBOARD_CLIENT),
-        client_secret: import.meta.env.VITE_DASHBOARD_SECRET,
         grant_type: grantType,
         scope: ['dashboard']
       })

@@ -5,6 +5,10 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 use Laravel\Passport\Passport;
 use Laravel\Passport\Http\Controllers\AccessTokenController as PassportAccessTokenController;
@@ -30,6 +34,15 @@ class AppServiceProvider extends ServiceProvider
         // Existing clients have integer ids; changing them would end every session.
         Passport::$clientUuids = false;
         Passport::$deviceCodeGrantEnabled = false;
+        // BAL-41: /auth/login is open to a public client, so it is throttled per IP and per username.
+        RateLimiter::for('auth-login', function (Request $request) {
+            $username = is_string($request->input('username')) ? Str::lower($request->input('username')) : '';
+
+            return [
+                Limit::perMinute(60)->by('auth-login-ip|'.$request->ip()),
+                Limit::perMinute(10)->by('auth-login|'.$request->ip().'|'.$username),
+            ];
+        });
         Blade::if('role', function ($role_name) {
           $user = auth()->user();
           if ($user) {

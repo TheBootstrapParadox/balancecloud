@@ -5,38 +5,26 @@ namespace Tests\Feature\Auth;
 use Database\Seeders\DashboardClientSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
-use RuntimeException;
 use Tests\TestCase;
 
+/**
+ * BAL-41: the dashboard client is public (no secret) and may take only the dashboard scope.
+ */
 class DashboardClientSeederTest extends TestCase
 {
     use DatabaseTransactions;
 
     #[Test]
-    public function it_stores_a_hash_of_the_configured_secret()
+    public function it_seeds_a_public_password_client_limited_to_the_dashboard_scope()
     {
-        $secret = Str::random(40);
-        config(['services.dashboard_client.secret' => $secret]);
-
         (new DashboardClientSeeder())->run();
 
         $row = DB::table('oauth_clients')->where('name', 'Dashboard Client')->first();
         $this->assertNotNull($row);
-        $this->assertNotSame($secret, $row->secret);
-        $this->assertTrue(Hash::check($secret, $row->secret));
-    }
-
-    #[Test]
-    public function it_refuses_to_seed_without_a_configured_secret()
-    {
-        config(['services.dashboard_client.secret' => null]);
-
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('DASHBOARD_CLIENT_SECRET');
-
-        (new DashboardClientSeeder())->run();
+        $this->assertNull($row->secret);
+        $this->assertTrue((bool) $row->password_client);
+        $this->assertFalse((bool) $row->personal_access_client);
+        $this->assertSame(['dashboard'], json_decode($row->allowed_scopes, true));
     }
 }

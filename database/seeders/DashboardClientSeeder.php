@@ -3,27 +3,22 @@
 namespace Database\Seeders;
 
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Database\Seeder;
-use RuntimeException;
 
 class DashboardClientSeeder extends Seeder
 {
     public function run()
     {
-        // The secret comes from DASHBOARD_CLIENT_SECRET, never from source.
-        $secret = config('services.dashboard_client.secret');
-        if (!$secret) {
-            throw new RuntimeException('DASHBOARD_CLIENT_SECRET is not set; the dashboard client cannot be seeded.');
-        }
-
+        // BAL-41: the dashboard client is public (no secret). It may take only the dashboard
+        // scope, and the admin API still requires the admin role.
         DB::table('oauth_clients')->insert([
             'name' => 'Dashboard Client',
-            'secret' => Hash::make($secret),
+            'secret' => null,
             'redirect' => 'https://balancecloud.app/dashboard/',
             'personal_access_client' => false,
             'password_client' => true,
-            'revoked' => false
+            'revoked' => false,
+            'allowed_scopes' => json_encode(['dashboard']),
         ]);
     }
 }

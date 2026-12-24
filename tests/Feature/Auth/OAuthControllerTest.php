@@ -228,9 +228,9 @@ class OAuthControllerTest extends TestCase
     }
 
     #[Test]
-    public function the_dashboard_sign_in_refuses_a_public_client()
+    public function the_dashboard_sign_in_accepts_a_public_client_and_ignores_a_secret_sent_with_it()
     {
-        // Public clients have no secret stored, so /auth/login must not accept them.
+        // BAL-41: a public client has no secret to check. Passport ignores one that is sent (as on /oauth/token).
         $publicClient = Client::factory()->password()->create(['secret' => null]);
 
         $this->postJson('/auth/login', [
@@ -239,8 +239,7 @@ class OAuthControllerTest extends TestCase
             'password' => 'testpassword',
             'client_id' => $publicClient->id,
             'client_secret' => Str::random(40),
-        ])->assertStatus(401)
-            ->assertJson(['error' => 'invalid_client']);
+        ])->assertOk();
     }
 
     #[Test]

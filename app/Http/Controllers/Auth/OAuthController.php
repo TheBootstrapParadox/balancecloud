@@ -24,13 +24,13 @@ class OAuthController extends Controller
                 'password' => 'required|string',
                 'grant_type' => 'required|string',
                 'client_id' => 'required', // Allow string or integer
-                'client_secret' => 'required|string',
+                'client_secret' => 'nullable|string',
             ]);
 
-            // Verify client credentials
+            // Verify the client. A public client (no stored secret) needs none, as in Passport.
             $client = Client::where('id', $request->client_id)->first();
-            if (!$client || $client->revoked || !$client->password_client
-                || !$client->secret || !Hash::check($request->client_secret, $client->secret)) {
+            if (!$client || $client->revoked || !$client->password_client || $client->personal_access_client
+                || !$this->clientSecretMatches($client, $request->client_secret)) {
                 return response()->json([
                     'error' => 'invalid_client',
                     'error_description' => 'Client authentication failed'
@@ -57,12 +57,10 @@ class OAuthController extends Controller
                 }
                 $requestedScopes = array_values(array_filter($requestedScopes));
 
-                // A scope must exist, and when the client lists its allowed scopes it must be one of them.
+                // A scope must exist, and the client must be allowed it (see Client::allowsScope).
                 $knownScopes = collect(Passport::scopes())->pluck('id')->all();
-                $allowedScopes = $client->getAllowedScopes();
                 foreach ($requestedScopes as $scope) {
-                    if (! in_array($scope, $knownScopes, true)
-                        || ($allowedScopes && ! in_array($scope, $allowedScopes, true))) {
+                    if (! in_array($scope, $knownScopes, true) || ! $client->allowsScope($scope)) {
                         return response()->json([
                             'error' => 'invalid_scope',
                             'error_description' => 'The requested scope is not allowed for this client.'
@@ -122,6 +120,18 @@ class OAuthController extends Controller
                 'error_description' => 'An unexpected error occurred.'
             ], 500);
         }
+    }
+
+    /**
+     * A client with a stored secret must send it; a public client has no secret to check.
+     */
+    private function clientSecretMatches(Client $client, ?string $secret): bool
+    {
+        if (! $client->secret) {
+            return true;
+        }
+
+        return $secret !== null && Hash::check($secret, $client->secret);
     }
 
     /**

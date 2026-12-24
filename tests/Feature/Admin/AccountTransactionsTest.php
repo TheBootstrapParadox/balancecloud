@@ -19,16 +19,14 @@ class AccountTransactionsTest extends TestCase
 {
     use DatabaseTransactions;
 
-    private string $secret;
-
     private Client $client;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->secret = Str::random(40);
-        $this->client = Client::factory()->password()->create(['secret' => $this->secret]);
+        // The admin dashboard client is public and may take only the dashboard scope (BAL-41).
+        $this->client = Client::factory()->password()->create(['secret' => null, 'allowed_scopes' => ['dashboard']]);
         Client::factory()->personalAccess()->create();
         User::factory()->create(['username' => 'accountadmin'])
             ->roles()->attach(Role::firstOrCreate(['name' => 'admin']));
@@ -41,7 +39,6 @@ class AccountTransactionsTest extends TestCase
             'username' => 'accountadmin',
             'password' => 'password',
             'client_id' => $this->client->id,
-            'client_secret' => $this->secret,
             'scope' => ['dashboard'],
         ])->assertOk()->json('accessToken');
     }

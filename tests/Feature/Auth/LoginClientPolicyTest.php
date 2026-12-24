@@ -47,6 +47,31 @@ class LoginClientPolicyTest extends TestCase
     }
 
     #[Test]
+    public function a_public_client_signs_in_without_a_secret()
+    {
+        $client = Client::factory()->password()->create(['secret' => null]);
+
+        $this->postJson('/auth/login', [
+            'grant_type' => 'password',
+            'username' => 'policyuser',
+            'password' => 'password',
+            'client_id' => $client->id,
+        ])->assertOk();
+    }
+
+    #[Test]
+    public function a_confidential_client_needs_its_secret()
+    {
+        $client = $this->client();
+        $body = ['grant_type' => 'password', 'username' => 'policyuser', 'password' => 'password', 'client_id' => $client->id];
+
+        $this->postJson('/auth/login', $body)->assertStatus(401)->assertJson(['error' => 'invalid_client']);
+        $this->postJson('/auth/login', $body + ['client_secret' => 'not-the-secret'])
+            ->assertStatus(401)
+            ->assertJson(['error' => 'invalid_client']);
+    }
+
+    #[Test]
     public function a_revoked_client_cannot_sign_in()
     {
         $client = $this->client(['revoked' => true]);
