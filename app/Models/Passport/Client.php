@@ -3,6 +3,7 @@
 namespace App\Models\Passport;
 
 use Database\Factories\Passport\ClientFactory;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Laravel\Passport\Client as LaravelPassportClient;
 
@@ -23,7 +24,7 @@ class Client extends LaravelPassportClient
         return $this->allowed_scopes ?: [];
     }
 
-    protected static function newFactory()
+    protected static function newFactory(): Factory
     {
         return ClientFactory::new();
     }

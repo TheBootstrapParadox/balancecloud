@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\UsersController;
 use App\Http\Controllers\AddMultipleTransactionsController;
 use App\Http\Controllers\ContactUsController;
 use App\Http\Controllers\HomeController;

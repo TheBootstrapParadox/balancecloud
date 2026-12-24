@@ -44,16 +44,13 @@ class OAuthControllerDebugTest extends TestCase
             'revoked' => false,
         ]);
 
-        // Set up Passport to use our test clients
-        config(['passport.personal_access_client.id' => $personalAccessClient->id]);
-        config(['passport.personal_access_client.secret' => $personalAccessClient->secret]);
 
         $response = $this->postJson('/auth/login', [
             'grant_type' => 'password',
             'username' => 'debuguser',
             'password' => 'debugpassword',
             'client_id' => $passwordClient->id,
-            'client_secret' => $passwordClient->secret,
+            'client_secret' => 'debug-password-secret',
         ]);
 
         // Debug output

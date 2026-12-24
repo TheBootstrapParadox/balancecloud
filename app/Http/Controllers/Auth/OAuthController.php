@@ -28,7 +28,7 @@ class OAuthController extends Controller
 
             // Verify client credentials
             $client = Client::where('id', $request->client_id)->first();
-            if (!$client || $client->secret !== $request->client_secret) {
+            if (!$client || !$client->secret || !Hash::check($request->client_secret, $client->secret)) {
                 return response()->json([
                     'error' => 'invalid_client',
                     'error_description' => 'Client authentication failed'

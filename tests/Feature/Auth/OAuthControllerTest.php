@@ -44,8 +44,6 @@ class OAuthControllerTest extends TestCase
         ]);
 
         // Set up Passport to use our test clients
-        config(['passport.personal_access_client.id' => $this->personalAccessClient->id]);
-        config(['passport.personal_access_client.secret' => $this->personalAccessClient->secret]);
 
         // Create test user
         $this->user = User::factory()->create([
@@ -63,7 +61,7 @@ class OAuthControllerTest extends TestCase
             'username' => 'testuser',
             'password' => 'testpassword',
             'client_id' => $this->passwordClient->id,
-            'client_secret' => $this->passwordClient->secret,
+            'client_secret' => 'test-password-secret',
         ]);
 
         $response->assertStatus(200)
@@ -96,7 +94,7 @@ class OAuthControllerTest extends TestCase
             'username' => 'testuser',
             'password' => 'testpassword',
             'client_id' => $this->passwordClient->id,
-            'client_secret' => $this->passwordClient->secret,
+            'client_secret' => 'test-password-secret',
         ]);
 
         $authResponse->assertStatus(200);
@@ -130,7 +128,7 @@ class OAuthControllerTest extends TestCase
             'username' => 'testuser',
             'password' => 'testpassword',
             'client_id' => $this->passwordClient->id,
-            'client_secret' => $this->passwordClient->secret,
+            'client_secret' => 'test-password-secret',
         ]);
 
         $authResponse->assertStatus(200);
@@ -183,7 +181,7 @@ class OAuthControllerTest extends TestCase
             'username' => 'testuser',
             'password' => 'testpassword',
             'client_id' => $this->passwordClient->id,
-            'client_secret' => $this->passwordClient->secret,
+            'client_secret' => 'test-password-secret',
         ]);
 
         $firstToken = $firstAuthResponse->json('accessToken');
@@ -203,7 +201,7 @@ class OAuthControllerTest extends TestCase
             'username' => 'testuser2',
             'password' => 'testpassword',
             'client_id' => $this->passwordClient->id,
-            'client_secret' => $this->passwordClient->secret,
+            'client_secret' => 'test-password-secret',
         ]);
 
         $secondToken = $secondAuthResponse->json('accessToken');

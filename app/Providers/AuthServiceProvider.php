@@ -6,7 +6,6 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Laravel\Passport\Passport;
-use Laravel\Passport\TokenRepository;
 use App\Models\Passport\Token;
 use App\Models\Passport\Client;
 use App\Observers\TokenObserver;
@@ -34,8 +33,7 @@ class AuthServiceProvider extends ServiceProvider
         Auth::extend('cookie-passport', function ($app, $name, array $config) {
             return new CookieTokenGuard(
                 Auth::createUserProvider($config['provider']),
-                $app->make('request'),
-                $app->make(TokenRepository::class)
+                $app->make('request')
             );
         });
 

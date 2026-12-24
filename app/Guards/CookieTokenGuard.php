@@ -6,10 +6,9 @@ use Illuminate\Auth\GuardHelpers;
 use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Contracts\Auth\UserProvider;
 use Illuminate\Http\Request;
-use Laravel\Passport\TokenRepository;
-use Laravel\Passport\Guards\TokenGuard as PassportTokenGuard;
+use Laravel\Passport\Passport;
 
-class CookieTokenGuard extends PassportTokenGuard implements Guard
+class CookieTokenGuard implements Guard
 {
     use GuardHelpers;
 
@@ -21,25 +20,16 @@ class CookieTokenGuard extends PassportTokenGuard implements Guard
     protected $request;
 
     /**
-     * The token repository instance.
-     *
-     * @var \Laravel\Passport\TokenRepository
-     */
-    protected $tokens;
-
-    /**
      * Create a new authentication guard.
      *
      * @param  \Illuminate\Contracts\Auth\UserProvider  $provider
      * @param  \Illuminate\Http\Request  $request
-     * @param  \Laravel\Passport\TokenRepository  $tokens
      * @return void
      */
-    public function __construct(UserProvider $provider, Request $request, TokenRepository $tokens)
+    public function __construct(UserProvider $provider, Request $request)
     {
         $this->provider = $provider;
         $this->request = $request;
-        $this->tokens = $tokens;
     }
 
     /**
@@ -72,7 +62,7 @@ class CookieTokenGuard extends PassportTokenGuard implements Guard
             return null;
         }
 
-        $tokenModel = $this->tokens->find($tokenId);
+        $tokenModel = Passport::token()->newQuery()->find($tokenId);
 
         if (! $tokenModel || ! $tokenModel->user) {
             return null;

@@ -10,7 +10,8 @@ class CamelCase
     {
         $request->replace($this->decamelize($request->all()));
         $response = $next($request);
-        $content = json_decode($response->content(), TRUE);
+        // getContent(): Passport returns plain Symfony responses, which have no content().
+        $content = json_decode($response->getContent(), TRUE);
         if ($content != null && is_array($content)) {
             $content = $this->makeCamelCase($content);
             $response->setContent(json_encode($content));

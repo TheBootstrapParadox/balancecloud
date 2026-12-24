@@ -1,5 +1,5 @@
 <script>
-import Chart from 'chart.js';
+import Chart from 'chart.js/auto';
 import { hex } from '@/admin/common/functions.js';
 
 class BalanceChart {

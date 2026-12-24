@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use Tests\TestCase;
 use App\Models\User;
+use App\Models\Role;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Foundation\Testing\WithFaker;
 use Laravel\Passport\Passport;
@@ -23,6 +24,7 @@ class UsersControllerTest extends TestCase
             'username' => 'admin',
             'name' => 'Admin User'
         ]);
+        $adminUser->roles()->attach(Role::firstOrCreate(['name' => 'admin']));
 
         // Authenticate as admin for API tests
         Passport::actingAs($adminUser, ['dashboard', 'users']);

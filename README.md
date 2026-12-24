@@ -6,10 +6,10 @@ The Website and API
 
 ### Prerequisites
 
-- PHP 8.x
+- PHP 8.4 or later
 - MySQL
 - Composer
-- Node.js & NPM
+- Node.js 22.18 or later, or 24.11 or later (production runs 24.24.0), and NPM
 
 ### Installation
 

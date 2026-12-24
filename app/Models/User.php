@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Laravel\Passport\HasApiTokens;
+use Laravel\Passport\Contracts\OAuthenticatable;
 
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,7 +14,7 @@ use Carbon\Carbon;
 
 use App\Traits\HasUuid as HasUuids;
 
-class User extends Authenticatable
+class User extends Authenticatable implements OAuthenticatable
 {
     use HasUuids, HasFactory, HasApiTokens, Notifiable, SoftDeletes;
 
@@ -39,6 +40,15 @@ class User extends Authenticatable
     protected $casts = [
         'deleted_at' => 'datetime',
     ];
+
+    /**
+     * Passport finds the provider through guards using its own "passport" driver,
+     * and the api guard uses "cookie-passport".
+     */
+    public function getProviderName(): string
+    {
+        return 'users';
+    }
 
     public function findForPassport($identifier)
     {

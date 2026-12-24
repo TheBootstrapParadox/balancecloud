@@ -2,7 +2,7 @@
 import { ref, watch, computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import store from '@/admin/store/index.js';
+import { useAuthStore } from '@/admin/store/auth.js';
 
 import Menubar from 'primevue/menubar';
 import Button from 'primevue/button';
@@ -11,11 +11,12 @@ import Avatar from 'primevue/avatar';
 
 const route = useRoute();
 const router = useRouter();
+const authStore = useAuthStore();
 
 // Use computed properties for reactive authentication state
-const isAuthenticated = computed(() => store.getters['auth/isAuthenticated']);
-const currentUser = computed(() => store.getters['auth/user']);
-const currentToken = computed(() => store.getters['auth/token']);
+const isAuthenticated = computed(() => authStore.isAuthenticated);
+const currentUser = computed(() => authStore.currentUser);
+const currentToken = computed(() => authStore.currentToken);
 
 const activeTab = ref(isAuthenticated.value ? route.path : 'signin');
 const menu = ref();
@@ -87,14 +88,14 @@ const toggleUserMenu = (event) => {
 
 // Method to check if user is still authenticated
 const checkAuthenticationStatus = () => {
-  const token = store.getters['auth/token'];
-  const user = store.getters['auth/user'];
+  const token = authStore.currentToken;
+  const user = authStore.currentUser;
 
   // If we have no token or user, we're not authenticated
   if (!token || !user) {
     console.debug('No token or user found, clearing auth state');
-    store.dispatch('auth/setToken', null);
-    store.dispatch('auth/setUser', null);
+    authStore.setToken(null);
+    authStore.setUser(null);
     return false;
   }
 
@@ -106,16 +107,16 @@ const checkAuthenticationStatus = () => {
 
       if (payload.exp && payload.exp < currentTime) {
         console.debug('Token is expired, clearing auth state');
-        store.dispatch('auth/setToken', null);
-        store.dispatch('auth/setUser', null);
+        authStore.setToken(null);
+        authStore.setUser(null);
         return false;
       }
     }
   } catch (error) {
     console.error('Error checking token expiration:', error);
     // If we can't parse the token, assume it's invalid
-    store.dispatch('auth/setToken', null);
-    store.dispatch('auth/setUser', null);
+    authStore.setToken(null);
+    authStore.setUser(null);
     return false;
   }
 
@@ -129,7 +130,7 @@ watch(() => route.path, (path) => {
 });
 
 // Watch for authentication changes and redirect if needed
-watch(() => store.getters['auth/isAuthenticated'], (isAuth) => {
+watch(() => authStore.isAuthenticated, (isAuth) => {
   console.debug('Authentication state changed: is =', isAuth);
   if (!isAuth && !['/signin', '/signout'].includes(route.path)) {
     console.debug('User is not authenticated, redirecting to signin');
@@ -140,7 +141,7 @@ watch(() => store.getters['auth/isAuthenticated'], (isAuth) => {
 });
 
 // Watch for token changes to detect expiration
-watch(() => store.getters['auth/token'], (token) => {
+watch(() => authStore.currentToken, (token) => {
   console.debug('Token changed:', token ? 'Present' : 'Null');
 }, {
   immediate: true

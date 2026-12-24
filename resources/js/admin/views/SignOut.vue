@@ -1,24 +1,24 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/admin/store/auth.js';
 import { useToast } from 'primevue/usetoast';
 import ProgressSpinner from 'primevue/progressspinner';
 
 import api from '@/admin/api.js';
 
 const router = useRouter();
-const store = useStore();
+const authStore = useAuthStore();
 const toast = useToast();
 const isLoading = ref(true);
 
 const revokeToken = async () => {
   try {
-    const token = store.getters['auth/token'];
+    const token = authStore.currentToken;
 
     // Clear auth state first
-    store.dispatch('auth/setToken', null);
-    store.dispatch('auth/setUser', null);
+    authStore.setToken(null);
+    authStore.setUser(null);
 
     // Clear JWT cookie
     document.cookie = 'jwt_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Strict';

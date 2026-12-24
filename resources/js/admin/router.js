@@ -1,5 +1,5 @@
 import { createRouter, createWebHashHistory } from 'vue-router';
-import store from '@/admin/store/index.js';
+import { useAuthStore } from '@/admin/store/auth.js';
 
 import Dashboard from '@/admin/views/Dashboard.vue';
 import SignIn from '@/admin/views/SignIn.vue';
@@ -89,10 +89,10 @@ const router = createRouter({
 });
 
 router.beforeEach((to) => {
-  const { getters } = store;
-  console.log('Routing to', to.path, 'while authenticated is ', getters['auth/isAuthenticated']);
+  const authStore = useAuthStore();
+  console.log('Routing to', to.path, 'while authenticated is ', authStore.isAuthenticated);
   if (to.path == '/signin') {
-    if (getters['auth/isAuthenticated']) {
+    if (authStore.isAuthenticated) {
       console.log('Already authenticated, redirecting to dashboard');
       return {
         path: '/'
@@ -100,7 +100,7 @@ router.beforeEach((to) => {
     }
     console.log('...')
   }
-  if (!getters['auth/isAuthenticated']) {
+  if (!authStore.isAuthenticated) {
     console.log('....')
     if (!['/signin', '/signout'].includes(to.path)) {
       return {

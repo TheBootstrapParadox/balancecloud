@@ -4,6 +4,7 @@
 /.idea
 /.vscode
 /nbproject
+/public/build/
 /.vagrant
 Homestead.json
 Homestead.yaml

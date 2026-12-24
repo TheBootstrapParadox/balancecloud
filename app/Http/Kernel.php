@@ -73,8 +73,8 @@ class Kernel extends HttpKernel
         'throttle' =>       \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' =>       \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'log_ip' =>         \App\Http\Middleware\LogIpAddress::class,
-        'scopes' =>         \Laravel\Passport\Http\Middleware\CheckScopes::class,
-        'scope' =>          \Laravel\Passport\Http\Middleware\CheckForAnyScope::class,
+        'scopes' =>         \Laravel\Passport\Http\Middleware\CheckToken::class,
+        'scope' =>          \Laravel\Passport\Http\Middleware\CheckTokenForAnyScope::class,
         // 'mine' =>           \App\Http\Middleware\Mine::class,
     ];
 }

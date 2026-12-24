@@ -9,7 +9,8 @@ import '../css/admin.css';
 
 import Admin from '@/admin/views/layout/Admin.vue';
 import router from '@/admin/router.js';
-import store from '@/admin/store/index.js';
+import pinia from '@/admin/store/index.js';
+import { useAuthStore } from '@/admin/store/auth.js';
 
 const app = createApp(Admin);
 
@@ -23,10 +24,11 @@ app
   })
   .use(ToastService)
   .use(ConfirmationService)
-  .use(router)
-  .use(store);
+  // Pinia first: installing the router starts a navigation whose guard reads the auth store.
+  .use(pinia)
+  .use(router);
 
 // Initialize auth state from localStorage and cookies
-store.dispatch('auth/init');
+useAuthStore().init();
 
 app.mount('#app');

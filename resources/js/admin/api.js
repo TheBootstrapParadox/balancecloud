@@ -1,5 +1,5 @@
 import axios from 'axios';
-import store from '@/admin/store/index.js';
+import { useAuthStore } from '@/admin/store/auth.js';
 
 // Toast instance will be created per component usage
 let toastInstance = null;
@@ -64,8 +64,9 @@ request.interceptors.response.use(
 
       // TODO: Undo changes that keep JWT_ TOKEN
       // Clear authentication state
-      store.dispatch('auth/setToken', null);
-      store.dispatch('auth/setUser', null);
+      const authStore = useAuthStore();
+      authStore.setToken(null);
+      authStore.setUser(null);
 
       // Clear JWT cookie by setting it to expire
       document.cookie = 'jwt_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Strict';

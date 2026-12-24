@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Schema;
 
 use Laravel\Passport\Passport;
+use Laravel\Passport\Http\Controllers\AccessTokenController as PassportAccessTokenController;
+use App\Http\Controllers\Auth\AccessTokenController;
 
 use AccountsService;
 use BalanceService;
@@ -25,6 +27,9 @@ class AppServiceProvider extends ServiceProvider
     {
         Schema::defaultStringLength(191);
         Passport::enablePasswordGrant();
+        // Existing clients have integer ids; changing them would end every session.
+        Passport::$clientUuids = false;
+        Passport::$deviceCodeGrantEnabled = false;
         Blade::if('role', function ($role_name) {
           $user = auth()->user();
           if ($user) {
@@ -42,6 +47,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
+        $this->app->bind(PassportAccessTokenController::class, AccessTokenController::class);
         $this->app->singleton(AccountsService::class, AccountsService::class);
         $this->app->singleton(BalanceService::class, BalanceService::class);
         // $this->app->singleton(RecurringTransactionsService::class, RecurringTransactionsService::class);

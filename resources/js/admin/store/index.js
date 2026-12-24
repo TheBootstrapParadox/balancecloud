@@ -1,10 +1,5 @@
-import { createStore } from 'vuex';
-import auth from './auth.js';
+import { createPinia } from 'pinia';
 
-const store = createStore({
-  modules: {
-    auth
-  }
-});
+const pinia = createPinia();
 
-export default store;
+export default pinia;

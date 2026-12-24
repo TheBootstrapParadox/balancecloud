@@ -1,5 +1,6 @@
 /* eslint-disable import/no-extraneous-dependencies */
 import { decodeJwt } from 'jose';
+import { defineStore } from 'pinia';
 // Helper function to get cookie value by name
 const getCookie = (name) => {
   const value = `; ${document.cookie}`;
@@ -39,50 +40,11 @@ const getJwtFromCookie = () => {
   return null;
 };
 
-export default {
-  namespaced: true,
-  state() {
-    return {
-      token: null,
-      user: null
-    };
-  },
-  mutations: {
-    SetUser(state, user) {
-      if (user) {
-        localStorage.setItem('user', JSON.stringify(user));
-      } else {
-        localStorage.removeItem('user');
-      }
-      state.user = user;
-    },
-    SetToken(state, token) {
-      // We no longer store tokens in localStorage since they're in cookies
-      // But we still track the token state for reactivity
-      state.token = token;
-    }
-  },
-  actions: {
-    init({ dispatch }) {
-      const user = localStorage.getItem('user');
-      const cookieToken = getJwtFromCookie();
-      console.log('Auth init:', {
-        hasStoredUser: !!user,
-        hasCookieToken: !!cookieToken,
-        allCookies: document.cookie
-      });
-
-      if (user) dispatch('setUser', JSON.parse(user));
-      if (cookieToken) dispatch('setToken', cookieToken);
-    },
-    setUser({ commit }, user) {
-      commit('SetUser', user);
-    },
-    setToken({ commit, dispatch }, token) {
-      commit('SetToken', token);
-      if (token) dispatch('checkTokenExpiry');
-    },
-  },
+export const useAuthStore = defineStore('auth', {
+  state: () => ({
+    token: null,
+    user: null
+  }),
   getters: {
     isAuthenticated: (state) => {
       // Check if we have a valid JWT token in cookie
@@ -99,7 +61,34 @@ export default {
       // Fallback: check state (for backwards compatibility)
       return !!(state.user && state.token);
     },
-    user: ({ user }) => user,
-    token: ({ token }) => token || getJwtFromCookie()
+    currentUser: (state) => state.user,
+    currentToken: (state) => state.token || getJwtFromCookie()
+  },
+  actions: {
+    init() {
+      const user = localStorage.getItem('user');
+      const cookieToken = getJwtFromCookie();
+      console.log('Auth init:', {
+        hasStoredUser: !!user,
+        hasCookieToken: !!cookieToken,
+        allCookies: document.cookie
+      });
+
+      if (user) this.setUser(JSON.parse(user));
+      if (cookieToken) this.setToken(cookieToken);
+    },
+    setUser(user) {
+      if (user) {
+        localStorage.setItem('user', JSON.stringify(user));
+      } else {
+        localStorage.removeItem('user');
+      }
+      this.user = user;
+    },
+    setToken(token) {
+      // We no longer store tokens in localStorage since they're in cookies
+      // But we still track the token state for reactivity
+      this.token = token;
+    }
   }
-};
+});

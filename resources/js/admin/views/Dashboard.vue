@@ -161,7 +161,10 @@ const formatDataForLineGraph = (data, label, backgroundColor) => {
     datasets: [{
       data: [],
       label,
-      backgroundColor
+      backgroundColor,
+      // Chart.js 2 filled and curved lines by default.
+      fill: true,
+      tension: 0.4
     }]
   });
 };
