@@ -55,8 +55,8 @@ class DashboardSignInTest extends TestCase
     {
         $token = $this->signIn(self::SECRET, ['me'])->assertOk()->json('accessToken');
 
-        // Refused with a 500 rather than a 403, as it was before Passport 13.
-        $this->assertFalse($this->withToken($token)->getJson('/api/admin/v1/users')->isSuccessful());
+        // A valid token that lacks the scope is forbidden, not a server error (BAL-33).
+        $this->withToken($token)->getJson('/api/admin/v1/users')->assertForbidden();
     }
 
     #[Test]
