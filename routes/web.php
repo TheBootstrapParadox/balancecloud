@@ -5,7 +5,6 @@ use App\Http\Controllers\AddMultipleTransactionsController;
 use App\Http\Controllers\ContactUsController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Auth\OAuthController;
-use App\Http\Middleware\PreventCookieRequestForgery;
 
 /*
 |--------------------------------------------------------------------------
@@ -22,8 +21,8 @@ use App\Http\Middleware\PreventCookieRequestForgery;
 Route::post('/auth/login', [OAuthController::class, 'token']);
 // Sign-out revokes the token that made the request; the path segment is ignored (BAL-44 keeps the old path
 // for existing clients, but the admin dashboard no longer puts the token in the URL).
-Route::delete('/auth/tokens', [OAuthController::class, 'revokeToken'])->middleware(PreventCookieRequestForgery::class);
-Route::delete('/auth/tokens/{token}', [OAuthController::class, 'revokeToken'])->middleware(PreventCookieRequestForgery::class);
+Route::delete('/auth/tokens', [OAuthController::class, 'revokeToken']);
+Route::delete('/auth/tokens/{token}', [OAuthController::class, 'revokeToken']);
 
 Auth::routes();
 Route::middleware('log_ip')->group(function() {

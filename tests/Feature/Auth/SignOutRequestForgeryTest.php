@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
-use App\Http\Middleware\PreventCookieRequestForgery;
+use App\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Http\Request;
 use Illuminate\Session\TokenMismatchException;
 use Laravel\Passport\Passport;
@@ -16,9 +16,9 @@ use Tests\TestCase;
  */
 class SignOutRequestForgeryTest extends TestCase
 {
-    private function enforcingMiddleware(): PreventCookieRequestForgery
+    private function enforcingMiddleware(): VerifyCsrfToken
     {
-        return new class(app(), app('encrypter')) extends PreventCookieRequestForgery {
+        return new class(app(), app('encrypter')) extends VerifyCsrfToken {
             protected function runningUnitTests()
             {
                 return false;
@@ -84,6 +84,9 @@ class SignOutRequestForgeryTest extends TestCase
             ->first(fn ($route) => $route->uri() === 'auth/tokens' && in_array('DELETE', $route->methods(), true));
 
         $this->assertNotNull($route, 'DELETE /auth/tokens must exist');
-        $this->assertContains(PreventCookieRequestForgery::class, $route->gatherMiddleware());
+        $this->assertContains('web', $route->gatherMiddleware(), 'The sign-out route is in the web group');
+        $groups = (new \ReflectionProperty(\App\Http\Kernel::class, 'middlewareGroups'))
+            ->getValue(app(\App\Http\Kernel::class));
+        $this->assertContains(VerifyCsrfToken::class, $groups['web']);
     }
 }

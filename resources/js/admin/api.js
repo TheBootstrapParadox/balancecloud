@@ -28,6 +28,12 @@ const request = axios.create({
   withCredentials: true  // Include cookies in requests
 });
 
+// Browsers without Sec-Fetch-Site need the session token on every write (BAL-48).
+const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+if (csrfMeta) {
+  request.defaults.headers.common['X-CSRF-TOKEN'] = csrfMeta.getAttribute('content');
+}
+
 request.interceptors.request.use((config) => {
   // No Authorization header needed - cookies handle authentication
   config.headers.Accept = 'application/json';

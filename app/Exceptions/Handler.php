@@ -70,6 +70,9 @@ class Handler extends ExceptionHandler
             return $this->convertValidationExceptionToResponse($exception, $request);
         } else if ($exception instanceof OAuthServerException) {
             return $this->customOauthServerException($exception);
+        } else if ($exception instanceof \Illuminate\Session\TokenMismatchException) {
+            // A web form or cookie request failed the CSRF check (BAL-48). Answer 419 as JSON, not a 500.
+            return response()->json(['message' => 'CSRF token mismatch.', 'status' => 419], 419);
         } else if ($exception instanceof \Laravel\Passport\Exceptions\MissingScopeException) {
             // The token is valid but lacks a scope the route needs (BAL-33).
             return response()->json(['message' => 'This token is not allowed to use this resource.', 'status' => 403], 403);
