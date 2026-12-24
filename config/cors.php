@@ -35,6 +35,7 @@ return [
     'allowed_origins' => [
         'http://localhost:8080',
         'http://localhost:8081',
+        'http://localhost:9200',
         'https://app.balancecloud.app',
         'https://app.balancecloud.local',
         'http://b.test',
